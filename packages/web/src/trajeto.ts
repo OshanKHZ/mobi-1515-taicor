@@ -1,83 +1,88 @@
-// Planejador de trajeto com as linhas que a demonstração conhece:
-// a sequência de pontos de cada sentido (route-stops do engine, mais os
-// trajetos dos casos). Acha o caminho direto ou com uma baldeação.
-import demo from "./data/demo.json";
+// Planejador de trajeto com a rede inteira do GTFS da SMTR (src/data/rede.json:
+// todos os pontos e a sequência de pontos de cada linha/sentido). Carrega só
+// quando a página de trajeto abre. Acha o caminho direto ou com uma baldeação,
+// incluindo a caminhada até o ponto de embarque.
 import { norm } from "./pedidos";
-import { STOPS } from "./qr";
+import { modoDe, type Modo } from "./modo";
 
-export interface Parada { id: string; name: string }
-interface Sentido { line: string; headsign: string; stops: Parada[] }
-export interface Perna { line: string; headsign: string; embarque: Parada; descida: Parada; paradas: number }
-export interface Trajeto { pernas: Perna[]; total: number }
+export interface Ponto { i: number; id: string; name: string; lat: number; lon: number }
+export interface Perna { line: string; modo: Modo; headsign: string; embarque: Ponto; descida: Ponto; paradas: number; caminho: Ponto[] }
+export interface Trajeto { pernas: Perna[]; ape: number; origem?: Ponto; score: number }
 
-// Mesmo padrão do mock: lê do engine se o arquivo existir no build (no deploy
-// que só envia packages/web ele pode faltar, e então ficam só as linhas dos casos).
-const routeStops = Object.values(import.meta.glob("../../engine/cases/route-stops.json", { eager: true, import: "default" }))[0] ?? {};
+interface Rede { P: Ponto[]; L: { line: string; type: number; head: string; s: number[] }[]; porPonto: Map<number, [number, number][]>; porNome: Map<string, number[]> }
+let rede: Promise<Rede> | null = null;
 
-const SENTIDOS: Sentido[] = (() => {
-  const out: Sentido[] = [];
-  const rs = routeStops as unknown as Record<string, { headsign: string; stops: { stop_id: string; stop_name: string }[] }[]>;
-  for (const [line, dirs] of Object.entries(rs)) for (const d of dirs) out.push({ line, headsign: d.headsign, stops: d.stops.map((s) => ({ id: s.stop_id, name: s.stop_name })) });
-  const dm = demo as unknown as { alerts: { id: string; line: string; direction: string }[]; geo: Record<string, { stops?: { id: string; name: string }[] }> };
-  for (const a of dm.alerts) {
-    if (out.some((s) => s.line === a.line)) continue;
-    const st = dm.geo[a.id]?.stops;
-    if (st?.length) out.push({ line: a.line, headsign: a.direction, stops: st.map((s) => ({ id: s.id, name: s.name })) });
-  }
-  return out;
-})();
+export function carregarRede(): Promise<Rede> {
+  rede ??= import("./data/rede.json").then((m) => {
+    const d = (m.default ?? m) as unknown as { p: [string, string, number, number][]; l: [string, number, string, number[]][] };
+    const P = d.p.map(([id, name, lat, lon], i) => ({ i, id, name, lat, lon }));
+    const L = d.l.map(([line, type, head, s]) => ({ line, type, head, s }));
+    const porPonto = new Map<number, [number, number][]>();
+    L.forEach((l, li) => l.s.forEach((pi, pos) => { const a = porPonto.get(pi) ?? []; a.push([li, pos]); porPonto.set(pi, a); }));
+    const porNome = new Map<string, number[]>();
+    P.forEach((p) => { const k = norm(p.name); porNome.set(k, [...(porNome.get(k) ?? []), p.i]); });
+    return { P, L, porPonto, porNome };
+  });
+  return rede;
+}
 
-export const LINHAS = [...new Set(SENTIDOS.map((s) => s.line))].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+const dist = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) =>
+  Math.hypot((a.lat - b.lat) * 111320, (a.lon - b.lon) * 111320 * Math.cos((a.lat * Math.PI) / 180));
 
-// Todos os pontos conhecidos, para o autocompletar (sem repetir nome).
-export const PARADAS: Parada[] = (() => {
-  const m = new Map<string, Parada>();
-  for (const s of SENTIDOS) for (const p of s.stops) if (!m.has(norm(p.name))) m.set(norm(p.name), p);
-  return [...m.values()].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-})();
+export function pontosPerto(r: Rede, lat: number, lon: number, raio = 900, n = 14) {
+  return r.P.map((p) => ({ p, m: dist(p, { lat, lon }) })).filter((x) => x.m <= raio).sort((a, b) => a.m - b.m).slice(0, n);
+}
 
-const mesmo = (a: Parada, b: Parada) => a.id === b.id || norm(a.name) === norm(b.name);
-const casa = (p: Parada, q: string) => p.id === q || norm(p.name) === norm(q) || norm(p.name).includes(norm(q));
+export function buscarPontos(r: Rede, q: string, n = 80) {
+  const t = norm(q);
+  if (t.length < 2) return [];
+  return r.P.filter((p) => norm(p.name).includes(t) || p.id === q).slice(0, n);
+}
 
-export function planejar(origens: string[], destino: string): Trajeto[] {
+// Quando o destino casa com vários pontos ("Recreio"), fica com o grupo mais
+// concentrado no mapa (o bairro) e descarta nomes soltos longe dele, como uma
+// rua com o mesmo nome em outra região.
+export function agruparDestino(ps: Ponto[]): Ponto[] {
+  if (ps.length < 4) return ps;
+  let centro = ps[0], melhor = -1;
+  for (const a of ps) { const n = ps.filter((b) => dist(a, b) < 2500).length; if (n > melhor) { melhor = n; centro = a; } }
+  return ps.filter((b) => dist(centro, b) < 3500);
+}
+
+const ANDAR = 80; // metros de caminhada que "custam" um ponto de ônibus
+const TROCA = 12; // uma baldeação custa como 12 pontos
+
+export function planejar(r: Rede, origens: { p: Ponto; m: number }[], destinos: Ponto[]): Trajeto[] {
+  const dest = new Set(destinos.map((d) => d.i));
+  // primeira posição de destino em cada linha, depois de uma posição dada
+  const destPos = (li: number, depois: number) => { const s = r.L[li].s; for (let k = depois + 1; k < s.length; k++) if (dest.has(s[k])) return k; return -1; };
+  const perna = (li: number, a: number, b: number): Perna => {
+    const l = r.L[li];
+    const caminho = l.s.slice(a, b + 1).map((pi) => r.P[pi]);
+    return { line: l.line, modo: modoDe(l.line, l.type), headsign: l.head, embarque: caminho[0], descida: caminho[caminho.length - 1], paradas: b - a, caminho };
+  };
   const res: Trajeto[] = [];
-  const orig = (p: Parada) => origens.some((o) => casa(p, o));
-  for (const A of SENTIDOS) {
-    A.stops.forEach((p, i) => {
-      if (!orig(p)) return;
-      // direto
-      for (let k = i + 1; k < A.stops.length; k++) {
-        if (casa(A.stops[k], destino)) { res.push({ pernas: [{ line: A.line, headsign: A.headsign, embarque: p, descida: A.stops[k], paradas: k - i }], total: k - i }); break; }
-      }
-      // uma baldeação
-      for (let k = i + 1; k < A.stops.length; k++) {
-        const t = A.stops[k];
-        for (const B of SENTIDOS) {
-          if (B.line === A.line) continue;
-          const j = B.stops.findIndex((x) => mesmo(x, t));
-          if (j < 0) continue;
-          const m = B.stops.findIndex((x, n) => n > j && casa(x, destino));
-          if (m < 0) continue;
-          res.push({ pernas: [
-            { line: A.line, headsign: A.headsign, embarque: p, descida: t, paradas: k - i },
-            { line: B.line, headsign: B.headsign, embarque: B.stops[j], descida: B.stops[m], paradas: m - j },
-          ], total: k - i + (m - j) + 10 }); // baldeação pesa como 10 pontos
+  for (const o of origens) {
+    for (const [li, pos] of r.porPonto.get(o.p.i) ?? []) {
+      const d = destPos(li, pos);
+      if (d >= 0) res.push({ pernas: [perna(li, pos, d)], ape: o.m, origem: o.p, score: d - pos + o.m / ANDAR });
+      const s = r.L[li].s;
+      for (let k = pos + 1; k < Math.min(s.length, pos + 70); k++) {
+        const troca = r.porNome.get(norm(r.P[s[k]].name)) ?? [s[k]];
+        for (const t of troca) for (const [l2, p2] of r.porPonto.get(t) ?? []) {
+          if (r.L[l2].line === r.L[li].line) continue;
+          const d2 = destPos(l2, p2);
+          if (d2 < 0) continue;
+          res.push({ pernas: [perna(li, pos, k), perna(l2, p2, d2)], ape: o.m, origem: o.p, score: k - pos + (d2 - p2) + TROCA + o.m / ANDAR });
         }
       }
-    });
+    }
   }
-  // melhores primeiro, sem repetir a mesma combinação de linhas
   const vistos = new Set<string>();
-  return res.sort((a, b) => a.total - b.total).filter((t) => {
-    const k = t.pernas.map((p) => `${p.line}:${norm(p.descida.name)}`).join(">");
+  return res.sort((a, b) => a.score - b.score).filter((t) => {
+    const k = t.pernas.map((p) => p.line).join(">");
     if (vistos.has(k)) return false;
     vistos.add(k);
     return true;
   }).slice(0, 3);
-}
-
-// Pontos mais próximos de uma coordenada (só os que têm posição no GTFS da demonstração).
-export function pertoDe(lat: number, lon: number, n = 6) {
-  const d = (a: number, b: number) => Math.hypot((a - lat) * 111320, (b - lon) * 111320 * Math.cos((lat * Math.PI) / 180));
-  return STOPS.map((s) => ({ ...s, m: d(s.lat, s.lon) })).sort((a, b) => a.m - b.m).slice(0, n);
 }

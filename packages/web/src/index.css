@@ -964,3 +964,31 @@ button.eu svg { color: var(--faint); }
 .traj-card li.ape { color: var(--text-2); }
 .traj-card li.ape svg { color: var(--azul); margin-top: 3px; flex: none; }
 .traj-cta { display: inline-flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--azul-50); color: var(--azul-700); font-weight: 500; }
+/* mapa do trajeto */
+.tm { position: relative; height: 340px; border-radius: 20px; overflow: hidden; box-shadow: 0 14px 30px rgba(20, 50, 90, 0.16); }
+.tm > .tm-map { position: absolute; inset: 0; }
+.tm .mapboxgl-ctrl-logo, .tm .mapboxgl-ctrl-attrib { display: none !important; }
+.tm-eu { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tm-eu i { width: 16px; height: 16px; border-radius: 50%; background: #0a0a0a; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(10, 10, 10, 0.18); }
+.tm-eu span, .tm-fim span { padding: 3px 9px; border-radius: 999px; background: #0a0a0a; color: #fff; font: 600 11.5px Inter, sans-serif; white-space: nowrap; }
+.tm-ponto { display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: #fff; box-shadow: 0 6px 14px rgba(10, 30, 60, 0.25); font: 600 12px Inter, sans-serif; white-space: nowrap; color: #0a0a0a; }
+.tm-ponto b { padding: 2px 8px; border-radius: 999px; background: #0e7aff; color: #fff; }
+.tm-ponto.troca b { background: #7c6cf0; }
+.tm-fim span { background: #0e7aff; }
+.traj-opcoes { display: flex; gap: 6px; overflow-x: auto; }
+.traj-opcoes button { flex: none; display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--bg); font: 600 13.5px Inter, sans-serif; color: var(--text); }
+.traj-opcoes button small { font-weight: 400; font-size: 11.5px; color: var(--muted); }
+.traj-opcoes button.on { border-color: var(--azul); background: var(--azul-50); color: var(--azul-700); }
+.tm-etapas { position: absolute; top: 12px; left: 12px; z-index: 2; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15); }
+.tm-etapas button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 5px; border: 0; border-radius: 999px; background: none; font: 600 12.5px Inter, sans-serif; color: #475569; }
+.tm-etapas button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #e2e8f0; font-size: 11px; }
+.tm-etapas button.on { background: #0e7aff; color: #fff; }
+.tm-etapas button.on b { background: #fff; color: #0e7aff; }
+.tm-dio { height: 380px; }
+.tm-dio .tm-etapas { top: 24px; }
+.tm-etapas span { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 5px; border-radius: 999px; font: 600 12.5px Inter, sans-serif; color: #475569; white-space: nowrap; }
+.tm-etapas span b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #e2e8f0; font-size: 11px; }
+.tm-etapas span.on { background: #0e7aff; color: #fff; }
+.tm-etapas span.on b { background: #fff; color: #0e7aff; }
+.tm-etapas span.ok b { background: #16a34a; color: #fff; }
+.tm-denovo { position: absolute; z-index: 3; left: 50%; bottom: 22px; translate: -50% 0; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: #0a0a0a; color: #fff; font: 600 13px Inter, sans-serif; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); }
