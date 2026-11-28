@@ -43,6 +43,14 @@ tables:
         description: Momento da publicação.
       recommendation:
         description: Ação recomendada após a investigação.
+      closed_at:
+        description: Momento da retirada do aviso público.
+      closed_by:
+        description: Identidade que encerrou o aviso.
+      closure_reason:
+        description: Justificativa registrada pela central.
+      closure_request_id:
+        description: Requisição que encerrou a publicação.
   public.schema_migrations:
     description: Versões das migrações já aplicadas ao banco de dados.
     grain: Uma linha por versão de migração aplicada.

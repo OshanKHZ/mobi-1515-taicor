@@ -128,3 +128,24 @@ def test_new_investigation_invalidates_prior_review(client, monkeypatch):
     published = review(client, "371-malafaia", "approve", proposal_version=version)
     assert published.status_code == 201
     assert published.json()["review"]["request_id"] == published.headers["X-Request-ID"]
+
+@pytest.mark.parametrize("alert_id, public_path", [
+    ("371-malafaia", "/api/stops/3053O00008C0/alerts"),
+    ("898-809-santa-cruz", "/api/connections/898-809-santa-cruz/alerts"),
+])
+def test_close_only_active_notice(client, monkeypatch, alert_id, public_path):
+    monkeypatch.setattr("main.fleet_snapshot", lambda line: {"line": line, "observations": []})
+    path = f"/api/alerts/{alert_id}"
+    reason = {"reason": "Equipe confirmou o encerramento."}
+    assert client.post(path + "/close", json=reason).status_code == 401
+    assert client.post(path + "/close", headers=AUTH, json=reason).status_code == 409
+    assert review(client, alert_id, "approve").status_code == 201
+    follow = client.get(path + "/follow-up", headers=AUTH)
+    assert follow.json()["evidence_scope"] == "line_positions"
+    assert client.get(public_path).json()
+    closed = client.post(path + "/close", headers=AUTH, json=reason)
+    assert closed.json()["closure_request_id"] == closed.headers["X-Request-ID"]
+    assert closed.json()["closed_by"] == "reviewer:shared"
+    assert client.post(path + "/close", headers=AUTH, json=reason).status_code == 409
+    assert client.get(public_path).json() == []
+    assert client.get("/api/stops/3053O00008C0/notices").json() == []

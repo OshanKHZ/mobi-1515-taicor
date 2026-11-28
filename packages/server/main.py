@@ -7,6 +7,7 @@ from typing import Annotated, Any, Literal
 
 import psycopg
 from fastapi.middleware.cors import CORSMiddleware
+from live_fleet import fleet_snapshot, router as fleet_router
 from telemetry import trace_request, request_id
 from fastapi import Depends, FastAPI, HTTPException
 from access.permissions import require
@@ -22,6 +23,7 @@ from agent import Toolbox, investigate  # noqa: E402
 
 app = FastAPI(title="Central de Mobilidade")
 
+app.include_router(fleet_router)
 app.middleware("http")(trace_request)
 origins = [item.strip() for item in os.getenv("WEB_ORIGINS", "").split(",") if item.strip()]
 if "*" in origins:
@@ -76,7 +78,7 @@ def stop_notices(stop_id: str):
     with connect() as db:
         return db.execute(
             "SELECT line, direction, stop_name, replay_time, message FROM alerts "
-            "WHERE stop_id = %s AND status = 'approved' ORDER BY reviewed_at DESC",
+            "WHERE stop_id = %s AND status = 'approved' AND closed_at IS NULL ORDER BY reviewed_at DESC",
             (stop_id,),
         ).fetchall()
 
@@ -144,6 +146,41 @@ PUBLISHING = {"approve", "adjust"}
 PUBLIC_ALERT = "id, scope, line, direction, stop_id, stop_name, connection_id, replay_time, message, published_at"
 
 
+class NoticeClosure(BaseModel):
+    reason: Text
+
+
+@app.get("/api/alerts/{alert_id}/follow-up", dependencies=[Depends(require("alerts.read"))])
+def follow_up(alert_id: str):
+    with connect() as db:
+        alert = db.execute(
+            "SELECT line, stop_id, direction, published_at, closed_at, status FROM alerts WHERE id = %s",
+            (alert_id,),
+        ).fetchone()
+    if alert is None:
+        raise HTTPException(404, "Alert not found")
+    if alert["status"] != "approved" or alert["closed_at"] is not None:
+        raise HTTPException(409, "Notice is not active")
+    return {"alert_id": alert_id, "stop_id": alert["stop_id"], "direction": alert["direction"],
+            "published_at": alert["published_at"], "evidence_scope": "line_positions",
+            "fleet": fleet_snapshot(alert["line"])}
+
+
+@app.post("/api/alerts/{alert_id}/close")
+def close_notice(alert_id: str, body: NoticeClosure, subject: Annotated[str, Depends(require("alerts.review"))]):
+    with connect() as db:
+        alert = db.execute("SELECT status, closed_at FROM alerts WHERE id = %s FOR UPDATE", (alert_id,)).fetchone()
+        if alert is None:
+            raise HTTPException(404, "Alert not found")
+        if alert["status"] != "approved" or alert["closed_at"] is not None:
+            raise HTTPException(409, "Notice is not active")
+        return db.execute(
+            "UPDATE alerts SET closed_at = now(), closed_by = %s, closure_reason = %s, closure_request_id = %s "
+            "WHERE id = %s RETURNING id, closed_at, closed_by, closure_reason, closure_request_id",
+            (subject, body.reason, request_id.get(), alert_id),
+        ).fetchone()
+
+
 class ReviewIn(BaseModel):
     proposal_version: int = Field(gt=0, strict=True)
     occurrence_id: str
@@ -198,7 +235,7 @@ def create_review(body: ReviewIn, subject: Annotated[str, Depends(require("alert
 def stop_alerts(stop_id: str):
     with connect() as db:
         return db.execute(
-            f"SELECT {PUBLIC_ALERT} FROM alerts WHERE stop_id = %s AND status = 'approved' ORDER BY published_at DESC",
+            f"SELECT {PUBLIC_ALERT} FROM alerts WHERE stop_id = %s AND status = 'approved' AND closed_at IS NULL ORDER BY published_at DESC",
             (stop_id,),
         ).fetchall()
 
@@ -207,7 +244,7 @@ def stop_alerts(stop_id: str):
 def connection_alerts(connection_id: str):
     with connect() as db:
         return db.execute(
-            f"SELECT {PUBLIC_ALERT} FROM alerts WHERE connection_id = %s AND status = 'approved' ORDER BY published_at DESC",
+            f"SELECT {PUBLIC_ALERT} FROM alerts WHERE connection_id = %s AND status = 'approved' AND closed_at IS NULL ORDER BY published_at DESC",
             (connection_id,),
         ).fetchall()
 
