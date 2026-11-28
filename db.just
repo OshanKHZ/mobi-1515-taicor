@@ -14,11 +14,15 @@ down:
 logs:
     {{compose}} logs -f db
 
-# Apply pending migrations and load the replay seed
+# Apply pending migrations
 migrate:
     "{{venv_python}}" packages/server/storage/init_db.py
 
-# Recreate local application tables and restore the replay seed
+# Recreate local application tables
 [confirm("Reset local alerts and review decisions?")]
 reset:
     "{{venv_python}}" packages/server/storage/init_db.py --reset-local
+
+# Apply migrations and load idempotent development data
+seed:
+    "{{venv_python}}" packages/server/storage/init_db.py --seed-dev

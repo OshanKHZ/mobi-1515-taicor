@@ -19,6 +19,7 @@ def migration_order(path: Path):
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--reset-local", action="store_true")
+parser.add_argument("--seed-dev", action="store_true")
 args = parser.parse_args()
 if args.reset_local:
     database = psycopg.conninfo.make_conninfo(
@@ -41,4 +42,6 @@ with psycopg.connect(database) as connection:
         if version not in applied:
             connection.execute(path.read_text(encoding="utf-8"))
             connection.execute("INSERT INTO schema_migrations VALUES (%s)", (version,))
-    connection.execute((storage / "seed_replay.sql").read_text(encoding="utf-8"))
+
+    if args.seed_dev:
+        connection.execute((storage / "seeds/development.sql").read_text(encoding="utf-8"))
