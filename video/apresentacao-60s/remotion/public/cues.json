@@ -1,0 +1,1143 @@
+{
+ "source": "voice/take/vo.words.json",
+ "lead": 0.5,
+ "duration": 81.863,
+ "scenes": [
+  {
+   "id": "abertura",
+   "first": 0.86,
+   "last": 10.65,
+   "start": 0.0,
+   "end": 10.915
+  },
+  {
+   "id": "marca",
+   "first": 11.18,
+   "last": 20.845,
+   "start": 10.915,
+   "end": 20.916
+  },
+  {
+   "id": "plataforma",
+   "first": 20.986,
+   "last": 36.18,
+   "start": 20.916,
+   "end": 36.31
+  },
+  {
+   "id": "caso1",
+   "first": 36.44,
+   "last": 54.31,
+   "start": 36.31,
+   "end": 54.725
+  },
+  {
+   "id": "caso2",
+   "first": 55.14,
+   "last": 69.41,
+   "start": 54.725,
+   "end": 69.655
+  },
+  {
+   "id": "fechamento",
+   "first": 69.9,
+   "last": 80.263,
+   "start": 69.655,
+   "end": 81.863
+  }
+ ],
+ "words": [
+  {
+   "t": "Na",
+   "start": 0.86,
+   "end": 0.982,
+   "scene": "abertura"
+  },
+  {
+   "t": "parada,",
+   "start": 1.14,
+   "end": 1.554,
+   "scene": "abertura"
+  },
+  {
+   "t": "o",
+   "start": 1.707,
+   "end": 1.737,
+   "scene": "abertura"
+  },
+  {
+   "t": "que",
+   "start": 1.86,
+   "end": 1.95,
+   "scene": "abertura"
+  },
+  {
+   "t": "importa",
+   "start": 1.969,
+   "end": 2.596,
+   "scene": "abertura"
+  },
+  {
+   "t": "não",
+   "start": 2.71,
+   "end": 3.088,
+   "scene": "abertura"
+  },
+  {
+   "t": "é",
+   "start": 3.135,
+   "end": 3.208,
+   "scene": "abertura"
+  },
+  {
+   "t": "só",
+   "start": 3.299,
+   "end": 3.469,
+   "scene": "abertura"
+  },
+  {
+   "t": "onde",
+   "start": 3.496,
+   "end": 3.782,
+   "scene": "abertura"
+  },
+  {
+   "t": "o",
+   "start": 3.813,
+   "end": 3.843,
+   "scene": "abertura"
+  },
+  {
+   "t": "ônibus",
+   "start": 3.884,
+   "end": 4.214,
+   "scene": "abertura"
+  },
+  {
+   "t": "estava.",
+   "start": 4.22,
+   "end": 4.78,
+   "scene": "abertura"
+  },
+  {
+   "t": "É",
+   "start": 5.07,
+   "end": 5.11,
+   "scene": "abertura"
+  },
+  {
+   "t": "saber",
+   "start": 5.146,
+   "end": 5.47,
+   "scene": "abertura"
+  },
+  {
+   "t": "se",
+   "start": 5.517,
+   "end": 5.587,
+   "scene": "abertura"
+  },
+  {
+   "t": "vale",
+   "start": 5.693,
+   "end": 6.06,
+   "scene": "abertura"
+  },
+  {
+   "t": "continuar",
+   "start": 6.098,
+   "end": 6.642,
+   "scene": "abertura"
+  },
+  {
+   "t": "esperando —",
+   "start": 6.667,
+   "end": 7.264,
+   "scene": "abertura"
+  },
+  {
+   "t": "e",
+   "start": 7.49,
+   "end": 7.545,
+   "scene": "abertura"
+  },
+  {
+   "t": "o",
+   "start": 7.558,
+   "end": 7.589,
+   "scene": "abertura"
+  },
+  {
+   "t": "que",
+   "start": 7.669,
+   "end": 7.941,
+   "scene": "abertura"
+  },
+  {
+   "t": "fazer",
+   "start": 8.032,
+   "end": 8.514,
+   "scene": "abertura"
+  },
+  {
+   "t": "se",
+   "start": 8.546,
+   "end": 8.875,
+   "scene": "abertura"
+  },
+  {
+   "t": "a",
+   "start": 8.933,
+   "end": 8.972,
+   "scene": "abertura"
+  },
+  {
+   "t": "conexão",
+   "start": 8.997,
+   "end": 9.569,
+   "scene": "abertura"
+  },
+  {
+   "t": "ficar",
+   "start": 9.645,
+   "end": 10.013,
+   "scene": "abertura"
+  },
+  {
+   "t": "em",
+   "start": 10.037,
+   "end": 10.123,
+   "scene": "abertura"
+  },
+  {
+   "t": "risco.",
+   "start": 10.173,
+   "end": 10.65,
+   "scene": "abertura"
+  },
+  {
+   "t": "Urca",
+   "start": 11.18,
+   "end": 11.547,
+   "scene": "marca"
+  },
+  {
+   "t": "cuida",
+   "start": 11.7,
+   "end": 12.106,
+   "scene": "marca"
+  },
+  {
+   "t": "dessa",
+   "start": 12.151,
+   "end": 12.444,
+   "scene": "marca"
+  },
+  {
+   "t": "decisão.",
+   "start": 12.489,
+   "end": 12.98,
+   "scene": "marca"
+  },
+  {
+   "t": "O",
+   "start": 13.31,
+   "end": 13.444,
+   "scene": "marca"
+  },
+  {
+   "t": "nome",
+   "start": 13.491,
+   "end": 13.727,
+   "scene": "marca"
+  },
+  {
+   "t": "vem",
+   "start": 13.851,
+   "end": 14.043,
+   "scene": "marca"
+  },
+  {
+   "t": "da",
+   "start": 14.068,
+   "end": 14.119,
+   "scene": "marca"
+  },
+  {
+   "t": "ideia",
+   "start": 14.145,
+   "end": 14.654,
+   "scene": "marca"
+  },
+  {
+   "t": "de",
+   "start": 14.693,
+   "end": 14.781,
+   "scene": "marca"
+  },
+  {
+   "t": "segurança",
+   "start": 14.86,
+   "end": 15.529,
+   "scene": "marca"
+  },
+  {
+   "t": "de",
+   "start": 15.607,
+   "end": 15.708,
+   "scene": "marca"
+  },
+  {
+   "t": "um",
+   "start": 15.758,
+   "end": 15.868,
+   "scene": "marca"
+  },
+  {
+   "t": "bairro",
+   "start": 15.926,
+   "end": 16.276,
+   "scene": "marca"
+  },
+  {
+   "t": "do",
+   "start": 16.313,
+   "end": 16.468,
+   "scene": "marca"
+  },
+  {
+   "t": "Rio:",
+   "start": 16.524,
+   "end": 16.75,
+   "scene": "marca"
+  },
+  {
+   "t": "clareza,",
+   "start": 17.09,
+   "end": 17.82,
+   "scene": "marca"
+  },
+  {
+   "t": "cuidado",
+   "start": 18.02,
+   "end": 18.904,
+   "scene": "marca"
+  },
+  {
+   "t": "e",
+   "start": 18.956,
+   "end": 19.016,
+   "scene": "marca"
+  },
+  {
+   "t": "orientação",
+   "start": 19.038,
+   "end": 19.696,
+   "scene": "marca"
+  },
+  {
+   "t": "no",
+   "start": 19.721,
+   "end": 19.771,
+   "scene": "marca"
+  },
+  {
+   "t": "momento",
+   "start": 19.797,
+   "end": 20.175,
+   "scene": "marca"
+  },
+  {
+   "t": "certo.",
+   "start": 20.258,
+   "end": 20.845,
+   "scene": "marca"
+  },
+  {
+   "t": "A",
+   "start": 20.986,
+   "end": 21.031,
+   "scene": "plataforma"
+  },
+  {
+   "t": "central",
+   "start": 21.08,
+   "end": 21.706,
+   "scene": "plataforma"
+  },
+  {
+   "t": "junta",
+   "start": 21.772,
+   "end": 22.094,
+   "scene": "plataforma"
+  },
+  {
+   "t": "GPS,",
+   "start": 22.151,
+   "end": 22.985,
+   "scene": "plataforma"
+  },
+  {
+   "t": "histórico",
+   "start": 23.115,
+   "end": 23.904,
+   "scene": "plataforma"
+  },
+  {
+   "t": "e",
+   "start": 23.97,
+   "end": 24.03,
+   "scene": "plataforma"
+  },
+  {
+   "t": "qualidade",
+   "start": 24.053,
+   "end": 24.631,
+   "scene": "plataforma"
+  },
+  {
+   "t": "do",
+   "start": 24.668,
+   "end": 24.735,
+   "scene": "plataforma"
+  },
+  {
+   "t": "sinal.",
+   "start": 24.76,
+   "end": 25.09,
+   "scene": "plataforma"
+  },
+  {
+   "t": "O",
+   "start": 25.26,
+   "end": 25.29,
+   "scene": "plataforma"
+  },
+  {
+   "t": "motor",
+   "start": 25.338,
+   "end": 25.639,
+   "scene": "plataforma"
+  },
+  {
+   "t": "estima",
+   "start": 25.664,
+   "end": 26.125,
+   "scene": "plataforma"
+  },
+  {
+   "t": "a",
+   "start": 26.163,
+   "end": 26.208,
+   "scene": "plataforma"
+  },
+  {
+   "t": "chegada",
+   "start": 26.257,
+   "end": 27.0,
+   "scene": "plataforma"
+  },
+  {
+   "t": "e",
+   "start": 27.07,
+   "end": 27.13,
+   "scene": "plataforma"
+  },
+  {
+   "t": "aponta",
+   "start": 27.16,
+   "end": 27.62,
+   "scene": "plataforma"
+  },
+  {
+   "t": "ocorrências.",
+   "start": 27.642,
+   "end": 28.498,
+   "scene": "plataforma"
+  },
+  {
+   "t": "Um",
+   "start": 29.0,
+   "end": 29.112,
+   "scene": "plataforma"
+  },
+  {
+   "t": "agente",
+   "start": 29.137,
+   "end": 29.694,
+   "scene": "plataforma"
+  },
+  {
+   "t": "investiga",
+   "start": 29.783,
+   "end": 30.758,
+   "scene": "plataforma"
+  },
+  {
+   "t": "as",
+   "start": 30.842,
+   "end": 30.918,
+   "scene": "plataforma"
+  },
+  {
+   "t": "evidências.",
+   "start": 30.944,
+   "end": 31.8,
+   "scene": "plataforma"
+  },
+  {
+   "t": "A",
+   "start": 32.036,
+   "end": 32.081,
+   "scene": "plataforma"
+  },
+  {
+   "t": "equipe",
+   "start": 32.09,
+   "end": 32.629,
+   "scene": "plataforma"
+  },
+  {
+   "t": "revisa —",
+   "start": 32.66,
+   "end": 33.288,
+   "scene": "plataforma"
+  },
+  {
+   "t": "e",
+   "start": 33.5,
+   "end": 33.596,
+   "scene": "plataforma"
+  },
+  {
+   "t": "só",
+   "start": 33.64,
+   "end": 33.785,
+   "scene": "plataforma"
+  },
+  {
+   "t": "então",
+   "start": 33.82,
+   "end": 34.228,
+   "scene": "plataforma"
+  },
+  {
+   "t": "o",
+   "start": 34.257,
+   "end": 34.287,
+   "scene": "plataforma"
+  },
+  {
+   "t": "aviso",
+   "start": 34.306,
+   "end": 34.7,
+   "scene": "plataforma"
+  },
+  {
+   "t": "chega",
+   "start": 34.83,
+   "end": 35.102,
+   "scene": "plataforma"
+  },
+  {
+   "t": "ao",
+   "start": 35.127,
+   "end": 35.176,
+   "scene": "plataforma"
+  },
+  {
+   "t": "passageiro.",
+   "start": 35.209,
+   "end": 36.18,
+   "scene": "plataforma"
+  },
+  {
+   "t": "No",
+   "start": 36.44,
+   "end": 36.547,
+   "scene": "caso1"
+  },
+  {
+   "t": "Malafaia,",
+   "start": 36.581,
+   "end": 37.312,
+   "scene": "caso1"
+  },
+  {
+   "t": "a",
+   "start": 37.43,
+   "end": 37.46,
+   "scene": "caso1"
+  },
+  {
+   "t": "linha",
+   "start": 37.58,
+   "end": 37.97,
+   "scene": "caso1"
+  },
+  {
+   "t": "trezentos",
+   "start": 38.002,
+   "end": 38.623,
+   "scene": "caso1"
+  },
+  {
+   "t": "e",
+   "start": 38.63,
+   "end": 38.682,
+   "scene": "caso1"
+  },
+  {
+   "t": "setenta",
+   "start": 38.748,
+   "end": 39.406,
+   "scene": "caso1"
+  },
+  {
+   "t": "e",
+   "start": 39.46,
+   "end": 39.49,
+   "scene": "caso1"
+  },
+  {
+   "t": "um",
+   "start": 39.507,
+   "end": 39.706,
+   "scene": "caso1"
+  },
+  {
+   "t": "no",
+   "start": 39.764,
+   "end": 39.82,
+   "scene": "caso1"
+  },
+  {
+   "t": "sentido",
+   "start": 40.173,
+   "end": 40.692,
+   "scene": "caso1"
+  },
+  {
+   "t": "Praça",
+   "start": 40.776,
+   "end": 41.148,
+   "scene": "caso1"
+  },
+  {
+   "t": "da",
+   "start": 41.184,
+   "end": 41.243,
+   "scene": "caso1"
+  },
+  {
+   "t": "República",
+   "start": 41.291,
+   "end": 42.161,
+   "scene": "caso1"
+  },
+  {
+   "t": "já",
+   "start": 42.34,
+   "end": 42.476,
+   "scene": "caso1"
+  },
+  {
+   "t": "ia",
+   "start": 42.518,
+   "end": 42.672,
+   "scene": "caso1"
+  },
+  {
+   "t": "doze",
+   "start": 42.791,
+   "end": 43.146,
+   "scene": "caso1"
+  },
+  {
+   "t": "minutos",
+   "start": 43.193,
+   "end": 43.574,
+   "scene": "caso1"
+  },
+  {
+   "t": "sem",
+   "start": 43.618,
+   "end": 43.75,
+   "scene": "caso1"
+  },
+  {
+   "t": "passar.",
+   "start": 43.81,
+   "end": 44.35,
+   "scene": "caso1"
+  },
+  {
+   "t": "A",
+   "start": 44.82,
+   "end": 44.856,
+   "scene": "caso1"
+  },
+  {
+   "t": "mediana",
+   "start": 44.93,
+   "end": 45.428,
+   "scene": "caso1"
+  },
+  {
+   "t": "recente",
+   "start": 45.468,
+   "end": 46.141,
+   "scene": "caso1"
+  },
+  {
+   "t": "era",
+   "start": 46.228,
+   "end": 46.508,
+   "scene": "caso1"
+  },
+  {
+   "t": "cerca",
+   "start": 46.585,
+   "end": 46.942,
+   "scene": "caso1"
+  },
+  {
+   "t": "de",
+   "start": 46.969,
+   "end": 47.072,
+   "scene": "caso1"
+  },
+  {
+   "t": "cinco.",
+   "start": 47.168,
+   "end": 47.55,
+   "scene": "caso1"
+  },
+  {
+   "t": "A",
+   "start": 47.89,
+   "end": 48.029,
+   "scene": "caso1"
+  },
+  {
+   "t": "Urca",
+   "start": 48.087,
+   "end": 48.308,
+   "scene": "caso1"
+  },
+  {
+   "t": "investiga,",
+   "start": 48.333,
+   "end": 49.311,
+   "scene": "caso1"
+  },
+  {
+   "t": "a",
+   "start": 49.4,
+   "end": 49.508,
+   "scene": "caso1"
+  },
+  {
+   "t": "pessoa",
+   "start": 49.57,
+   "end": 49.956,
+   "scene": "caso1"
+  },
+  {
+   "t": "aprova",
+   "start": 49.991,
+   "end": 50.526,
+   "scene": "caso1"
+  },
+  {
+   "t": "o",
+   "start": 50.562,
+   "end": 50.598,
+   "scene": "caso1"
+  },
+  {
+   "t": "aviso —",
+   "start": 50.628,
+   "end": 51.18,
+   "scene": "caso1"
+  },
+  {
+   "t": "e",
+   "start": 51.31,
+   "end": 51.62,
+   "scene": "caso1"
+  },
+  {
+   "t": "quem",
+   "start": 51.695,
+   "end": 51.968,
+   "scene": "caso1"
+  },
+  {
+   "t": "espera",
+   "start": 51.992,
+   "end": 52.274,
+   "scene": "caso1"
+  },
+  {
+   "t": "no",
+   "start": 52.301,
+   "end": 52.37,
+   "scene": "caso1"
+  },
+  {
+   "t": "ponto",
+   "start": 52.47,
+   "end": 52.792,
+   "scene": "caso1"
+  },
+  {
+   "t": "vê",
+   "start": 52.888,
+   "end": 53.126,
+   "scene": "caso1"
+  },
+  {
+   "t": "a",
+   "start": 53.159,
+   "end": 53.189,
+   "scene": "caso1"
+  },
+  {
+   "t": "orientação",
+   "start": 53.208,
+   "end": 53.818,
+   "scene": "caso1"
+  },
+  {
+   "t": "na",
+   "start": 53.855,
+   "end": 53.93,
+   "scene": "caso1"
+  },
+  {
+   "t": "hora.",
+   "start": 53.977,
+   "end": 54.31,
+   "scene": "caso1"
+  },
+  {
+   "t": "Em",
+   "start": 55.14,
+   "end": 55.227,
+   "scene": "caso2"
+  },
+  {
+   "t": "Santa",
+   "start": 55.297,
+   "end": 55.561,
+   "scene": "caso2"
+  },
+  {
+   "t": "Cruz,",
+   "start": 55.64,
+   "end": 55.976,
+   "scene": "caso2"
+  },
+  {
+   "t": "a",
+   "start": 56.16,
+   "end": 56.19,
+   "scene": "caso2"
+  },
+  {
+   "t": "conexão",
+   "start": 56.241,
+   "end": 56.981,
+   "scene": "caso2"
+  },
+  {
+   "t": "oitocentos",
+   "start": 57.022,
+   "end": 57.728,
+   "scene": "caso2"
+  },
+  {
+   "t": "e",
+   "start": 57.785,
+   "end": 57.815,
+   "scene": "caso2"
+  },
+  {
+   "t": "noventa",
+   "start": 57.841,
+   "end": 58.34,
+   "scene": "caso2"
+  },
+  {
+   "t": "e",
+   "start": 58.387,
+   "end": 58.422,
+   "scene": "caso2"
+  },
+  {
+   "t": "oito",
+   "start": 58.47,
+   "end": 58.86,
+   "scene": "caso2"
+  },
+  {
+   "t": "para",
+   "start": 59.12,
+   "end": 59.317,
+   "scene": "caso2"
+  },
+  {
+   "t": "oitocentos",
+   "start": 59.342,
+   "end": 60.082,
+   "scene": "caso2"
+  },
+  {
+   "t": "e",
+   "start": 60.138,
+   "end": 60.193,
+   "scene": "caso2"
+  },
+  {
+   "t": "nove",
+   "start": 60.238,
+   "end": 60.551,
+   "scene": "caso2"
+  },
+  {
+   "t": "fica",
+   "start": 60.62,
+   "end": 60.803,
+   "scene": "caso2"
+  },
+  {
+   "t": "em",
+   "start": 60.829,
+   "end": 60.933,
+   "scene": "caso2"
+  },
+  {
+   "t": "risco.",
+   "start": 60.98,
+   "end": 61.33,
+   "scene": "caso2"
+  },
+  {
+   "t": "A",
+   "start": 61.59,
+   "end": 61.68,
+   "scene": "caso2"
+  },
+  {
+   "t": "simulação",
+   "start": 61.779,
+   "end": 62.275,
+   "scene": "caso2"
+  },
+  {
+   "t": "mostra:",
+   "start": 62.337,
+   "end": 62.91,
+   "scene": "caso2"
+  },
+  {
+   "t": "continuar",
+   "start": 63.08,
+   "end": 63.732,
+   "scene": "caso2"
+  },
+  {
+   "t": "na",
+   "start": 63.757,
+   "end": 63.807,
+   "scene": "caso2"
+  },
+  {
+   "t": "oitocentos",
+   "start": 63.831,
+   "end": 64.592,
+   "scene": "caso2"
+  },
+  {
+   "t": "e",
+   "start": 64.638,
+   "end": 64.675,
+   "scene": "caso2"
+  },
+  {
+   "t": "noventa",
+   "start": 64.7,
+   "end": 65.165,
+   "scene": "caso2"
+  },
+  {
+   "t": "e",
+   "start": 65.213,
+   "end": 65.245,
+   "scene": "caso2"
+  },
+  {
+   "t": "oito",
+   "start": 65.292,
+   "end": 65.644,
+   "scene": "caso2"
+  },
+  {
+   "t": "até",
+   "start": 65.699,
+   "end": 65.815,
+   "scene": "caso2"
+  },
+  {
+   "t": "Antônio",
+   "start": 65.839,
+   "end": 66.239,
+   "scene": "caso2"
+  },
+  {
+   "t": "Gomide",
+   "start": 66.275,
+   "end": 66.841,
+   "scene": "caso2"
+  },
+  {
+   "t": "pode",
+   "start": 66.87,
+   "end": 67.373,
+   "scene": "caso2"
+  },
+  {
+   "t": "economizar",
+   "start": 67.48,
+   "end": 68.046,
+   "scene": "caso2"
+  },
+  {
+   "t": "mais",
+   "start": 68.096,
+   "end": 68.22,
+   "scene": "caso2"
+  },
+  {
+   "t": "de",
+   "start": 68.246,
+   "end": 68.322,
+   "scene": "caso2"
+  },
+  {
+   "t": "dezesseis",
+   "start": 68.354,
+   "end": 68.86,
+   "scene": "caso2"
+  },
+  {
+   "t": "minutos.",
+   "start": 68.897,
+   "end": 69.41,
+   "scene": "caso2"
+  },
+  {
+   "t": "Prever.",
+   "start": 69.9,
+   "end": 70.46,
+   "scene": "fechamento"
+  },
+  {
+   "t": "Detectar.",
+   "start": 70.946,
+   "end": 71.89,
+   "scene": "fechamento"
+  },
+  {
+   "t": "Investigar.",
+   "start": 72.14,
+   "end": 72.9,
+   "scene": "fechamento"
+  },
+  {
+   "t": "Decidir.",
+   "start": 73.23,
+   "end": 73.93,
+   "scene": "fechamento"
+  },
+  {
+   "t": "Avisar.",
+   "start": 74.18,
+   "end": 74.83,
+   "scene": "fechamento"
+  },
+  {
+   "t": "Urca.",
+   "start": 75.16,
+   "end": 75.645,
+   "scene": "fechamento"
+  },
+  {
+   "t": "Informação",
+   "start": 76.0,
+   "end": 76.798,
+   "scene": "fechamento"
+  },
+  {
+   "t": "que",
+   "start": 76.83,
+   "end": 76.938,
+   "scene": "fechamento"
+  },
+  {
+   "t": "muda",
+   "start": 77.016,
+   "end": 77.22,
+   "scene": "fechamento"
+  },
+  {
+   "t": "a",
+   "start": 77.252,
+   "end": 77.343,
+   "scene": "fechamento"
+  },
+  {
+   "t": "viagem —",
+   "start": 77.405,
+   "end": 77.93,
+   "scene": "fechamento"
+  },
+  {
+   "t": "no",
+   "start": 78.04,
+   "end": 78.285,
+   "scene": "fechamento"
+  },
+  {
+   "t": "ponto",
+   "start": 78.4,
+   "end": 78.68,
+   "scene": "fechamento"
+  },
+  {
+   "t": "certo,",
+   "start": 78.771,
+   "end": 79.29,
+   "scene": "fechamento"
+  },
+  {
+   "t": "na",
+   "start": 79.41,
+   "end": 79.54,
+   "scene": "fechamento"
+  },
+  {
+   "t": "hora",
+   "start": 79.565,
+   "end": 79.786,
+   "scene": "fechamento"
+  },
+  {
+   "t": "certa.",
+   "start": 79.854,
+   "end": 80.263,
+   "scene": "fechamento"
+  }
+ ]
+}

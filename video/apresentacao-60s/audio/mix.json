@@ -1,0 +1,342 @@
+{
+ "duration": 81.863,
+ "tracks": [
+  {
+   "id": "voice",
+   "kind": "voice",
+   "file": "/Users/marlonfrade/FraDev/hackaton/mobi-1515-taicor/video/apresentacao-60s/voice/take/vo.wav",
+   "start": 0.5
+  },
+  {
+   "id": "bed",
+   "kind": "music",
+   "compose": {
+    "style": "underscore",
+    "key": "D",
+    "seed": 2
+   },
+   "gain_db": -2,
+   "fade_in": 0.8,
+   "fade_out": 1.4,
+   "duck": {
+    "under": "voice",
+    "depth_db": 10,
+    "carve": 0.4
+   }
+  },
+  {
+   "id": "cut-01",
+   "kind": "sfx",
+   "synth": {
+    "type": "whoosh",
+    "seed": 1
+   },
+   "at": 10.915,
+   "align": "hit",
+   "gain_db": -5
+  },
+  {
+   "id": "cut-02",
+   "kind": "sfx",
+   "synth": {
+    "type": "swoosh-in",
+    "seed": 2
+   },
+   "at": 20.916,
+   "align": "hit",
+   "gain_db": -8
+  },
+  {
+   "id": "cut-03",
+   "kind": "sfx",
+   "synth": {
+    "type": "whoosh",
+    "seed": 3
+   },
+   "at": 36.31,
+   "align": "hit",
+   "gain_db": -5
+  },
+  {
+   "id": "cut-04",
+   "kind": "sfx",
+   "synth": {
+    "type": "swoosh-in",
+    "seed": 4
+   },
+   "at": 54.725,
+   "align": "hit",
+   "gain_db": -8
+  },
+  {
+   "id": "cut-05",
+   "kind": "sfx",
+   "synth": {
+    "type": "swoosh-in",
+    "seed": 5
+   },
+   "at": 69.655,
+   "align": "hit",
+   "gain_db": -8
+  },
+  {
+   "id": "swell-05",
+   "kind": "sfx",
+   "synth": {
+    "type": "swell",
+    "key": "D",
+    "dur": 1.6,
+    "seed": 5
+   },
+   "at": 11.18,
+   "align": "hit",
+   "gain_db": -8,
+   "texture": true
+  },
+  {
+   "id": "tick-07",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 7
+   },
+   "at": 14.86,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-09",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 9
+   },
+   "at": 17.09,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-10",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 10
+   },
+   "at": 18.02,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-11",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 11
+   },
+   "at": 19.038,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-16",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 16
+   },
+   "at": 25.664,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-17",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 17
+   },
+   "at": 27.16,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-18",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 18
+   },
+   "at": 29.783,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-19",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 19
+   },
+   "at": 32.66,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "confirm-20",
+   "kind": "sfx",
+   "synth": {
+    "type": "notification",
+    "key": "D",
+    "seed": 20
+   },
+   "at": 34.306,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "swoosh-24",
+   "kind": "sfx",
+   "synth": {
+    "type": "paper-swipe",
+    "seed": 24
+   },
+   "at": 48.333,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "click-25",
+   "kind": "sfx",
+   "synth": {
+    "type": "click",
+    "seed": 25
+   },
+   "at": 49.991,
+   "align": "hit",
+   "gain_db": 0,
+   "texture": true
+  },
+  {
+   "id": "swoosh-26",
+   "kind": "sfx",
+   "synth": {
+    "type": "paper-swipe",
+    "seed": 26
+   },
+   "at": 51.992,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "rise-32",
+   "kind": "sfx",
+   "synth": {
+    "type": "success",
+    "key": "D",
+    "intensity": 0.5,
+    "seed": 32
+   },
+   "at": 67.48,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-33",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 33
+   },
+   "at": 69.9,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-34",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 34
+   },
+   "at": 70.946,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-35",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 35
+   },
+   "at": 72.14,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-36",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 36
+   },
+   "at": 73.23,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "tick-37",
+   "kind": "sfx",
+   "synth": {
+    "type": "tick",
+    "seed": 37
+   },
+   "at": 74.18,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  },
+  {
+   "id": "hit-38",
+   "kind": "sfx",
+   "synth": {
+    "type": "logo-sting",
+    "key": "D",
+    "intensity": 0.5,
+    "seed": 38
+   },
+   "at": 75.16,
+   "align": "hit",
+   "gain_db": -6,
+   "texture": true
+  }
+ ],
+ "sections": {
+  "abertura": 0.0,
+  "marca": 10.915,
+  "plataforma": 20.916,
+  "caso1": 36.31,
+  "caso2": 54.725,
+  "fechamento": 69.655
+ },
+ "master": {
+  "lufs": -14,
+  "true_peak": -1
+ }
+}
