@@ -29,6 +29,7 @@ function BuscaPonto({ invalido }: { invalido?: string }) {
         {lista.map((s) => <li key={s.id}><Link to={`/ponto/${s.id}`}><Icon name="pin" size={14} /><span><b>{s.name}</b><small>{s.id} · linhas {s.lines.join(", ")}</small></span></Link></li>)}
         {!lista.length ? <li className="empty">Nenhum ponto com esse nome.</li> : null}
       </ul>
+      <Link className="traj-cta" to="/trajeto"><Icon name="route" size={14} />Ainda não está no ponto? Planeje seu trajeto</Link>
       <p className="q3d-note">Pontos das linhas monitoradas na demonstração, do GTFS da SMTR.</p>
     </div>
   );

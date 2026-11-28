@@ -925,3 +925,42 @@ button.eu svg { color: var(--faint); }
 .perfil-acoes { display: flex; align-items: center; gap: 10px; }
 .perfil-acoes .btn { height: 30px; padding: 0 14px; }
 .perfil-acoes small { color: var(--muted); font-size: 12.5px; }
+
+/* busca ⌘K */
+.search-wrap { position: relative; }
+.search-res { position: absolute; left: 0; right: -120px; top: 34px; z-index: 40; max-height: 380px; overflow-y: auto; padding: 6px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--bg); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14); display: flex; flex-direction: column; gap: 1px; }
+.search-res button { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border: 0; border-radius: 8px; background: none; text-align: left; color: var(--text); }
+.search-res button.on { background: var(--azul-50); }
+.search-res button svg { color: var(--azul); flex: none; }
+.search-res span { display: flex; flex-direction: column; min-width: 0; }
+.search-res b { font-weight: 500; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-res small { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-res .empty { padding: 8px; font-size: 12.5px; }
+
+/* trajeto */
+.traj-form { display: flex; flex-direction: column; gap: 10px; }
+.traj-campos { display: flex; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--bg); }
+.traj-linha { display: flex; flex-direction: column; align-items: center; padding: 15px 0; }
+.traj-linha i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--azul); background: #fff; }
+.traj-linha i.fim { background: var(--azul); }
+.traj-linha b { flex: 1; width: 2px; margin: 3px 0; background: repeating-linear-gradient(var(--azul-200) 0 4px, transparent 4px 7px); }
+.traj-inputs { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.traj-inputs input { height: 44px; border: 0; border-bottom: 1px solid var(--line); background: none; font-size: 15px; outline: 0; padding: 0 2px; }
+.traj-inputs input:last-child { border-bottom: 0; }
+.traj-local { display: flex; align-items: center; gap: 8px; height: 44px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--azul-700); }
+.traj-local button { margin-left: auto; border: 0; background: none; font-size: 18px; color: var(--muted); }
+.traj-gps { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--azul-100); background: var(--azul-50); color: var(--azul-700); font: 500 13px Inter, sans-serif; }
+.traj-geo { color: var(--muted); font-size: 12.5px; }
+.traj-res { display: flex; flex-direction: column; gap: 10px; }
+.traj-card { border: 1px solid var(--line-strong); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.traj-card.melhor { border-color: var(--azul-200); background: linear-gradient(180deg, var(--azul-50), var(--bg) 60%); }
+.traj-card header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.traj-card header b { font: 600 15px var(--font-display); }
+.traj-card header span { font-size: 12px; color: var(--muted); }
+.traj-card ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.traj-card li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; }
+.traj-card li .badge { margin-top: 1px; }
+.traj-card li a { display: block; margin-top: 3px; font-size: 12.5px; color: var(--azul-700); text-decoration: underline; }
+.traj-card li.ape { color: var(--text-2); }
+.traj-card li.ape svg { color: var(--azul); margin-top: 3px; flex: none; }
+.traj-cta { display: inline-flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--azul-50); color: var(--azul-700); font-weight: 500; }
