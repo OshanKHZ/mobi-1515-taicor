@@ -9,6 +9,7 @@ import { StopChat } from "../components/StopChat";
 import type { Approaching } from "../eta";
 import { Icon } from "../components/Icon";
 import { recordScan, STOPS } from "../qr";
+import { useConfig } from "../conta";
 
 // Página pública do ponto, aberta pelo QR code. Sem login.
 export function Stop() {
@@ -17,6 +18,7 @@ export function Stop() {
   const [error, setError] = useState("");
   const [queue, setQueue] = useState<Approaching[]>([]);
   const [chat, setChat] = useState(false);
+  const chatNoPonto = useConfig().chatNoPonto !== false;
   const [params] = useSearchParams();
   const qr = params.get("qr");
   // Conta um acesso por abertura quando a página veio de um QR code.
@@ -51,9 +53,9 @@ export function Stop() {
       ))}
       {notices && !notices.length && !error ? <p style={{ color: "var(--muted)" }}>Nenhum aviso para este ponto agora.</p> : null}
       <BusQueue stopId={stopId} onQueue={setQueue} />
-      <button className="chat-fab" onClick={() => setChat(true)} aria-label="Abrir Pergunte à Urca">
+      {chatNoPonto ? <button className="chat-fab" onClick={() => setChat(true)} aria-label="Abrir Pergunte à Urca">
         <img src={symbol} alt="" /><span>Perguntar</span>
-      </button>
+      </button> : null}
       {chat ? (
         <div className="chat-sheet" role="dialog" aria-modal="true" aria-label="Pergunte à Urca" onClick={() => setChat(false)}>
           <div className="chat-sheet-box" onClick={(e) => e.stopPropagation()}>

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { investigate, listAlerts, reviewAlert } from "../api/client";
 import type { AgentName, Alert, Draft, InvestigationEvent } from "../api/types";
-import { Composer } from "../components/Composer";
+import { Composer, type Anexo } from "../components/Composer";
+import { useSessao } from "../conta";
+import { USING_MOCK } from "../api/client";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { markInvestigated } from "../state";
@@ -20,6 +22,8 @@ export function Case() {
   const [alert, setAlert] = useState<Alert | null>(null);
   const [pending, setPending] = useState(0);
   const [items, setItems] = useState<Item[]>([]);
+  const [notas, setNotas] = useState<{ text: string; files: Anexo[]; autor: string; at: string }[]>([]);
+  const eu = useSessao();
   const [thinking, setThinking] = useState<{ seconds: number; tokens: number } | null>(null);
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState<AgentName | null>(null);
@@ -83,6 +87,7 @@ export function Case() {
     } finally { setSaving(false); }
   };
 
+  const kb = (n: number) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1).replace(".", ",")} MB`);
   const reviewed = alert && alert.status !== "pending";
   return (
     <Shell title="Central" pending={pending} busy={running ? busy : null}>
@@ -175,11 +180,24 @@ export function Case() {
           {alert?.status === "rejected" ? (
             <div className="answered fade"><span className="q">?</span>Por que não publicar?{reason !== null ? <span className="pill"><Icon name="check" size={11} stroke={3} />{REASONS[reason]}</span> : null}<span style={{ color: "var(--muted)" }}>Decisão registrada, nenhum aviso foi publicado.</span></div>
           ) : null}
+          {notas.map((nt, k) => (
+            <div key={k} className="nota-caso fade">
+              <small>{nt.autor} · {new Date(nt.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</small>
+              {nt.text ? <p>{nt.text}</p> : null}
+              {nt.files.map((f) => (
+                <div key={f.url} className="nota-anexo">
+                  {f.type.startsWith("image/") ? <a href={f.url} target="_blank" rel="noreferrer"><img src={f.url} alt={f.name} /></a> : <span className="nota-doc"><Icon name="doc" size={14} /></span>}
+                  <span><b>{f.name}</b><small>{kb(f.size)}</small>
+                    <em>{f.resumo ? `Análise: ${f.resumo}` : f.type.startsWith("image/") ? (USING_MOCK ? "Imagem anexada ao caso. A leitura da imagem pelo Investigador acontece com a API ligada." : "Imagem enviada ao Investigador.") : "Arquivo anexado ao caso."}</em></span>
+                </div>
+              ))}
+            </div>
+          ))}
           {error ? <p role="alert" style={{ color: "#b42318" }}>{error}</p> : null}
           <div ref={end} />
         </div>
       </div></div>
-      <div className="dock"><div className="col"><Composer placeholder="Adicione uma orientação para a equipe" /></div></div>
+      <div className="dock"><div className="col"><Composer attach placeholder="Adicione uma orientação ou anexe uma imagem, CSV ou PDF" onSend={(text, files) => setNotas((x) => [...x, { text, files, autor: eu?.nome ?? "Você", at: new Date().toISOString() }])} /></div></div>
     </Shell>
   );
 }

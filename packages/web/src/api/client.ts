@@ -71,7 +71,7 @@ export async function investigate(id: string, onEvent: (e: InvestigationEvent) =
 
 // Volta a demonstração ao começo: casos pendentes, sem pedidos, QR e acessos.
 export function resetDemo() {
-  for (const k of ["urca.decisoes.v1", "urca.pedidos.v1", "urca.qr.v1"]) {
+  for (const k of ["urca.decisoes.v1", "urca.pedidos.v1", "urca.qr.v1", "urca.config.v1"]) {
     try { localStorage.removeItem(k); } catch { /* sem armazenamento */ }
   }
   window.location.reload();

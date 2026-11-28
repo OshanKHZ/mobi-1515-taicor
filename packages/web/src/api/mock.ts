@@ -1,6 +1,7 @@
 // Dados de demonstração para montar a interface antes de a API estar ligada.
 // Nada daqui pode ir para a entrega como se fosse resultado ao vivo.
 import demo from "../data/demo.json";
+import { lerConfig } from "../conta";
 import type { Alert, Geo, InvestigationEvent, Notice, Replay } from "./types";
 
 // Casos e geometria gerados a partir dos dados da SMTR fornecidos pela
@@ -41,7 +42,9 @@ function saveDecision(a: Alert) {
 export async function listAlerts(): Promise<Alert[]> {
   await wait(150);
   loadDecisions();
-  return alerts.map((a) => ({ ...a }));
+  // Regra do Vigia definida em Configurações: só vira caso o intervalo acima do limiar.
+  const { limiar, minimoMin } = lerConfig();
+  return alerts.filter((a) => a.status !== "pending" || (a.gap_seconds / a.median_seconds >= limiar && a.gap_seconds >= minimoMin * 60)).map((a) => ({ ...a }));
 }
 
 export async function reviewAlert(id: string, decision: "approved" | "rejected", message?: string): Promise<Alert> {

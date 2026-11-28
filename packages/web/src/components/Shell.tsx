@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, Navigate, NavLink, useLocation } from "react-router-dom";
 import { listAlerts, resetDemo, USING_MOCK } from "../api/client";
 import type { AgentName, Alert } from "../api/types";
 import { investigatedCount } from "../state";
+import { iniciais, PAPEIS, sair, useSessao } from "../conta";
 import { setTheme, useTheme } from "../theme";
 import symbol from "../assets/urca-symbol-azul.svg";
 import { Icon } from "./Icon";
@@ -36,6 +37,9 @@ function crumbIcon(path: string) {
   if (path.startsWith("/ponto")) return "pin";
   if (path.startsWith("/qrcodes")) return "qr";
   if (path.startsWith("/pedidos")) return "chat";
+  if (path.startsWith("/uso")) return "usage";
+  if (path.startsWith("/configuracoes")) return "settings";
+  if (path.startsWith("/equipe")) return "user";
   return "chat";
 }
 
@@ -46,6 +50,8 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
   useEffect(() => { listAlerts().then(setAlerts).catch(() => setAlerts([])); }, [busy, pending]);
   const path = useLocation().pathname;
   const inCase = path.startsWith("/caso/");
+  const eu = useSessao();
+  if (!eu) return <Navigate to={`/login?next=${encodeURIComponent(path)}`} replace />;
   return (
     <div className="app">
       <nav className="side" aria-label="Navegação">
@@ -81,8 +87,14 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
           })}
         </div>
         <div className="side-bottom">
-          <div className="nav"><Icon name="usage" />Uso</div>
-          <div className="nav"><Icon name="settings" />Configurações</div>
+          <NavLink to="/equipe" className={item}><Icon name="user" />Equipe</NavLink>
+          <NavLink to="/uso" className={item}><Icon name="usage" />Uso</NavLink>
+          <NavLink to="/configuracoes" className={item}><Icon name="settings" />Configurações</NavLink>
+          <div className="eu">
+            <i>{iniciais(eu.nome)}</i>
+            <span><b>{eu.nome}</b><small>{PAPEIS.find((p) => p.id === eu.papel)?.label}</small></span>
+            <button onClick={sair} title="Sair">Sair</button>
+          </div>
         </div>
         <div className="fontes" aria-label="Fontes de dados">
           <div className="fontes-topo"><span>Fontes de dados</span><span>SMTR</span></div>
