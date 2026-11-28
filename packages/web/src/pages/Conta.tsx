@@ -3,12 +3,11 @@ import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { listAlerts, USING_MOCK } from "../api/client";
 import type { Alert } from "../api/types";
 import logo from "../assets/urca-logo-azul.svg";
-import symbol from "../assets/urca-symbol-azul.svg";
 import { Avatar } from "../components/Avatar";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import {
-  CONFIG_PADRAO, convidar, entrar, lerConfig, salvarPerfil, trocarSenha, mudarPapel, PAPEIS, remover, salvarConfig,
+  CONFIG_PADRAO, convidar, signIn, lerConfig, salvarPerfil, mudarPapel, PAPEIS, remover, salvarConfig,
   useEquipe, useSessao, type Config, type Papel,
 } from "../conta";
 import { usePedidos } from "../pedidos";
@@ -19,38 +18,32 @@ export function Login() {
   const sessao = useSessao();
   const [params] = useSearchParams();
   const go = useNavigate();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [senha, setSenha] = useState("");
   const [ver, setVer] = useState(false);
-  const [lembrar, setLembrar] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [aviso, setAviso] = useState("");
-  const [entrando, setEntrando] = useState<"" | "conferindo" | "abrindo">("");
-  const next = params.get("next") || "/central";
-  if (sessao && !entrando) return <Navigate to={next} replace />;
-  const ok = /.+@.+\..+/.test(email) && senha.length > 0;
-  if (entrando === "abrindo") return (
-    <div className="lg-abrindo"><img src={symbol} alt="" /><b>Abrindo a Central</b><span className="lg-barra"><i /></span></div>
-  );
-  const nomeDe = (e: string) => e.split("@")[0].split(/[._-]/).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1)).join(" ");
+  const target = params.get("next") ?? "";
+  const next = /^\/[a-z0-9/-]*$/i.test(target) ? target : "/central";
+  if (sessao) return <Navigate to={next} replace />;
+  const ok = username.trim().length > 0 && senha.length > 0 && !busy;
   return (
-    <div className="lg pagina-in">
+    <div className="lg">
       <div className="lg-card">
         <div className="lg-lado">
-          <form className="lg-form" onSubmit={async (e) => {
-            e.preventDefault(); if (!ok || entrando) return;
-            const em = email.trim().toLowerCase();
-            setAviso(""); setEntrando("conferindo");
-            const espera = new Promise((r) => setTimeout(r, 450)); // tempo mínimo para o retorno visual não piscar
-            const certo = await entrar(nomeDe(em), em, senha);
-            await espera;
-            if (!certo) { setEntrando(""); return setAviso("E-mail ou senha incorretos."); }
-            setEntrando("abrindo");
-            setTimeout(() => go(next, { replace: true }), 650);
+          <form className="lg-form" onSubmit={async (event) => {
+            event.preventDefault();
+            if (!ok) return;
+            setBusy(true);
+            setAviso("");
+            try { await signIn(username.trim(), senha); go(next, { replace: true }); }
+            catch (error) { setAviso(error instanceof TypeError ? "Login indisponível." : (error as Error).message); }
+            finally { setBusy(false); }
           }}>
             <img src={logo} alt="Urca" className="lg-logo" />
             <h1>Bem-vindo de volta</h1>
             <p className="lg-sub">Entre com os dados da sua conta.</p>
-            <label className="lg-campo"><span>E-mail</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite seu e-mail" autoComplete="email" autoFocus /></label>
+            <label className="lg-campo"><span>Usuário</span><input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="demo" autoComplete="username" autoFocus /></label>
             <label className="lg-campo"><span>Senha</span>
               <span className="lg-senha">
                 <input type={ver ? "text" : "password"} value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Digite sua senha" autoComplete="current-password" />
@@ -61,16 +54,8 @@ export function Login() {
                 </button>
               </span>
             </label>
-            <div className="lg-linha">
-              <label className="lg-check"><input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />Lembrar por 30 dias</label>
-              <button type="button" className="lg-link" onClick={() => setAviso("Peça a redefinição ao supervisor da sua equipe.")}>Esqueci a senha</button>
-            </div>
-            <button className="lg-entrar" disabled={!ok || !!entrando}>{entrando ? <><span className="giro-b" />Entrando…</> : "Entrar"}</button>
-            <button type="button" className="lg-social" onClick={() => setAviso(USING_MOCK ? "Entrada com a conta da Prefeitura fica disponível com a API ligada." : "Redirecionando para a conta da Prefeitura…")}>
-              <img src={symbol} alt="" />Entrar com a conta da Prefeitura
-            </button>
+            <button className="lg-entrar" disabled={!ok}>{busy ? "Entrando…" : "Entrar"}</button>
             {aviso ? <p className="lg-aviso" role="status">{aviso}</p> : null}
-            {USING_MOCK ? <p className="lg-nota">Demonstração: no primeiro acesso qualquer senha entra. Depois de definir a senha em Meu perfil, ela passa a valer neste navegador.</p> : null}
           </form>
         </div>
         <div className="lg-arte" aria-hidden="true"><i /></div>
@@ -244,13 +229,8 @@ export function Perfil() {
   const [nome, setNome] = useState(eu?.nome ?? "");
   const [foto, setFoto] = useState<string | undefined>(eu?.foto);
   const [msg, setMsg] = useState("");
-  const [atual, setAtual] = useState("");
-  const [nova, setNova] = useState("");
-  const [conf, setConf] = useState("");
-  const [msgSenha, setMsgSenha] = useState<{ ok: boolean; t: string } | null>(null);
   if (!eu) return <Shell title="Meu perfil"><div /></Shell>;
   const mudou = nome.trim() !== eu.nome || foto !== eu.foto;
-  const senhaOk = nova.length >= 8 && nova === conf && (!eu.senha || atual.length > 0);
   return (
     <Shell title="Meu perfil">
       <div className="page"><div className="col">
@@ -266,26 +246,14 @@ export function Perfil() {
             </div>
           </div>
           <label className="perfil-campo"><span>Nome</span><input value={nome} onChange={(e) => { setNome(e.target.value); setMsg(""); }} /></label>
-          <label className="perfil-campo"><span>E-mail</span><input value={eu.email} disabled /></label>
+          <label className="perfil-campo"><span>Usuário</span><input value={eu.email} disabled /></label>
           <label className="perfil-campo"><span>Papel</span><input value={PAPEIS.find((p) => p.id === eu.papel)?.label ?? ""} disabled /><small>Definido pelo supervisor em Equipe.</small></label>
           <div className="perfil-acoes">
             <button className="btn primary" disabled={!mudou || nome.trim().length < 2} onClick={() => { salvarPerfil(eu.email, nome.trim(), foto); setMsg("Perfil salvo."); }}>Salvar</button>
             {msg ? <small>{msg}</small> : null}
           </div>
         </section>
-        <section className="perfil-card">
-          <h2>Senha</h2>
-          <form onSubmit={async (e) => { e.preventDefault(); if (!senhaOk) return; const erro = await trocarSenha(eu.email, atual, nova); setMsgSenha(erro ? { ok: false, t: erro } : { ok: true, t: "Senha alterada. Ela vale no próximo login." }); if (!erro) { setAtual(""); setNova(""); setConf(""); } }}>
-            {eu.senha ? <label className="perfil-campo"><span>Senha atual</span><input type="password" value={atual} onChange={(e) => setAtual(e.target.value)} autoComplete="current-password" /></label> : null}
-            <label className="perfil-campo"><span>Nova senha</span><input type="password" value={nova} onChange={(e) => setNova(e.target.value)} autoComplete="new-password" /><small>Pelo menos 8 caracteres.</small></label>
-            <label className="perfil-campo"><span>Confirmar nova senha</span><input type="password" value={conf} onChange={(e) => setConf(e.target.value)} autoComplete="new-password" />{conf && conf !== nova ? <small className="erro">As senhas não são iguais.</small> : null}</label>
-            <div className="perfil-acoes">
-              <button className="btn primary" disabled={!senhaOk}>{eu.senha ? "Alterar senha" : "Definir senha"}</button>
-              {msgSenha ? <small className={msgSenha.ok ? "" : "erro"}>{msgSenha.t}</small> : null}
-            </div>
-          </form>
-          {USING_MOCK ? <p className="qr-note" style={{ marginTop: 12, marginBottom: 0 }}><Icon name="warn" size={12} />Demonstração: guardamos só o hash da senha, neste navegador. Com a API, a senha fica no servidor da Prefeitura.</p> : null}
-        </section>
+
       </div></div>
     </Shell>
   );

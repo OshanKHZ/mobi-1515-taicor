@@ -32,48 +32,63 @@ export const PAPEIS: { id: Papel; label: string; desc: string }[] = [
   { id: "operador", label: "Operador", desc: "Investiga casos e aprova ou rejeita avisos" },
   { id: "leitura", label: "Leitura", desc: "Acompanha casos e números, sem decidir" },
 ];
-export interface Pessoa { nome: string; email: string; papel: Papel; status: "ativo" | "convidado"; desde: string; foto?: string; senha?: string } // senha = hash SHA-256, nunca o texto
+export interface Pessoa { nome: string; email: string; papel: Papel; status: "ativo" | "convidado"; desde: string; foto?: string }
 
-const sessao = createStore<Pessoa | null>("urca.sessao.v1", () => null);
 const equipe = createStore<Pessoa[]>("urca.equipe.v1", () => []);
-
-export const useSessao = sessao.use;
 export const useEquipe = equipe.use;
 
-// O papel vem da conta: quem já está na equipe entra com o papel definido pelo
-// supervisor (e um convite pendente vira ativo). Na demonstração, um e-mail
-// fora da equipe entra como supervisor para poder configurar tudo.
-export async function hashSenha(email: string, senha: string) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`urca:${email}:${senha}`));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const sessionKey = "urca.demo.session";
+const base = import.meta.env.VITE_API_URL ?? "";
+interface Session { token: string; username: string; expires_at: string }
+
+function session(): Session | null {
+  const raw = sessionStorage.getItem(sessionKey);
+  if (!raw) return null;
+  const value: Session = JSON.parse(raw);
+  return Date.parse(value.expires_at) > Date.now() ? value : null;
 }
 
-// Se a conta já tem senha definida (em Meu perfil), o login confere. Devolve false se não bater.
-export async function entrar(nome: string, email: string, senha: string): Promise<boolean> {
-  const ja = equipe.read().find((x) => x.email === email);
-  if (ja?.senha && ja.senha !== (await hashSenha(email, senha))) return false;
-  const p: Pessoa = { nome: ja && ja.status === "ativo" ? ja.nome : nome, email, papel: ja?.papel ?? "supervisor", status: "ativo", desde: ja?.desde ?? new Date().toISOString(), foto: ja?.foto, senha: ja?.senha };
-  sessao.write(p);
-  const lista = equipe.read().filter((x) => x.email !== email);
-  equipe.write([p, ...lista]);
-  return true;
+export const accessToken = () => session()?.token;
+function subscribe(listener: () => void) {
+  window.addEventListener(sessionKey, listener);
+  const current = session();
+  const timer = current && setTimeout(listener, Math.max(0, Date.parse(current.expires_at) - Date.now()) + 1);
+  return () => { if (timer) clearTimeout(timer); window.removeEventListener(sessionKey, listener); };
 }
 
-function atualizar(email: string, mud: Partial<Pessoa>) {
-  equipe.write(equipe.read().map((x) => (x.email === email ? { ...x, ...mud } : x)));
-  const s = sessao.read();
-  if (s?.email === email) sessao.write({ ...s, ...mud });
+const profiles = createStore<Record<string, { nome: string; foto?: string }>>("urca.perfis.v1", () => ({}));
+export function salvarPerfil(username: string, nome: string, foto?: string) {
+  profiles.write({ ...profiles.read(), [username]: { nome, foto } });
 }
-export const salvarPerfil = (email: string, nome: string, foto: string | undefined) => atualizar(email, { nome, foto });
 
-// Troca a senha: confere a atual (se existir) e guarda só o hash da nova.
-export async function trocarSenha(email: string, atual: string, nova: string): Promise<string | null> {
-  const p = equipe.read().find((x) => x.email === email);
-  if (p?.senha && p.senha !== (await hashSenha(email, atual))) return "A senha atual não confere.";
-  atualizar(email, { senha: await hashSenha(email, nova) });
-  return null;
+export function useSessao(): Pessoa | null {
+  const username = useSyncExternalStore(subscribe, () => session()?.username ?? null);
+  const profile = profiles.use()[username ?? ""];
+  return username ? { nome: profile?.nome ?? username, foto: profile?.foto, email: username, papel: "operador", status: "ativo", desde: "" } : null;
 }
-export const sair = () => sessao.write(null);
+
+export async function signIn(username: string, password: string) {
+  const response = await fetch(base + "/api/auth/login", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }),
+  });
+  if (!response.ok) throw new Error(response.status === 401 ? "Usuário ou senha incorretos." :
+    response.status === 429 ? "Muitas tentativas. Tente em um minuto." : "Login indisponível.");
+  const result: Session = await response.json();
+  sessionStorage.setItem(sessionKey, JSON.stringify(result));
+  window.dispatchEvent(new Event(sessionKey));
+}
+
+export function clearSession() {
+  sessionStorage.removeItem(sessionKey);
+  window.dispatchEvent(new Event(sessionKey));
+}
+
+export async function sair() {
+  const token = accessToken();
+  clearSession();
+  if (token) await fetch(base + "/api/auth/logout", { method: "POST", keepalive: true,
+    headers: { Authorization: "Bearer " + token } }).catch(() => undefined);
+}
 
 export function convidar(email: string, papel: Papel) {
   if (equipe.read().some((x) => x.email === email)) return false;
@@ -82,8 +97,6 @@ export function convidar(email: string, papel: Papel) {
 }
 export function mudarPapel(email: string, papel: Papel) {
   equipe.write(equipe.read().map((x) => (x.email === email ? { ...x, papel } : x)));
-  const s = sessao.read();
-  if (s?.email === email) sessao.write({ ...s, papel });
 }
 export const remover = (email: string) => equipe.write(equipe.read().filter((x) => x.email !== email));
 

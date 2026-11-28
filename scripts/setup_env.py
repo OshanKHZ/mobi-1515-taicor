@@ -8,6 +8,7 @@ def create_env(path: Path) -> None:
     content = (
         f"POSTGRES_PASSWORD={password}\n"
         f"DATABASE_URL=postgresql://mobility:{password}@127.0.0.1:55432/mobility\n"
+        "DEMO_LOGIN_ENABLED=true\n"
         f"REVIEW_TOKEN={secrets.token_hex(32)}\n"
     )
     try:

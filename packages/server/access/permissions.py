@@ -8,6 +8,7 @@ from typing import Annotated
 from fastapi import Depends, Header, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from access import demo
 from storage.connection import connect
 
 bearer = HTTPBearer(auto_error=False)
@@ -44,8 +45,11 @@ def require(permission: str):
         x_review_token: Annotated[str | None, Header()] = None,
     ) -> str:
         # Configuring any identity setting starts the cutover and disables shared access.
-        if any(os.getenv(key) for key in ("AUTH_ISSUER", "AUTH_AUDIENCE", "AUTH_JWKS_URL")) or credentials:
-            subject = identity(credentials)
+        if any(os.getenv(key) for key in ("AUTH_ISSUER", "AUTH_AUDIENCE", "AUTH_JWKS_URL")) or credentials or demo.enabled():
+            if demo.enabled() and credentials and credentials.credentials.startswith("demo_"):
+                subject = demo.subject(credentials.credentials)
+            else:
+                subject = identity(credentials)
             with connect() as db:
                 allowed = db.execute(
                     "SELECT 1 FROM access.subject_roles JOIN access.role_permissions USING (role) "
