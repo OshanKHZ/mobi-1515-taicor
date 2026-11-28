@@ -14,9 +14,11 @@ A **Central de Mobilidade** reúne essas evidências em um fluxo de trabalho. O 
 
 - [Funcionalidades](#funcionalidades)
 - [Arquitetura](#arquitetura)
-- [Estrutura do projeto](#estrutura-do-projeto)
 - [Quickstart](#quickstart)
+- [Configuração](#configuração)
 - [Como usar](#como-usar)
+- [Fluxo de execução](#fluxo-de-execução)
+- [Estrutura do projeto](#estrutura-do-projeto)
 - [Dados e avaliação](#dados-e-avaliação)
 
 ## Funcionalidades
@@ -31,17 +33,6 @@ A **Central de Mobilidade** reúne essas evidências em um fluxo de trabalho. O 
 ## Arquitetura
 
 O engine identifica ocorrências a partir das passagens observadas. A API coordena a investigação e registra no PostgreSQL as evidências, a versão revisada e a identidade de quem decidiu. A web oferece a fila da central e a consulta pública do passageiro. Na consulta à frota ao vivo, a API compartilha o cache da SMTR entre instâncias e informa o horário e a cobertura da leitura.
-
-## Estrutura do projeto
-
-| Diretório | Responsabilidade |
-| --- | --- |
-| `packages/engine/` | Previsão de chegadas, detecção de intervalos e simulação de conexões. |
-| `packages/server/` | API, investigação, acesso e persistência. |
-| `packages/web/` | Interface da central e páginas públicas dos pontos. |
-| `infra/` | Serviços de desenvolvimento local. |
-
-O [dicionário de dados](packages/server/storage/dictionary.yaml) descreve as tabelas e colunas em português.
 
 ## Quickstart
 
@@ -63,14 +54,33 @@ npm ci
 npm run dev
 ```
 
-Abra a URL indicada pelo Vite e entre em `/login`. A API usa o Postgres local. Para hospedar, configure a conexão do ambiente em `DATABASE_URL`, a origem da web em `WEB_ORIGINS` e a origem da API em `VITE_API_URL`. Contas em bancos remotos exigem uma senha própria no provisionamento. Use `VITE_USE_MOCK=false` para persistir as decisões.
+Abra a URL indicada pelo Vite e entre em `/login`. A API usa o Postgres local.
+
+## Configuração
+
+Para hospedar, configure a conexão do ambiente em `DATABASE_URL`, a origem da web em `WEB_ORIGINS` e a origem da API em `VITE_API_URL`. Contas em bancos remotos exigem uma senha própria no provisionamento. Use `VITE_USE_MOCK=false` para persistir as decisões.
 
 ## Como usar
 
-1. Abra o caso da **371 no Malafaia** e compare o tempo sem passagem com o intervalo habitual naquele ponto e sentido.
-2. Revise e publique o aviso. Em outra janela, abra `/ponto/3053O00008C0` para conferir o texto que o passageiro recebe. A revisão registra a versão, o horário e a conta `demo:demo`.
-3. No caso **898 → 809 em Santa Cruz**, compare esperar a conexão com seguir pela 898 até Antônio Gomide. A quantidade de passageiros que faria a troca é uma hipótese da simulação.
-4. Em **Mapa → Frota ao vivo**, consulte a linha e confira o horário da última posição GPS.
+1. Entre em `/login` e abra `/caso/371-malafaia`. Com a ocorrência pendente, a investigação começa ao abrir o caso. Compare o intervalo observado com o habitual.
+2. Quando aparecer uma proposta, abra o cartão **Rascunho**, confira o texto e clique em **Aprovar e publicar**. Em outra janela, abra `/ponto/3053O00008C0`. O passageiro vê o aviso sem login. A decisão fica registrada no banco com horário, versão e conta.
+3. Abra `/caso/898-809-santa-cruz`. Compare continuar na 898 com esperar a 809 e use os botões **Segurar 1, 3 ou 5 min** para simular a espera. A quantidade de pessoas que faria a baldeação é desconhecida.
+4. Em `/mapa/frota`, consulte uma linha. A tela mostra a última posição GPS quando há leitura e informa se a cobertura é parcial ou a fonte está indisponível.
+
+## Fluxo de execução
+
+O replay fornece a ocorrência e as evidências disponíveis naquele instante. A central abre o caso, o agente prepara uma proposta e uma pessoa decide se o aviso pode ser publicado. Após a aprovação, a página pública do ponto consulta a API a cada cinco segundos. A busca da frota ao vivo usa uma fonte separada do replay.
+
+## Estrutura do projeto
+
+| Diretório | Responsabilidade |
+| --- | --- |
+| `packages/engine/` | Previsão de chegadas, detecção de intervalos e simulação de conexões. |
+| `packages/server/` | API, investigação, acesso e persistência. |
+| `packages/web/` | Interface da central e páginas públicas dos pontos. |
+| `infra/` | Serviços de desenvolvimento local. |
+
+O [dicionário de dados](packages/server/storage/dictionary.yaml) descreve as tabelas e colunas em português.
 
 ## Dados e avaliação
 
