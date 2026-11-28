@@ -51,15 +51,15 @@ just dev
 
 Se já estiver usando o Postgres nativo na porta 55432, pule `just db up`. Use `just dev` para iniciar a API, `just db logs` para acompanhar o Compose e `just db down` para pará-lo. Para recomeçar a demo, `just db reset` pede confirmação, recria as tabelas da aplicação no banco local e restaura a seed. Rode `just` para listar os comandos. `just data` baixa os dados oficiais para `.references/` (fora do git); o inventário está em [docs/data-inventory.md](docs/data-inventory.md).
 
-Abra a [API local](http://127.0.0.1:8765/docs). Em `GET /api/alerts`, use o valor local de `REVIEW_TOKEN` do arquivo `.env` no cabeçalho `x-review-token`. Revise `371-malafaia` e consulte o resultado em `GET /api/stops/3053O00008C0/notices`. A carga inicial pode ser repetida e preserva decisões anteriores.
+Para habilitar o login local, use `DEMO_LOGIN_ENABLED=true` no `.env` da API, rode `just db migrate` e `just db demo-user`. Escolha uma senha de pelo menos 12 caracteres. Entre em `/login` com o usuário `demo`. A API registra as decisões como `demo:demo`. Trocar a senha pelo mesmo comando encerra as sessões anteriores.
 
 Se esta máquina já estiver usando o PostgreSQL nativo em `.local/pgdata`, use essa instância no lugar do Compose. Para retomá-la depois de parar o banco, rode `pg_ctl -D .local/pgdata -l .local/postgres.log -o "-p 55432 -h 127.0.0.1" -w start`.
 
 ### Neon e revisão
 
-Em produção a API usa o PostgreSQL do **Neon** pela mesma variável `DATABASE_URL` (veja `.env.example`; use a connection string *pooled* com `sslmode=require`). Para aplicar as migrations e a seed no Neon, rode `DATABASE_URL='<url do Neon>' .venv/bin/python packages/server/storage/init_db.py` (é idempotente). Na Vercel, configure `DATABASE_URL` e `REVIEW_TOKEN` como variáveis do projeto, de preferência pela integração Neon do Marketplace.
+Em produção a API usa o PostgreSQL do **Neon** pela mesma variável `DATABASE_URL` (veja `.env.example`; use a connection string *pooled* com `sslmode=require`). Para aplicar as migrations e a seed no Neon, rode `DATABASE_URL='<url do Neon>' .venv/bin/python packages/server/storage/init_db.py` (é idempotente). Para a demo hospedada, configure `DEMO_LOGIN_ENABLED=true` e `DATABASE_URL` na API, provisione o usuário naquele banco e configure `VITE_API_URL` na web e `WEB_ORIGINS` na API. Use HTTPS.
 
-Fluxo de revisão (cabeçalho `x-review-token`):
+Fluxo de revisão com o token de sessão no cabeçalho `Authorization: Bearer <token>`:
 
 - `POST /api/reviews` com `occurrence_id` e `decision`: `approve` ou `adjust` (com `final_text`) gravam a decisão e publicam o aviso; `reject` e `needs_verification` só registram a decisão.
 - `GET /api/stops/{stop_id}/alerts` e `GET /api/connections/{connection_id}/alerts` são públicos e mostram os avisos publicados, em qualquer navegador.
@@ -69,7 +69,7 @@ Os testes do fluxo com banco rodam com `TEST_DATABASE_URL` apontando para um ban
 
 ### Agente de investigação
 
-`POST /api/investigations` com `{"occurrence_id": "371-malafaia"}` (cabeçalho `x-review-token`) roda o agente em `packages/server/agent.py`. Ele usa o Claude (`claude-opus-5-5`, chave em `ANTHROPIC_API_KEY`) num loop de ferramentas só de leitura: `get_recent_passages`, `get_vehicle_positions`, `get_route_serves_stop` (GTFS materializado em `packages/engine/cases/route-stops.json`) e `simulate_wait`. Ele termina com `submit_proposal` (recomendação, rascunho do aviso, confiança, evidências e justificativa). O agente nunca publica: a decisão continua em `POST /api/reviews`. Cada ferramenta consultada vai para `evidence_trail`.
+`POST /api/investigations` com `{"occurrence_id": "371-malafaia"}` (sessão autenticada) roda o agente em `packages/server/agent.py`. Ele usa o Claude (`claude-opus-5-5`, chave em `ANTHROPIC_API_KEY`) num loop de ferramentas só de leitura: `get_recent_passages`, `get_vehicle_positions`, `get_route_serves_stop` (GTFS materializado em `packages/engine/cases/route-stops.json`) e `simulate_wait`. Ele termina com `submit_proposal` (recomendação, rascunho do aviso, confiança, evidências e justificativa). O agente nunca publica: a decisão continua em `POST /api/reviews`. Cada ferramenta consultada vai para `evidence_trail`.
 
 Sem chave, com erro da API, recusa ou sem proposta, a resposta vem com `mode: "deterministic"` e `fallback_reason`. Nesse caso, as mesmas ferramentas rodam em ordem fixa e a proposta sai das regras do detector, então a demo funciona offline.
 
@@ -82,7 +82,7 @@ Roteiro previsto para a demo em replay. Escopo, Definition of Done e checklist d
 3. Em **Santa Cruz**, abra a conexão **898 → 809** e confira a alternativa de continuar na **898** até Antônio Gomide.
 4. No mesmo caso, use **Segurar N min** para comparar esperar vs sair: ganho por baldeação, atraso de quem já está na 809 e ponto de equilíbrio. O número de pessoas é estimativa; a base registra passagens de ônibus, não embarques.
 
-Para rodar a interface localmente, com a API de pé (`just dev`), rode em `packages/web`: `VITE_USE_MOCK=false npm run dev`. Os caminhos do roteiro são `/caso/371-malafaia`, `/ponto/3053O00008C0` e `/caso/898-809-santa-cruz`. Sem `VITE_USE_MOCK=false`, a interface usa dados de demonstração: os casos vêm dos mesmos JSON do engine, mas aprovações não persistem e a simulação só mostra o tempo de 3 minutos. A demo oficial é com a API.
+Em `packages/web`, rode `npm ci` e `npm run dev` com a API local ligada. O modo padrão usa a API. Para a apresentação, confira `/caso/371-malafaia` e `/ponto/3053O00008C0`. Com `VITE_USE_MOCK=true`, os dados operacionais são simulados e as aprovações ficam fora da auditoria. O login exige a API em ambos os modos.
 
 Antes de cada ensaio, rode `just db reset` (recria alertas 371 e 898) e depois `just rehearse`, que confere na API os números do checklist (intervalo, alternativa, simulação e investigação). Sem `ANTHROPIC_API_KEY`, a investigação usa a proposta determinística e informa `mode: deterministic`.
 

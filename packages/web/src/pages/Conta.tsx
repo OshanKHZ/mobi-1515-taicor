@@ -3,11 +3,10 @@ import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { listAlerts, USING_MOCK } from "../api/client";
 import type { Alert } from "../api/types";
 import logo from "../assets/urca-logo-azul.svg";
-import symbol from "../assets/urca-symbol-azul.svg";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import {
-  CONFIG_PADRAO, convidar, entrar, iniciais, lerConfig, mudarPapel, PAPEIS, remover, salvarConfig,
+  CONFIG_PADRAO, convidar, signIn, iniciais, lerConfig, mudarPapel, PAPEIS, remover, salvarConfig,
   useEquipe, useSessao, type Config, type Papel,
 } from "../conta";
 import { usePedidos } from "../pedidos";
@@ -18,24 +17,32 @@ export function Login() {
   const sessao = useSessao();
   const [params] = useSearchParams();
   const go = useNavigate();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [senha, setSenha] = useState("");
   const [ver, setVer] = useState(false);
-  const [lembrar, setLembrar] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [aviso, setAviso] = useState("");
-  const next = params.get("next") || "/central";
+  const target = params.get("next") ?? "";
+  const next = /^\/[a-z0-9/-]*$/i.test(target) ? target : "/central";
   if (sessao) return <Navigate to={next} replace />;
-  const ok = /.+@.+\..+/.test(email) && senha.length > 0;
-  const nomeDe = (e: string) => e.split("@")[0].split(/[._-]/).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1)).join(" ");
+  const ok = username.trim().length > 0 && senha.length > 0 && !busy;
   return (
     <div className="lg">
       <div className="lg-card">
         <div className="lg-lado">
-          <form className="lg-form" onSubmit={(e) => { e.preventDefault(); if (!ok) return; entrar(nomeDe(email.trim()), email.trim().toLowerCase()); go(next, { replace: true }); }}>
+          <form className="lg-form" onSubmit={async (event) => {
+            event.preventDefault();
+            if (!ok) return;
+            setBusy(true);
+            setAviso("");
+            try { await signIn(username.trim(), senha); go(next, { replace: true }); }
+            catch (error) { setAviso(error instanceof TypeError ? "Login indisponível." : (error as Error).message); }
+            finally { setBusy(false); }
+          }}>
             <img src={logo} alt="Urca" className="lg-logo" />
             <h1>Bem-vindo de volta</h1>
             <p className="lg-sub">Entre com os dados da sua conta.</p>
-            <label className="lg-campo"><span>E-mail</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite seu e-mail" autoComplete="email" autoFocus /></label>
+            <label className="lg-campo"><span>Usuário</span><input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="demo" autoComplete="username" autoFocus /></label>
             <label className="lg-campo"><span>Senha</span>
               <span className="lg-senha">
                 <input type={ver ? "text" : "password"} value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Digite sua senha" autoComplete="current-password" />
@@ -46,16 +53,8 @@ export function Login() {
                 </button>
               </span>
             </label>
-            <div className="lg-linha">
-              <label className="lg-check"><input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />Lembrar por 30 dias</label>
-              <button type="button" className="lg-link" onClick={() => setAviso("Peça a redefinição ao supervisor da sua equipe.")}>Esqueci a senha</button>
-            </div>
-            <button className="lg-entrar" disabled={!ok}>Entrar</button>
-            <button type="button" className="lg-social" onClick={() => setAviso(USING_MOCK ? "Entrada com a conta da Prefeitura fica disponível com a API ligada." : "Redirecionando para a conta da Prefeitura…")}>
-              <img src={symbol} alt="" />Entrar com a conta da Prefeitura
-            </button>
+            <button className="lg-entrar" disabled={!ok}>{busy ? "Entrando…" : "Entrar"}</button>
             {aviso ? <p className="lg-aviso" role="status">{aviso}</p> : null}
-            {USING_MOCK ? <p className="lg-nota">Demonstração: qualquer senha entra e o acesso fica neste navegador.</p> : null}
           </form>
         </div>
         <div className="lg-arte" aria-hidden="true"><i /></div>

@@ -149,3 +149,26 @@ def test_close_only_active_notice(client, monkeypatch, alert_id, public_path):
     assert client.post(path + "/close", headers=AUTH, json=reason).status_code == 409
     assert client.get(public_path).json() == []
     assert client.get("/api/stops/3053O00008C0/notices").json() == []
+
+
+def test_demo_login_attributes_review_and_revokes_session(client, monkeypatch):
+    from storage.provision_demo import provision
+
+    monkeypatch.setenv("DEMO_LOGIN_ENABLED", "true")
+    password = "local-test-reviewer"
+    provision(password)
+    assert client.get("/api/alerts", headers=AUTH).status_code == 401
+    assert client.post("/api/auth/login", json={"username": "demo", "password": "invalid"}).status_code == 401
+    session = client.post("/api/auth/login", json={"username": "demo", "password": password})
+    assert session.status_code == 200
+    headers = {"Authorization": "Bearer " + session.json()["token"]}
+    reviewed = client.post("/api/alerts/371-malafaia/review", headers=headers,
+                           json={"decision": "approved", "proposal_version": 1})
+    assert reviewed.json()["reviewed_by"] == "demo:demo"
+    with psycopg.connect(URL) as db:
+        assert db.execute("SELECT reviewed_by FROM reviews WHERE occurrence_id = '371-malafaia'").fetchone() == ("demo:demo",)
+    assert client.post("/api/auth/logout", headers=headers).status_code == 204
+    assert client.get("/api/alerts", headers=headers).status_code == 401
+    for _ in range(5):
+        assert client.post("/api/auth/login", json={"username": "demo", "password": "invalid"}).status_code == 401
+    assert client.post("/api/auth/login", json={"username": "demo", "password": password}).status_code == 429

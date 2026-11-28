@@ -143,3 +143,27 @@ tables:
         description: Primeiro instante permitido para a próxima requisição.
       paused_until:
         description: Fim da pausa solicitada pela fonte.
+  access.demo_accounts:
+    description: Contas locais de demonstração.
+    grain: Uma linha por usuário.
+    columns:
+      username:
+        description: Nome de acesso.
+      password_hash:
+        description: Derivação criptográfica da senha.
+      salt:
+        description: Valor aleatório usado na derivação.
+      failures:
+        description: Erros de senha na janela.
+      window_start:
+        description: Início da janela de tentativas.
+  access.demo_sessions:
+    description: Sessões da demonstração.
+    grain: Uma linha por sessão.
+    columns:
+      username:
+        description: Nome de acesso.
+      digest:
+        description: Resumo criptográfico do token.
+      expires_at:
+        description: Fim da validade.

@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from live_fleet import fleet_snapshot, router as fleet_router
 from telemetry import trace_request, request_id
 from fastapi import Depends, FastAPI, HTTPException
+from access.demo import router as demo_router
 from access.permissions import require
 from storage.connection import connect
 from psycopg.types.json import Jsonb
@@ -24,6 +25,7 @@ from agent import Toolbox, investigate  # noqa: E402
 app = FastAPI(title="Central de Mobilidade")
 
 app.include_router(fleet_router)
+app.include_router(demo_router)
 app.middleware("http")(trace_request)
 origins = [item.strip() for item in os.getenv("WEB_ORIGINS", "").split(",") if item.strip()]
 if "*" in origins:

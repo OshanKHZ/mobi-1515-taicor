@@ -34,23 +34,55 @@ export const PAPEIS: { id: Papel; label: string; desc: string }[] = [
 ];
 export interface Pessoa { nome: string; email: string; papel: Papel; status: "ativo" | "convidado"; desde: string }
 
-const sessao = createStore<Pessoa | null>("urca.sessao.v1", () => null);
 const equipe = createStore<Pessoa[]>("urca.equipe.v1", () => []);
-
-export const useSessao = sessao.use;
 export const useEquipe = equipe.use;
 
-// O papel vem da conta: quem já está na equipe entra com o papel definido pelo
-// supervisor (e um convite pendente vira ativo). Na demonstração, um e-mail
-// fora da equipe entra como supervisor para poder configurar tudo.
-export function entrar(nome: string, email: string) {
-  const ja = equipe.read().find((x) => x.email === email);
-  const p: Pessoa = { nome: ja && ja.status === "ativo" ? ja.nome : nome, email, papel: ja?.papel ?? "supervisor", status: "ativo", desde: ja?.desde ?? new Date().toISOString() };
-  sessao.write(p);
-  const lista = equipe.read().filter((x) => x.email !== email);
-  equipe.write([p, ...lista]);
+const sessionKey = "urca.demo.session";
+const base = import.meta.env.VITE_API_URL ?? "";
+interface Session { token: string; username: string; expires_at: string }
+
+function session(): Session | null {
+  const raw = sessionStorage.getItem(sessionKey);
+  if (!raw) return null;
+  const value: Session = JSON.parse(raw);
+  return Date.parse(value.expires_at) > Date.now() ? value : null;
 }
-export const sair = () => sessao.write(null);
+
+export const accessToken = () => session()?.token;
+function subscribe(listener: () => void) {
+  window.addEventListener(sessionKey, listener);
+  const current = session();
+  const timer = current && setTimeout(listener, Math.max(0, Date.parse(current.expires_at) - Date.now()) + 1);
+  return () => { if (timer) clearTimeout(timer); window.removeEventListener(sessionKey, listener); };
+}
+
+export function useSessao(): Pessoa | null {
+  const username = useSyncExternalStore(subscribe, () => session()?.username ?? null);
+  return username ? { nome: username, email: username, papel: "operador", status: "ativo", desde: "" } : null;
+}
+
+export async function signIn(username: string, password: string) {
+  const response = await fetch(base + "/api/auth/login", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }),
+  });
+  if (!response.ok) throw new Error(response.status === 401 ? "Usuário ou senha incorretos." :
+    response.status === 429 ? "Muitas tentativas. Tente em um minuto." : "Login indisponível.");
+  const result: Session = await response.json();
+  sessionStorage.setItem(sessionKey, JSON.stringify(result));
+  window.dispatchEvent(new Event(sessionKey));
+}
+
+export function clearSession() {
+  sessionStorage.removeItem(sessionKey);
+  window.dispatchEvent(new Event(sessionKey));
+}
+
+export async function sair() {
+  const token = accessToken();
+  clearSession();
+  if (token) await fetch(base + "/api/auth/logout", { method: "POST", keepalive: true,
+    headers: { Authorization: "Bearer " + token } }).catch(() => undefined);
+}
 
 export function convidar(email: string, papel: Papel) {
   if (equipe.read().some((x) => x.email === email)) return false;
@@ -59,8 +91,6 @@ export function convidar(email: string, papel: Papel) {
 }
 export function mudarPapel(email: string, papel: Papel) {
   equipe.write(equipe.read().map((x) => (x.email === email ? { ...x, papel } : x)));
-  const s = sessao.read();
-  if (s?.email === email) sessao.write({ ...s, papel });
 }
 export const remover = (email: string) => equipe.write(equipe.read().filter((x) => x.email !== email));
 
