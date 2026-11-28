@@ -1,0 +1,38 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { stopNotices } from "../api/client";
+import type { Notice } from "../api/types";
+import { Icon } from "../components/Icon";
+
+// Página pública do ponto, aberta pelo QR code. Sem login.
+export function Stop() {
+  const { stopId = "" } = useParams();
+  const [notices, setNotices] = useState<Notice[] | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let alive = true;
+    const load = () => stopNotices(stopId).then((n) => alive && setNotices(n)).catch((e) => alive && setError(String(e.message ?? e)));
+    load();
+    const t = setInterval(load, 5000); // atualiza sozinha quando um aviso é aprovado
+    return () => { alive = false; clearInterval(t); };
+  }, [stopId]);
+  const name = notices?.[0]?.stop_name;
+  return (
+    <div className="stop-page">
+      <div style={{ color: "var(--muted)", fontSize: 12 }}>Central de Mobilidade</div>
+      <div>
+        <div style={{ color: "var(--muted)", fontSize: 13 }}>Você está no ponto</div>
+        <h1>{name ?? stopId}</h1>
+      </div>
+      {error ? <p style={{ color: "var(--muted)" }}>Não foi possível carregar os avisos. {error}</p> : null}
+      {notices?.map((n, i) => (
+        <section className="notice" key={i}>
+          <b><Icon name="warn" />Aviso da Prefeitura · linha {n.line}</b>
+          <p>{n.message}</p>
+          <small>Sentido {n.direction} · replay {n.replay_time.slice(0, 5)}</small>
+        </section>
+      ))}
+      {notices && !notices.length && !error ? <p style={{ color: "var(--muted)" }}>Nenhum aviso para este ponto agora.</p> : null}
+    </div>
+  );
+}
