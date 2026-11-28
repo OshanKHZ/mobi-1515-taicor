@@ -105,3 +105,18 @@ export function resetDemo() {
   }
   window.location.reload();
 }
+
+export interface FleetSnapshot {
+  line: string;
+  received_minute_utc: string | null;
+  latest_fix_at: string | null;
+  partial: boolean;
+  from_cache: boolean;
+  state: "available" | "updating" | "source_unavailable";
+  freshness: "recent" | "stale" | "unknown";
+  observations: { id_veiculo: string; latitude: number; longitude: number; datetime: string }[];
+}
+
+export async function liveFleet(line: string, signal: AbortSignal): Promise<FleetSnapshot> {
+  return json(await fetch(`${BASE}/api/fleet/lines/${encodeURIComponent(line)}/positions`, { signal }));
+}
