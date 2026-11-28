@@ -11,7 +11,7 @@ A **Central de Mobilidade** cruza essas evidências para detectar ocorrências n
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Quickstart](#quickstart)
 - [Como usar](#como-usar)
-- [Dados e resultados](#dados-e-resultados)
+- [Dados e avaliação](#dados-e-avaliação)
 - [Time e entrega](#time-e-entrega)
 - [O que veio pronto](#o-que-veio-pronto)
 
@@ -34,7 +34,7 @@ Hoje o fluxo funciona pela interface interativa da API. A aplicação web está 
 | Diretório | Responsabilidade |
 | --- | --- |
 | `packages/engine/` | Cálculo de previsões, detecção de intervalos e regras de revisão. |
-| `packages/server/` | API FastAPI, triagem com ferramentas, persistência e auditoria. As migrations e a seed de desenvolvimento ficam neste pacote. |
+| `packages/server/` | API FastAPI, triagem com ferramentas, persistência e auditoria. O [dicionário de dados](packages/server/storage/dictionary.yaml) descreve o que cada linha representa e o significado das colunas. Use `just db check` para conferi-lo contra o banco migrado. |
 | `packages/web/` | Espaço reservado para a interface da central e do passageiro. |
 | `infra/` | Infraestrutura local com Docker Compose. |
 | `scripts/` | Preparação do ambiente de desenvolvimento. |
@@ -74,17 +74,19 @@ A seed inclui um caso real da linha **371 no Malafaia**, sentido Praça da Repú
 | **Consultar como passageiro** · `GET /api/stops/{stop_id}/notices` | Use `3053O00008C0`, o ponto Malafaia. Após a aprovação, o texto publicado aparece na resposta pública. |
 | **Conferir a decisão** · `GET /api/alerts/{alert_id}/history` | A central vê a sequência de eventos da ocorrência. O ID da requisição permite localizar a operação no log da API. |
 
-## Dados e resultados
+## Dados e avaliação
 
 O projeto usa GPS da frota, trajetos e pontos em GTFS e passagens históricas da **SMTR, Prefeitura do Rio de Janeiro**. O replay considera apenas registros observados e recebidos antes do horário simulado. [Dados e regras do Builders Day](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade)
 
-**Previsão de chegada.** Nos cinco exemplos com gabarito, **2.946 de 4.193 previsões (70,3%)** ficaram a até dois minutos da passagem observada, com erro mediano de **1min07s**. A referência da organização acertou **40,3%** na mesma amostra. O dia avaliado ficou fora do treino.
+As previsões são avaliadas pela proporção de chegadas estimadas a até dois minutos da passagem observada. A [avaliação nos exemplos públicos](docs/avaliacao-previsoes.md) registra a revisão testada, o resultado e como reproduzi-lo.
 
 **Conexões em estudo.** Em Santa Cruz, a 898 passou **1min25s** depois da 809. A próxima 809 levou **18min16s** para passar. Ambas atendem ao ponto Antônio Gomide. O caso ilustra uma possível investigação de conexão; os registros disponíveis não informam quantas pessoas fariam a troca.
 
 Para reproduzir os resultados do desafio, disponibilize o pacote oficial em `.references/builders-day-rio/mobilidade`. Use `just demo-setup` e `just replay` para reconstruir o caso da 371. Use `just forecasts` para gerar `previsoes-caso-principal.csv` e `previsoes-caso-adicional.csv` em `.local/forecasts`.
 
 ## Time e entrega
+
+A configuração para publicar a primeira versão da API está no [guia de preview na Vercel e no Neon](docs/deploy.md).
 
 | Builders Day Rio | Informação |
 | --- | --- |
