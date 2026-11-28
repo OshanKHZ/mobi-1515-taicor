@@ -1,13 +1,15 @@
 """Download the official Builders Day mobility data into .references/ (gitignored).
 
-Sparse-clones only `mobilidade/` from jucmaluco/builders-day-rio, then checks that
-every file the engine reads is present. Re-running updates the clone.
+Sparse-clones only `mobilidade/` from jucmaluco/builders-day-rio at a pinned commit,
+then checks that every file the engine reads is present. The engine executes the
+official `scripts/chegadas_observadas.py`, so bump PINNED only after reviewing the diff.
 """
 import subprocess
 import sys
 from pathlib import Path
 
 REPO = "https://github.com/jucmaluco/builders-day-rio.git"
+PINNED = "139182afbfeaef3d177d5683d6d19c7adf4ab48d"
 ROOT = Path(__file__).resolve().parents[1]
 CLONE = ROOT / ".references/builders-day-rio"
 DATA = CLONE / "mobilidade"
@@ -32,12 +34,12 @@ def git(*args: str, cwd: Path | None = None) -> None:
 
 
 def main() -> int:
-    if (CLONE / ".git").exists():
-        git("pull", "--ff-only", cwd=CLONE)
-    else:
+    if not (CLONE / ".git").exists():
         CLONE.parent.mkdir(parents=True, exist_ok=True)
-        git("clone", "--depth", "1", "--filter=blob:none", "--sparse", REPO, str(CLONE))
+        git("clone", "--no-checkout", "--filter=blob:none", "--sparse", REPO, str(CLONE))
         git("sparse-checkout", "set", "mobilidade", cwd=CLONE)
+    git("fetch", "--quiet", "origin", PINNED, cwd=CLONE)
+    git("checkout", "--quiet", "--detach", PINNED, cwd=CLONE)
     missing = [name for name in REQUIRED if not (DATA / name).is_file()]
     if missing:
         print("Missing files:", *missing, sep="\n  ", file=sys.stderr)
