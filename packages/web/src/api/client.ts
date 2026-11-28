@@ -68,3 +68,11 @@ export async function investigate(id: string, onEvent: (e: InvestigationEvent) =
   }
   if (buffer.trim()) onEvent(JSON.parse(buffer) as InvestigationEvent);
 }
+
+// Volta a demonstração ao começo: casos pendentes, sem pedidos, QR e acessos.
+export function resetDemo() {
+  for (const k of ["urca.decisoes.v1", "urca.pedidos.v1", "urca.qr.v1"]) {
+    try { localStorage.removeItem(k); } catch { /* sem armazenamento */ }
+  }
+  window.location.reload();
+}

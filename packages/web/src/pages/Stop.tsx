@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { stopNotices } from "../api/client";
 import type { Notice } from "../api/types";
 import logo from "../assets/urca-logo-azul.svg";
+import symbol from "../assets/urca-symbol-azul.svg";
 import { BusQueue } from "../components/BusQueue";
 import { StopChat } from "../components/StopChat";
 import type { Approaching } from "../eta";
@@ -15,6 +16,7 @@ export function Stop() {
   const [notices, setNotices] = useState<Notice[] | null>(null);
   const [error, setError] = useState("");
   const [queue, setQueue] = useState<Approaching[]>([]);
+  const [chat, setChat] = useState(false);
   const [params] = useSearchParams();
   const qr = params.get("qr");
   // Conta um acesso por abertura quando a página veio de um QR code.
@@ -44,12 +46,22 @@ export function Stop() {
         <section className="notice" key={i}>
           <b><Icon name="warn" />Aviso da Prefeitura · linha {n.line}</b>
           <p>{n.message}</p>
-          <small>Sentido {n.direction} · replay {n.replay_time.slice(0, 5)}</small>
+          <small>Sentido {n.direction} · desde {n.replay_time.slice(0, 5)}</small>
         </section>
       ))}
       {notices && !notices.length && !error ? <p style={{ color: "var(--muted)" }}>Nenhum aviso para este ponto agora.</p> : null}
       <BusQueue stopId={stopId} onQueue={setQueue} />
-      <StopChat stopId={stopId} stopName={name ?? stopId} queue={queue} notices={notices ?? []} />
+      <button className="chat-fab" onClick={() => setChat(true)} aria-label="Abrir Pergunte à Urca">
+        <img src={symbol} alt="" /><span>Perguntar</span>
+      </button>
+      {chat ? (
+        <div className="chat-sheet" role="dialog" aria-modal="true" aria-label="Pergunte à Urca" onClick={() => setChat(false)}>
+          <div className="chat-sheet-box" onClick={(e) => e.stopPropagation()}>
+            <button className="chat-close" onClick={() => setChat(false)} aria-label="Fechar">×</button>
+            <StopChat stopId={stopId} stopName={name ?? stopId} queue={queue} notices={notices ?? []} />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

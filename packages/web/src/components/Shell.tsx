@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { listAlerts, USING_MOCK } from "../api/client";
+import { listAlerts, resetDemo, USING_MOCK } from "../api/client";
 import type { AgentName, Alert } from "../api/types";
 import { investigatedCount } from "../state";
 import { setTheme, useTheme } from "../theme";
@@ -95,6 +95,7 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
           <div className="crumb"><Icon name={crumbIcon(path)} size={13} />{title}</div>
           <div className="top-actions">
             {USING_MOCK ? <span className="demo" title="A interface está usando dados de demonstração, sem a API">Dados de demonstração</span> : null}
+            {USING_MOCK ? <button className="btn" onClick={resetDemo} title="Volta os casos para pendente e apaga pedidos, QR e acessos desta demonstração">Reiniciar demo</button> : null}
             <span className="status"><i />Replay</span>
             <button className="icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}><Icon name={theme === "dark" ? "sun" : "moon"} size={12} /></button>
             <Link to="/central" className="btn" style={{ display: "inline-flex", alignItems: "center" }}>+ Novo caso</Link>

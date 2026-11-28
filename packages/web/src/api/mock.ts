@@ -21,8 +21,26 @@ export async function alertReplay(id: string): Promise<Replay | null> {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// Decisões ficam no navegador para valerem em todas as abas: a Central aprova
+// numa aba e a página do ponto (aberta pelo QR, em outra aba) já mostra o aviso.
+const DEC_KEY = "urca.decisoes.v1";
+type Decisao = Pick<Alert, "status" | "message" | "reviewed_at">;
+function loadDecisions() {
+  let saved: Record<string, Decisao> = {};
+  try { saved = JSON.parse(localStorage.getItem(DEC_KEY) ?? "{}"); } catch { /* sem armazenamento */ }
+  for (const a of alerts) if (saved[a.id]) Object.assign(a, saved[a.id]);
+}
+function saveDecision(a: Alert) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DEC_KEY) ?? "{}") as Record<string, Decisao>;
+    saved[a.id] = { status: a.status, message: a.message, reviewed_at: a.reviewed_at };
+    localStorage.setItem(DEC_KEY, JSON.stringify(saved));
+  } catch { /* sem armazenamento: vale só nesta aba */ }
+}
+
 export async function listAlerts(): Promise<Alert[]> {
   await wait(150);
+  loadDecisions();
   return alerts.map((a) => ({ ...a }));
 }
 
@@ -33,11 +51,13 @@ export async function reviewAlert(id: string, decision: "approved" | "rejected",
   a.status = decision;
   a.message = decision === "approved" ? message || a.proposal : null;
   a.reviewed_at = new Date().toISOString();
+  saveDecision(a);
   return { ...a };
 }
 
 export async function stopNotices(stopId: string): Promise<Notice[]> {
   await wait(150);
+  loadDecisions();
   return alerts
     .filter((a) => a.stop_id === stopId && a.status === "approved" && a.message)
     .map((a) => ({ line: a.line, direction: a.direction, stop_name: a.stop_name, replay_time: a.replay_time, message: a.message! }));
