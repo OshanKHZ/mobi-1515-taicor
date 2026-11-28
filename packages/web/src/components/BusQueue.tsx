@@ -2,6 +2,7 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { alertGeo, alertReplay, listAlerts, USING_MOCK } from "../api/client";
+import { Icon } from "./Icon";
 import { headingAt, prepare, queue, type Approaching, type Prepared } from "../eta";
 
 // Maquete do bairro em volta do ponto, vista de cima e inclinada, com os ônibus
@@ -43,6 +44,22 @@ const fc = (parts: Part[]) => ({ type: "FeatureCollection" as const, features: p
 // Tamanho constante na tela: u = metros por pixel no zoom atual.
 const mpp = (m: mapboxgl.Map) => (156543.03 * Math.cos((m.getCenter().lat * Math.PI) / 180)) / 2 ** m.getZoom();
 
+// Centro do abrigo (na calçada, ao lado da rua), para prender o "Você está aqui" no telhado.
+function shelterCenter(c: [number, number], hd: number, uu: number): [number, number] {
+  const p = box(c, hd, 0, 0, 0, 9 * uu * 0.62)[0];
+  return [p[1], p[0]];
+}
+
+type Luz = "dawn" | "day" | "dusk" | "night";
+const LUZES: { id: Luz; label: string; icon: string }[] = [
+  { id: "dawn", label: "Amanhecer", icon: "sun" },
+  { id: "day", label: "Dia", icon: "sun" },
+  { id: "dusk", label: "Entardecer", icon: "moon" },
+  { id: "night", label: "Noite", icon: "moon" },
+];
+// Iluminação pelo horário: amanhecer 5h-7h, dia 7h-17h, entardecer 17h-19h, noite depois.
+const luzDaHora = (h: number): Luz => (h >= 5 && h < 7 ? "dawn" : h >= 7 && h < 17 ? "day" : h >= 17 && h < 19 ? "dusk" : "night");
+
 function shelter(c: [number, number], hd: number, uu: number): Part[] {
   const u = uu * 0.62; // abrigo menor que o ônibus
   const side = 9 * u; // o abrigo fica na calçada, ao lado da rua
@@ -65,13 +82,16 @@ function bus(c: [number, number], hd: number, u: number, first: boolean): Part[]
   ];
 }
 
-function Diorama({ lines, buses }: { lines: Prepared[]; buses: Approaching[] }) {
+function Diorama({ lines, buses, hour }: { lines: Prepared[]; buses: Approaching[]; hour: number }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const marks = useRef(new Map<string, { m: mapboxgl.Marker; tag: HTMLElement }>());
   const L = lines[0];
   const [ready, setReady] = useState(false);
   const fit = useRef<{ id: string; at: number } | null>(null);
+  const pinRef = useRef<mapboxgl.Marker | null>(null);
+  const [escolha, setEscolha] = useState<Luz | null>(null); // null = segue o horário
+  const luz = escolha ?? luzDaHora(hour);
   useEffect(() => {
     if (!el.current || !token || !L) return;
     mapboxgl.accessToken = token;
@@ -80,27 +100,26 @@ function Diorama({ lines, buses }: { lines: Prepared[]; buses: Approaching[] }) 
     while (k > 0 && L.cum[L.stopIdx] - L.cum[k] < 2500) k--;
     const from = L.shape[k];
     const m = new mapboxgl.Map({
-      container: el.current, style: "mapbox://styles/mapbox/streets-v12", interactive: false, attributionControl: false,
+      container: el.current, style: "mapbox://styles/mapbox/standard", interactive: false, attributionControl: false,
+      config: { basemap: { lightPreset: luzDaHora(hour), showPointOfInterestLabels: false, showTransitLabels: false } },
       center: [(L.stop[1] * 3 + from[1] * 2) / 5, (L.stop[0] * 3 + from[0] * 2) / 5], zoom: 13.7, pitch: 60, bearing: bearing(L.stop, from),
     });
     map.current = m;
     m.on("style.load", () => {
-      if (m.getSource("composite")) m.addLayer({ id: "b3d", type: "fill-extrusion", source: "composite", "source-layer": "building", minzoom: 13, filter: ["==", ["get", "extrude"], "true"],
-        paint: { "fill-extrusion-color": "#dfe4ec", "fill-extrusion-height": ["get", "height"], "fill-extrusion-base": ["get", "min_height"], "fill-extrusion-opacity": 0.9 } });
       m.addSource("models", { type: "geojson", data: fc([]) });
       lines.forEach((ln, i) => {
         const coords = ln.shape.slice(Math.max(0, ln.stopIdx - 400), ln.stopIdx + 1).map(([a, o]) => [o, a]);
         m.addSource(`r${i}`, { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } } });
-        m.addLayer({ id: `r${i}-c`, type: "line", source: `r${i}`, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": 9 } });
-        m.addLayer({ id: `r${i}`, type: "line", source: `r${i}`, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": i ? "#6eafff" : "#0e7aff", "line-width": 5 } });
+        m.addLayer({ id: `r${i}-c`, type: "line", slot: "middle", source: `r${i}`, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": 9, "line-emissive-strength": 1 } });
+        m.addLayer({ id: `r${i}`, type: "line", slot: "middle", source: `r${i}`, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": i ? "#6eafff" : "#0e7aff", "line-width": 5, "line-emissive-strength": 1 } });
       });
-      m.addLayer({ id: "models", type: "fill-extrusion", source: "models", paint: { "fill-extrusion-color": ["get", "color"], "fill-extrusion-base": ["get", "base"], "fill-extrusion-height": ["get", "top"], "fill-extrusion-opacity": 1 } });
+      m.addLayer({ id: "models", type: "fill-extrusion", source: "models", paint: { "fill-extrusion-color": ["get", "color"], "fill-extrusion-base": ["get", "base"], "fill-extrusion-height": ["get", "top"], "fill-extrusion-opacity": 1, "fill-extrusion-emissive-strength": 0.7 } });
       setReady(true);
     });
     const pin = document.createElement("div");
     pin.className = "dio-stop";
     pin.innerHTML = "<span>Você está aqui</span><i></i>";
-    new mapboxgl.Marker({ element: pin, anchor: "bottom", offset: [0, -34] }).setLngLat([L.stop[1], L.stop[0]]).addTo(m);
+    pinRef.current = new mapboxgl.Marker({ element: pin, anchor: "bottom", offset: [0, -18] }).setLngLat([L.stop[1], L.stop[0]]).addTo(m);
     const store = marks.current;
     return () => { store.clear(); m.remove(); map.current = null; };
   }, [lines, L]);
@@ -120,6 +139,8 @@ function Diorama({ lines, buses }: { lines: Prepared[]; buses: Approaching[] }) 
       const u = mpp(m);
       const parts = [...shelter(L.stop, headingAt(L.shape, L.stopIdx), u), ...buses.flatMap((b, i) => bus(b.pos, b.heading, u, i === 0))];
       (m.getSource("models") as mapboxgl.GeoJSONSource | undefined)?.setData(fc(parts));
+      const sc = shelterCenter(L.stop, headingAt(L.shape, L.stopIdx), u);
+      pinRef.current?.setLngLat([sc[1], sc[0]]);
     };
     draw();
     m.on("zoom", draw);
@@ -144,9 +165,20 @@ function Diorama({ lines, buses }: { lines: Prepared[]; buses: Approaching[] }) 
     return () => { m.off("zoom", draw); };
   }, [buses, ready, L]);
 
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    try { m.setConfigProperty("basemap", "lightPreset", luz); } catch { /* estilo sem iluminação */ }
+  }, [luz, ready]);
+
   if (!token) return null;
+  const atual = LUZES.find((x) => x.id === luz)!;
+  const proxima = LUZES[(LUZES.indexOf(atual) + 1) % LUZES.length];
   return (
-    <div className="dio">
+    <div className={"dio luz-" + luz}>
+      <button className="dio-luz" onClick={() => setEscolha(proxima.id)} title={`Mudar para ${proxima.label.toLowerCase()}`}>
+        <Icon name={atual.icon} size={13} />{atual.label}
+      </button>
       <div className="dio-base" />
       <div className="dio-map" ref={el} />
       <i className="dio-cloud c1" /><i className="dio-cloud c2" />
@@ -200,7 +232,7 @@ export function BusQueue({ stopId, onQueue }: { stopId: string; onQueue?: (q: Ap
   return (
     <section className="q3d-wrap" aria-label="Próximos ônibus">
       <div className="q3d-head"><b>Próximos ônibus</b><span><i className="q3d-live" />{clock(start + t)}</span></div>
-      <Diorama lines={lines} buses={shown} />
+      <Diorama lines={lines} buses={shown} hour={Number(new Date((start + t) * 1000).toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hour12: false }))} />
       <ol className="q3d-list">
         {shown.map((b, i) => (
           <li key={b.id} className={i === 0 ? "first" : ""}>

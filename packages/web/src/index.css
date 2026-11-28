@@ -736,3 +736,11 @@ table.grid tbody tr:hover { background: #fafafa; }
 .ped-vazio { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 24px 0; color: var(--muted); }
 .ped-vazio .btn { display: inline-flex; align-items: center; height: 30px; }
 @media (max-width: 1000px) { .ped-grid { grid-template-columns: 1fr; } }
+.dio-luz { position: absolute; z-index: 3; top: 26px; right: 12px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.92); color: #0a0a0a; font: 600 12px Inter, sans-serif; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); backdrop-filter: blur(6px); }
+.dio-luz svg { color: #f59e0b; }
+.dio.luz-dusk .dio-luz svg, .dio.luz-night .dio-luz svg { color: #6366f1; }
+.dio.luz-night .dio-luz { background: rgba(15, 23, 42, 0.85); color: #fff; }
+.dio.luz-night .dio-base { background: linear-gradient(180deg, #2c3e57, #1c2a3d 60%, #142033); }
+.dio.luz-dusk .dio-base { background: linear-gradient(180deg, #c89a7a, #8f6a5a 60%, #6d5049); }
+.dio .dio-base, .dio .dio-cloud { transition: background 1.2s, opacity 1.2s; }
+.dio.luz-night .dio-cloud { opacity: 0.25; }
