@@ -399,7 +399,7 @@ table.grid tbody tr:hover { background: #fafafa; }
   animation: hero-brilho linear both; animation-timeline: scroll(nearest block); animation-range: 0 420px; }
 @keyframes hero-brilho { to { opacity: 1; } }
 .hero-nav { position: absolute; inset: 0 0 auto 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 26px 32px; }
-.hero-logo img { height: 30px; width: auto; filter: brightness(0) invert(1); }
+.hero-logo img { height: 22px; width: auto; filter: brightness(0) invert(1); }
 .hero-nav nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 28px; font-size: 15px; font-weight: 500; }
 .hero-nav nav a { display: flex; align-items: center; gap: 6px; opacity: 0.95; }
 .hero-acoes { display: flex; align-items: center; gap: 28px; font-size: 14px; font-weight: 500; }
