@@ -1,0 +1,230 @@
+{
+ "_doc": "Reveal cues: each id fires at the start of `word` (nth match, 0-based) inside `scene`. sfx is read by tools/mix.py.",
+ "events": [
+  {
+   "id": "ab.stop",
+   "scene": "abertura",
+   "word": "parada"
+  },
+  {
+   "id": "ab.where",
+   "scene": "abertura",
+   "word": "onde"
+  },
+  {
+   "id": "ab.dim",
+   "scene": "abertura",
+   "word": "saber"
+  },
+  {
+   "id": "ab.wait",
+   "scene": "abertura",
+   "word": "continuar"
+  },
+  {
+   "id": "ab.risk",
+   "scene": "abertura",
+   "word": "conexao"
+  },
+  {
+   "id": "mk.urca",
+   "scene": "marca",
+   "word": "urca",
+   "sfx": "swell"
+  },
+  {
+   "id": "mk.nome",
+   "scene": "marca",
+   "word": "nome"
+  },
+  {
+   "id": "mk.seg",
+   "scene": "marca",
+   "word": "seguranca",
+   "sfx": "tick"
+  },
+  {
+   "id": "mk.rio",
+   "scene": "marca",
+   "word": "rio"
+  },
+  {
+   "id": "mk.c1",
+   "scene": "marca",
+   "word": "clareza",
+   "sfx": "tick"
+  },
+  {
+   "id": "mk.c2",
+   "scene": "marca",
+   "word": "cuidado",
+   "sfx": "tick"
+  },
+  {
+   "id": "mk.c3",
+   "scene": "marca",
+   "word": "orientacao",
+   "sfx": "tick"
+  },
+  {
+   "id": "pl.brand",
+   "scene": "plataforma",
+   "word": "central"
+  },
+  {
+   "id": "pl.gps",
+   "scene": "plataforma",
+   "word": "gps"
+  },
+  {
+   "id": "pl.hist",
+   "scene": "plataforma",
+   "word": "historico"
+  },
+  {
+   "id": "pl.sig",
+   "scene": "plataforma",
+   "word": "sinal"
+  },
+  {
+   "id": "pl.s1",
+   "scene": "plataforma",
+   "word": "estima",
+   "sfx": "tick"
+  },
+  {
+   "id": "pl.s2",
+   "scene": "plataforma",
+   "word": "aponta",
+   "sfx": "tick"
+  },
+  {
+   "id": "pl.s3",
+   "scene": "plataforma",
+   "word": "investiga",
+   "sfx": "tick"
+  },
+  {
+   "id": "pl.s4",
+   "scene": "plataforma",
+   "word": "revisa",
+   "sfx": "tick"
+  },
+  {
+   "id": "pl.out",
+   "scene": "plataforma",
+   "word": "aviso",
+   "sfx": "confirm"
+  },
+  {
+   "id": "c1.case",
+   "scene": "caso1",
+   "word": "malafaia"
+  },
+  {
+   "id": "c1.gap",
+   "scene": "caso1",
+   "word": "doze"
+  },
+  {
+   "id": "c1.median",
+   "scene": "caso1",
+   "word": "mediana"
+  },
+  {
+   "id": "c1.investigate",
+   "scene": "caso1",
+   "word": "investiga",
+   "sfx": "swoosh"
+  },
+  {
+   "id": "c1.approve",
+   "scene": "caso1",
+   "word": "aprova",
+   "sfx": "click"
+  },
+  {
+   "id": "c1.stop",
+   "scene": "caso1",
+   "word": "espera",
+   "sfx": "swoosh"
+  },
+  {
+   "id": "c2.station",
+   "scene": "caso2",
+   "word": "santa"
+  },
+  {
+   "id": "c2.risk",
+   "scene": "caso2",
+   "word": "risco"
+  },
+  {
+   "id": "c2.sim",
+   "scene": "caso2",
+   "word": "simulacao"
+  },
+  {
+   "id": "c2.alt",
+   "scene": "caso2",
+   "word": "continuar"
+  },
+  {
+   "id": "c2.dest",
+   "scene": "caso2",
+   "word": "gomide"
+  },
+  {
+   "id": "c2.gain",
+   "scene": "caso2",
+   "word": "economizar",
+   "sfx": "rise"
+  },
+  {
+   "id": "fe.v1",
+   "scene": "fechamento",
+   "word": "prever",
+   "sfx": "tick"
+  },
+  {
+   "id": "fe.v2",
+   "scene": "fechamento",
+   "word": "detectar",
+   "sfx": "tick"
+  },
+  {
+   "id": "fe.v3",
+   "scene": "fechamento",
+   "word": "investigar",
+   "sfx": "tick"
+  },
+  {
+   "id": "fe.v4",
+   "scene": "fechamento",
+   "word": "decidir",
+   "sfx": "tick"
+  },
+  {
+   "id": "fe.v5",
+   "scene": "fechamento",
+   "word": "avisar",
+   "sfx": "tick"
+  },
+  {
+   "id": "fe.brand",
+   "scene": "fechamento",
+   "word": "urca",
+   "sfx": "hit"
+  },
+  {
+   "id": "fe.tag",
+   "scene": "fechamento",
+   "word": "informacao"
+  },
+  {
+   "id": "fe.ponto",
+   "scene": "fechamento",
+   "word": "ponto"
+  }
+ ]
+}

@@ -1,5 +1,9 @@
 # Central de Mobilidade
 
+[![Vídeo de apresentação da Urca](video/apresentacao-60s/poster.jpg)](video/apresentacao-60s/urca-apresentacao.mp4)
+
+**▶ [Assista ao vídeo de apresentação da Urca](video/apresentacao-60s/urca-apresentacao.mp4)** (1min22s, PT-BR). Como foi feito e como regerar: [video/apresentacao-60s](video/apresentacao-60s/README.md).
+
 Um ponto no mapa mostra onde o ônibus estava. Para quem espera na parada, a informação que muda a viagem é **quando vale continuar esperando e o que fazer se a conexão ficar em risco**. Para a equipe da central, publicar essa informação exige juntar posição, sentido, histórico de passagens e qualidade do sinal. Uma lacuna no GPS, por exemplo, pode esconder um ônibus que já está chegando.
 
 A **Central de Mobilidade** reúne essas evidências em um fluxo de trabalho. O motor estima chegadas e sinaliza ocorrências. Um agente consulta os dados que faltam para sustentar uma recomendação. A equipe revisa a proposta e o aviso aprovado aparece na consulta do ponto ou da conexão afetada.

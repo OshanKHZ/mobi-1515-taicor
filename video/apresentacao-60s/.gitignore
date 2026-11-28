@@ -1,0 +1,5 @@
+remotion/out/
+audio/*.wav
+audio/*.report.json
+voice/**/*.wav
+voice/scratch/
