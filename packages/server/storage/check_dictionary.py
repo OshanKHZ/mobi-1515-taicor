@@ -34,7 +34,7 @@ def check(database_url: str, path: Path):
             SELECT t.table_schema || '.' || t.table_name, c.column_name
             FROM information_schema.tables AS t
             JOIN information_schema.columns AS c USING (table_schema, table_name)
-            WHERE t.table_schema = 'public' AND t.table_type = 'BASE TABLE'
+            WHERE t.table_schema IN ('public', 'access') AND t.table_type = 'BASE TABLE'
         """).fetchall()
     actual = set(rows)
     issues = []
@@ -45,7 +45,7 @@ def check(database_url: str, path: Path):
         if names:
             issues.append(f"{label}: " + ", ".join(f"{table}.{column}" for table, column in sorted(names)))
     if not actual or set(catalog.tables) != {table for table, _ in actual}:
-        issues.append("Dictionary tables must match the migrated public schema")
+        issues.append("Dictionary tables must match the migrated application schemas")
     if issues:
         raise SystemExit("\n".join(issues))
     print(f"Validated {len(catalog.tables)} tables and {len(actual)} columns")

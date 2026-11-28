@@ -25,6 +25,8 @@ tables:
         description: Situação do alerta na revisão.
       message:
         description: Texto do aviso público após a aprovação.
+      reviewed_by:
+        description: Identificador da pessoa que decidiu a revisão, quando registrado.
       reviewed_at:
         description: Data e hora em que a pessoa responsável registrou a decisão.
       evidence:
@@ -59,3 +61,21 @@ tables:
     columns:
       version:
         description: Prefixo numérico do arquivo SQL da migração aplicada.
+
+  access.subject_roles:
+    description: Papéis atribuídos às identidades da central.
+    grain: Uma linha por identidade e papel.
+    columns:
+      subject:
+        description: Identificador individual emitido pelo provedor.
+      role:
+        description: Papel concedido à pessoa.
+
+  access.role_permissions:
+    description: Ações permitidas para cada papel.
+    grain: Uma linha por papel e permissão.
+    columns:
+      role:
+        description: Papel da equipe da central.
+      permission:
+        description: Ação autorizada para esse papel.

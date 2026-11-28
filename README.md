@@ -51,7 +51,7 @@ Este roteiro sobe a API com a ocorrência da 371 já carregada. Você precisa de
    just setup
    ```
 
-2. No arquivo `.env` criado pelo setup, adicione `GROQ_API_KEY` com a sua chave. O setup já gera a senha do banco e o `REVIEW_TOKEN` da central.
+2. No arquivo `.env` criado pelo setup, adicione `GROQ_API_KEY` com a sua chave. O setup gera a senha do banco. Para integrar o login da web, configure `AUTH_ISSUER`, `AUTH_AUDIENCE` e `AUTH_JWKS_URL` com os valores do emissor Better Auth (JWT EdDSA).
 
 3. Inicie o banco, carregue a ocorrência e suba a API:
 
@@ -61,7 +61,7 @@ Este roteiro sobe a API com a ocorrência da 371 já carregada. Você precisa de
    just dev
    ```
 
-Abra a [API local](http://127.0.0.1:8765/docs). Em `GET /api/alerts`, clique em **Try it out**, informe o `REVIEW_TOKEN` no campo `x-review-token` e execute. A resposta deve incluir `371-malafaia`.
+Abra a [API local](http://127.0.0.1:8765/docs). Em **Authorize**, informe o JWT individual obtido pela web e execute `GET /api/alerts`. A API recebe `Authorization: Bearer <JWT>`. O administrador vincula o `sub` ao papel `analyst` ou `reviewer` em `access.subject_roles`. Ambos podem investigar, e apenas o segundo pode revisar. A resposta deve incluir `371-malafaia`.
 
 ## Como usar
 

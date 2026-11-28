@@ -17,3 +17,7 @@ typing-extensions==4.16.0
 typing-inspection==0.4.5
 tzdata==2026.6 ; sys_platform == 'win32'
 uvicorn==0.55.0
+PyJWT==2.15.1
+cryptography==50.0.2
+cffi==2.1.1
+pycparser==3.12

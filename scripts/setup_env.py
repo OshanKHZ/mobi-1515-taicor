@@ -8,7 +8,7 @@ def create_env(path: Path) -> None:
     content = (
         f"POSTGRES_PASSWORD={password}\n"
         f"DATABASE_URL=postgresql://mobility:{password}@127.0.0.1:55432/mobility\n"
-        f"REVIEW_TOKEN={secrets.token_hex(32)}\n"
+        "AUTH_ISSUER=\nAUTH_AUDIENCE=\nAUTH_JWKS_URL=\n"
     )
     try:
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)

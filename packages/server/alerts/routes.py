@@ -1,12 +1,11 @@
-import os
-import secrets
 from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, StringConstraints
 
+from access.permissions import require
 from investigations.agent import ARGUMENTS, CONFIG, run_agent
 from inference.model_adapters import make_selector
 from inference.model_port import ModelUnavailable
@@ -18,25 +17,19 @@ from storage.reviews import record_review
 router = APIRouter()
 
 
-def require_reviewer(x_review_token: Annotated[str | None, Header()] = None):
-    token = os.environ.get("REVIEW_TOKEN")
-    if not token or not secrets.compare_digest((x_review_token or "").encode(), token.encode()):
-        raise HTTPException(401, "Review token required")
-
-
 class Review(BaseModel):
     decision: Decision
     proposal_version: int = Field(gt=0, strict=True)
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)] | None = None
 
 
-@router.get("/api/alerts", dependencies=[Depends(require_reviewer)])
+@router.get("/api/alerts", dependencies=[Depends(require("alerts.read"))])
 def list_alerts():
     with connect() as db:
         return db.execute("SELECT * FROM alerts ORDER BY id").fetchall()
 
 
-@router.post("/api/alerts/{alert_id}/investigate", dependencies=[Depends(require_reviewer)])
+@router.post("/api/alerts/{alert_id}/investigate", dependencies=[Depends(require("alerts.investigate"))])
 def investigate_alert(alert_id: str):
     with connect() as db:
         row = db.execute("SELECT * FROM alerts WHERE id = %s", (alert_id,)).fetchone()
@@ -62,10 +55,10 @@ def investigate_alert(alert_id: str):
     return {**result, "proposal_version": updated["proposal_version"]}
 
 
-@router.post("/api/alerts/{alert_id}/review", dependencies=[Depends(require_reviewer)])
-def review_alert(alert_id: str, review: Review):
+@router.post("/api/alerts/{alert_id}/review")
+def review_alert(alert_id: str, review: Review, subject: Annotated[str, Depends(require("alerts.review"))]):
     try:
-        alert = record_review(alert_id, review.decision, review.message, review.proposal_version)
+        alert = record_review(alert_id, review.decision, review.message, review.proposal_version, subject)
     except ReviewConflict as conflict:
         raise HTTPException(409, str(conflict)) from conflict
     if alert is None:
@@ -73,7 +66,7 @@ def review_alert(alert_id: str, review: Review):
     return alert
 
 
-@router.get("/api/alerts/{alert_id}/history", dependencies=[Depends(require_reviewer)])
+@router.get("/api/alerts/{alert_id}/history", dependencies=[Depends(require("alerts.read"))])
 def alert_history(alert_id: str):
     with connect() as db:
         if not db.execute("SELECT 1 FROM alerts WHERE id = %s", (alert_id,)).fetchone():
