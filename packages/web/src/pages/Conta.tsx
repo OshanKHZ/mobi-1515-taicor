@@ -10,8 +10,22 @@ import {
   CONFIG_PADRAO, convidar, signIn, lerConfig, salvarPerfil, mudarPapel, PAPEIS, remover, salvarConfig,
   useEquipe, useSessao, type Config, type Papel,
 } from "../conta";
+import { TOUR_QUERY_PARAM, TOUR_QUERY_VALUE } from "../feature/onboarding-tour/constants";
+import { isTourCompleted } from "../feature/onboarding-tour/tourStore";
 import { usePedidos } from "../pedidos";
 import { useQr } from "../qr";
+
+function withTutorial(path: string): string {
+  if (isTourCompleted()) return path;
+  try {
+    const url = new URL(path, window.location.origin);
+    url.searchParams.set(TOUR_QUERY_PARAM, TOUR_QUERY_VALUE);
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    const join = path.includes("?") ? "&" : "?";
+    return `${path}${join}${TOUR_QUERY_PARAM}=${TOUR_QUERY_VALUE}`;
+  }
+}
 
 // ---------- Login ----------
 export function Login() {
@@ -25,7 +39,7 @@ export function Login() {
   const [aviso, setAviso] = useState("");
   const target = params.get("next") ?? "";
   const next = /^\/[a-z0-9/-]*$/i.test(target) ? target : "/central";
-  if (sessao) return <Navigate to={next} replace />;
+  if (sessao) return <Navigate to={withTutorial(next)} replace />;
   const ok = username.trim().length > 0 && senha.length > 0 && !busy;
   return (
     <div className="lg">
@@ -36,7 +50,7 @@ export function Login() {
             if (!ok) return;
             setBusy(true);
             setAviso("");
-            try { await signIn(username.trim(), senha); go(next, { replace: true }); }
+            try { await signIn(username.trim(), senha); go(withTutorial(next), { replace: true }); }
             catch (error) { setAviso(error instanceof TypeError ? "Login indisponível." : (error as Error).message); }
             finally { setBusy(false); }
           }}>

@@ -116,32 +116,34 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
               </div>
             ) : null}
           </div>
-          <NavLink to="/central" end className={(s) => item({ isActive: s.isActive || inCase })}><Icon name="chat" />Central</NavLink>
-          <NavLink to="/decidir" className={item}><Icon name="inbox" />Para decidir{pending ? <span className="count">{pending}</span> : null}</NavLink>
+          <NavLink id="tour-nav-central" to="/central" end className={(s) => item({ isActive: s.isActive || inCase })}><Icon name="chat" />Central</NavLink>
+          <NavLink id="tour-nav-decidir" to="/decidir" className={item}><Icon name="inbox" />Para decidir{pending ? <span className="count">{pending}</span> : null}</NavLink>
           <div className="sep" />
-          <NavLink to="/mapa" className={item}><Icon name="map" />Mapa</NavLink>
-          <NavLink to="/casos" className={item}><Icon name="doc" />Casos</NavLink>
-          <NavLink to="/decisoes" className={item}><Icon name="check" />Decisões</NavLink>
-          <NavLink to="/qrcodes" className={item}><Icon name="qr" />QR Codes</NavLink>
-          <NavLink to="/pedidos" className={item}><Icon name="chat" />Pedidos dos passageiros</NavLink>
-          <NavLink to="/ponto/3053O00008C0" className={item}><Icon name="pin" />Consulta do passageiro</NavLink>
-          <div className="side-label">Agentes</div>
-          {AGENTS.map((a) => {
-            const st = agentStatus(a.id, busy, alerts);
-            return (
-              <Link to={a.to} className={"agent " + st.state} key={a.id} title={a.role}>
-                <span className={"dot" + (st.state === "busy" ? " busy" : st.state === "on" ? " on" : "")} />
-                {a.label}
-                <small>{st.text}</small>
-              </Link>
-            );
-          })}
+          <NavLink id="tour-nav-mapa" to="/mapa" className={item}><Icon name="map" />Mapa</NavLink>
+          <NavLink id="tour-nav-casos" to="/casos" className={item}><Icon name="doc" />Casos</NavLink>
+          <NavLink id="tour-nav-decisoes" to="/decisoes" className={item}><Icon name="check" />Decisões</NavLink>
+          <NavLink id="tour-nav-qrcodes" to="/qrcodes" className={item}><Icon name="qr" />QR Codes</NavLink>
+          <NavLink id="tour-nav-pedidos" to="/pedidos" className={item}><Icon name="chat" />Pedidos dos passageiros</NavLink>
+          <NavLink id="tour-nav-ponto" to="/ponto/3053O00008C0" className={item}><Icon name="pin" />Consulta do passageiro</NavLink>
+          <div id="tour-agents">
+            <div className="side-label">Agentes</div>
+            {AGENTS.map((a) => {
+              const st = agentStatus(a.id, busy, alerts);
+              return (
+                <Link to={a.to} className={"agent " + st.state} key={a.id} title={a.role}>
+                  <span className={"dot" + (st.state === "busy" ? " busy" : st.state === "on" ? " on" : "")} />
+                  {a.label}
+                  <small>{st.text}</small>
+                </Link>
+              );
+            })}
+          </div>
         </div>
         <div className="side-bottom">
           <NavLink to="/equipe" className={item}><Icon name="user" />Equipe</NavLink>
           <NavLink to="/uso" className={item}><Icon name="usage" />Uso</NavLink>
           <NavLink to="/configuracoes" className={item}><Icon name="settings" />Configurações</NavLink>
-          <div className="eu-wrap">
+          <div id="tour-user" className="eu-wrap">
             <button className="eu" onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-haspopup="menu">
               <Avatar nome={eu.nome} foto={eu.foto} />
               <span><b>{eu.nome}</b><small>{PAPEIS.find((p) => p.id === eu.papel)?.label}</small></span>

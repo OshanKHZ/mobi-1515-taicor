@@ -5,6 +5,8 @@ import logo from "../assets/urca-logo.svg";
 import symbol from "../assets/urca-symbol.svg";
 import logoAzul from "../assets/urca-logo-azul.svg";
 import { Icon } from "../components/Icon";
+import { LeitorPonto } from "../components/LeitorQR";
+import { InstallBanner } from "../components/InstallBanner";
 import capaA from "../assets/capas/intervalo-371.webp";
 import capaB from "../assets/capas/conexao-898-809.webp";
 import capaC from "../assets/capas/mapa-operacao.webp";
@@ -100,10 +102,13 @@ function Forma({ src, kind }: { src?: string; kind?: "chave" }) {
 
 export function Landing() {
   const [tab, setTab] = useState("op");
+  const [scan, setScan] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const cur = TABS.find((t) => t.id === tab)!;
   return (
     <div className="lp">
+      {scan ? <LeitorPonto onFechar={() => setScan(false)} /> : null}
+      <InstallBanner />
       <div className="hero-palco">
         <section className="hero">
           <div className="hero-camada">{IMG.hero ? <img src={IMG.hero} alt="" /> : null}</div>
@@ -113,7 +118,7 @@ export function Landing() {
           <header className="hero-nav">
             <a href="#topo" className="hero-logo" aria-label="Urca, início"><img src={logo} alt="Urca" /></a>
             <nav aria-label="Seções"><a href="#agentes"><Icon name="map" size={14} /> Urca OS <Icon name="down" size={11} /></a><a href="#plataforma">Plataforma</a><a href="#perguntas">Perguntas</a></nav>
-            <div className="hero-acoes"><Link to="/ponto">Sou passageiro</Link><Link to="/central" className="bt branco">Abrir a Central</Link></div>
+            <div className="hero-acoes"><Link to="/ponto">Sou passageiro</Link><button className="hero-scan" onClick={() => setScan(true)} aria-label="Escanear QR do ponto" title="Escanear QR do ponto"><Icon name="qr" size={16} /></button><Link to="/central" className="bt branco">Abrir a Central</Link></div>
           </header>
           <div className="hero-corpo" id="topo">
             <h1>A operação dos <Forma src={IMG.pillA} /> ônibus<br />do Rio <Forma src={IMG.pillB} /> no piloto<br /><Forma kind="chave" /> automático.</h1>
