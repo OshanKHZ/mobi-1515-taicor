@@ -35,6 +35,7 @@ function crumbIcon(path: string) {
   if (path.startsWith("/decisoes")) return "check";
   if (path.startsWith("/ponto")) return "pin";
   if (path.startsWith("/qrcodes")) return "qr";
+  if (path.startsWith("/pedidos")) return "chat";
   return "chat";
 }
 
@@ -65,6 +66,7 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
           <NavLink to="/casos" className={item}><Icon name="doc" />Casos</NavLink>
           <NavLink to="/decisoes" className={item}><Icon name="check" />Decisões</NavLink>
           <NavLink to="/qrcodes" className={item}><Icon name="qr" />QR Codes</NavLink>
+          <NavLink to="/pedidos" className={item}><Icon name="chat" />Pedidos dos passageiros</NavLink>
           <NavLink to="/ponto/3053O00008C0" className={item}><Icon name="pin" />Consulta do passageiro</NavLink>
           <div className="side-label">Agentes</div>
           {AGENTS.map((a) => {

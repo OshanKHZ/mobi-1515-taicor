@@ -4,6 +4,8 @@ import { stopNotices } from "../api/client";
 import type { Notice } from "../api/types";
 import logo from "../assets/urca-logo-azul.svg";
 import { BusQueue } from "../components/BusQueue";
+import { StopChat } from "../components/StopChat";
+import type { Approaching } from "../eta";
 import { Icon } from "../components/Icon";
 import { recordScan, STOPS } from "../qr";
 
@@ -12,6 +14,7 @@ export function Stop() {
   const { stopId = "" } = useParams();
   const [notices, setNotices] = useState<Notice[] | null>(null);
   const [error, setError] = useState("");
+  const [queue, setQueue] = useState<Approaching[]>([]);
   const [params] = useSearchParams();
   const qr = params.get("qr");
   // Conta um acesso por abertura quando a página veio de um QR code.
@@ -45,7 +48,8 @@ export function Stop() {
         </section>
       ))}
       {notices && !notices.length && !error ? <p style={{ color: "var(--muted)" }}>Nenhum aviso para este ponto agora.</p> : null}
-      <BusQueue stopId={stopId} />
+      <BusQueue stopId={stopId} onQueue={setQueue} />
+      <StopChat stopId={stopId} stopName={name ?? stopId} queue={queue} notices={notices ?? []} />
     </div>
   );
 }
