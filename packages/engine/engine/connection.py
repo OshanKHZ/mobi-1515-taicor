@@ -11,21 +11,17 @@ import gzip
 import io
 import json
 import zipfile
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from engine.data import DATA
 from engine.predict import epoch, stop_points
 from engine.replay import gtfs
+from engine.simulate import RIO, local, wait_vs_transfer
 
 CASES = Path(__file__).resolve().parents[1] / "cases"
-RIO = timezone(timedelta(hours=-3))
 MISSED_WITHIN_S = 300  # feeder arrived up to 5 min after the connecting bus left
 LONG_WAIT_S = 600  # and the next connecting bus is 10+ min away
-
-
-def local(ts: float) -> str:
-    return datetime.fromtimestamp(round(ts), timezone.utc).astimezone(RIO).isoformat()
 
 
 def load_passages(day: str) -> list[dict]:
@@ -70,28 +66,6 @@ def find_missed(rows, feeder: str, connecting: str, stop: str):
         if before and after and arrival["t"] - before[-1]["t"] <= MISSED_WITHIN_S and after[0]["t"] - arrival["t"] >= LONG_WAIT_S:
             return arrival, before[-1], after[0]
     return None
-
-
-def wait_vs_transfer(case: dict, hold_minutes: float) -> dict:
-    """Hold the connecting bus `hold_minutes` at the stop: does the transfer work, and at what cost?
-
-    Gain per transferring passenger = next connecting departure - held departure (same ride after).
-    Cost = the hold, paid by everyone already on the connecting bus.
-    """
-    hold = hold_minutes * 60
-    held = epoch(case["connecting_departed_at"]) + hold
-    feeder = epoch(case["feeder_arrived_at"])
-    ok = held >= feeder + case["min_transfer_seconds"]
-    gain = epoch(case["next_connecting_at"]) - held if ok else 0
-    return {
-        "hold_minutes": hold_minutes,
-        "held_departure_at": local(held),
-        "transfer_ok": ok,
-        "gain_seconds_per_transfer": round(gain),
-        "delay_seconds_per_connecting_rider": round(hold),
-        # Riders on the held bus that one transfer compensates; demand itself is unknown.
-        "break_even_riders_per_transfer": round(gain / hold, 1) if ok and hold else None,
-    }
 
 
 def build(day="2026-11-21", feeder="898", connecting="809", stop="5149O00193C9", destination="5149O00083C0"):
