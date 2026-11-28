@@ -1,0 +1,19 @@
+name: Validate and deploy API
+
+on:
+  pull_request:
+  push:
+    branches: [staging, master]
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    uses: ./.github/workflows/application-checks.yaml
+  database:
+    uses: ./.github/workflows/database-checks.yaml
+  deploy:
+    if: github.event_name == 'push'
+    needs: [application, database]
+    uses: ./.github/workflows/deploy-api.yaml
