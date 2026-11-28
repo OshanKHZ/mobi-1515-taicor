@@ -1,0 +1,45 @@
+{
+  "id": "898-809-santa-cruz",
+  "kind": "connection_at_risk",
+  "as_of": "2026-11-21T11:07:27-03:00",
+  "stop_id": "5149O00193C9",
+  "stop_name": "Estação Santa Cruz :: Norte",
+  "destination_stop_id": "5149O00083C0",
+  "destination_name": "Antônio Gomide",
+  "feeder": {
+    "line": "898",
+    "vehicle_id": "A2-030",
+    "shape_id": "f4a56dcd-12b5-4aff-a189-b76f7c59694e",
+    "headsign": "Campo Grande"
+  },
+  "connecting": {
+    "line": "809",
+    "vehicle_id": "A2-111",
+    "shape_id": "O0809AAA0AVDU01",
+    "headsign": "Sagrado Coração"
+  },
+  "connecting_departed_at": "2026-11-21T11:06:02-03:00",
+  "feeder_arrived_at": "2026-11-21T11:07:27-03:00",
+  "next_connecting_at": "2026-11-21T11:25:43-03:00",
+  "missed_by_seconds": 85,
+  "wait_for_next_seconds": 1096,
+  "connecting_gtfs_headway_seconds": 3600,
+  "min_transfer_seconds": 60,
+  "alternative": {
+    "action": "Continuar na 898 até Antônio Gomide",
+    "gtfs_confirms": true,
+    "arrival_at_destination": "2026-11-21T11:16:31-03:00",
+    "arrival_waiting_next_connecting": "2026-11-21T11:35:12-03:00",
+    "saves_seconds": 1121
+  },
+  "source": "historico/chegadas-observadas-2026-11-21.csv.gz",
+  "note": "Base: passagens de veículos. Quantas pessoas fariam a baldeação é desconhecido; o número de pessoas é só ponto de equilíbrio.",
+  "simulation": {
+    "hold_minutes": 3,
+    "held_departure_at": "2026-11-21T11:09:02-03:00",
+    "transfer_ok": true,
+    "gain_seconds_per_transfer": 1001,
+    "delay_seconds_per_connecting_rider": 180,
+    "break_even_riders_per_transfer": 5.6
+  }
+}
