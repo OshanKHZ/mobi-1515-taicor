@@ -24,15 +24,29 @@ export function Login() {
   const [ver, setVer] = useState(false);
   const [lembrar, setLembrar] = useState(true);
   const [aviso, setAviso] = useState("");
+  const [entrando, setEntrando] = useState<"" | "conferindo" | "abrindo">("");
   const next = params.get("next") || "/central";
-  if (sessao) return <Navigate to={next} replace />;
+  if (sessao && !entrando) return <Navigate to={next} replace />;
   const ok = /.+@.+\..+/.test(email) && senha.length > 0;
+  if (entrando === "abrindo") return (
+    <div className="lg-abrindo"><img src={symbol} alt="" /><b>Abrindo a Central</b><span className="lg-barra"><i /></span></div>
+  );
   const nomeDe = (e: string) => e.split("@")[0].split(/[._-]/).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1)).join(" ");
   return (
-    <div className="lg">
+    <div className="lg pagina-in">
       <div className="lg-card">
         <div className="lg-lado">
-          <form className="lg-form" onSubmit={async (e) => { e.preventDefault(); if (!ok) return; const em = email.trim().toLowerCase(); if (await entrar(nomeDe(em), em, senha)) go(next, { replace: true }); else setAviso("E-mail ou senha incorretos."); }}>
+          <form className="lg-form" onSubmit={async (e) => {
+            e.preventDefault(); if (!ok || entrando) return;
+            const em = email.trim().toLowerCase();
+            setAviso(""); setEntrando("conferindo");
+            const espera = new Promise((r) => setTimeout(r, 450)); // tempo mínimo para o retorno visual não piscar
+            const certo = await entrar(nomeDe(em), em, senha);
+            await espera;
+            if (!certo) { setEntrando(""); return setAviso("E-mail ou senha incorretos."); }
+            setEntrando("abrindo");
+            setTimeout(() => go(next, { replace: true }), 650);
+          }}>
             <img src={logo} alt="Urca" className="lg-logo" />
             <h1>Bem-vindo de volta</h1>
             <p className="lg-sub">Entre com os dados da sua conta.</p>
@@ -51,7 +65,7 @@ export function Login() {
               <label className="lg-check"><input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />Lembrar por 30 dias</label>
               <button type="button" className="lg-link" onClick={() => setAviso("Peça a redefinição ao supervisor da sua equipe.")}>Esqueci a senha</button>
             </div>
-            <button className="lg-entrar" disabled={!ok}>Entrar</button>
+            <button className="lg-entrar" disabled={!ok || !!entrando}>{entrando ? <><span className="giro-b" />Entrando…</> : "Entrar"}</button>
             <button type="button" className="lg-social" onClick={() => setAviso(USING_MOCK ? "Entrada com a conta da Prefeitura fica disponível com a API ligada." : "Redirecionando para a conta da Prefeitura…")}>
               <img src={symbol} alt="" />Entrar com a conta da Prefeitura
             </button>
@@ -155,22 +169,32 @@ export function Configuracoes() {
 
 // ---------- Uso ----------
 export function Uso() {
-  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [alerts, setAlerts] = useState<Alert[] | null>(null);
   const pedidos = usePedidos();
   const { codes, scans } = useQr();
   const equipe = useEquipe();
   useEffect(() => { listAlerts().then(setAlerts).catch(() => setAlerts([])); }, []);
+  const lista = useMemo(() => alerts ?? [], [alerts]);
   const n = useMemo(() => {
+    const alerts = lista;
     const aprov = alerts.filter((a) => a.status === "approved").length;
     const rej = alerts.filter((a) => a.status === "rejected").length;
     return { casos: alerts.length, aprov, rej, pend: alerts.length - aprov - rej, concord: aprov + rej ? Math.round((aprov / (aprov + rej)) * 100) : null };
-  }, [alerts]);
+  }, [lista]);
   const porLinha = useMemo(() => {
     const m = new Map<string, { casos: number; aprov: number; naoPassou: number }>();
-    alerts.forEach((a) => { const x = m.get(a.line) ?? { casos: 0, aprov: 0, naoPassou: 0 }; x.casos++; if (a.status === "approved") x.aprov++; m.set(a.line, x); });
+    lista.forEach((a) => { const x = m.get(a.line) ?? { casos: 0, aprov: 0, naoPassou: 0 }; x.casos++; if (a.status === "approved") x.aprov++; m.set(a.line, x); });
     pedidos.filter((p) => p.kind === "nao-passou" && p.line).forEach((p) => { const x = m.get(p.line!) ?? { casos: 0, aprov: 0, naoPassou: 0 }; x.naoPassou++; m.set(p.line!, x); });
     return [...m.entries()].sort((a, b) => b[1].casos + b[1].naoPassou - (a[1].casos + a[1].naoPassou));
-  }, [alerts, pedidos]);
+  }, [lista, pedidos]);
+  if (!alerts) return (
+    <Shell title="Uso"><div className="page"><div className="col wide">
+      <h1 className="h1">Uso</h1>
+      <div className="qr-kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: 70 }} aria-hidden="true" />)}</div>
+      <div className="qr-kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: 70 }} aria-hidden="true" />)}</div>
+      {[0, 1, 2].map((i) => <div key={i} className="skel skel-row" aria-hidden="true" />)}
+    </div></div></Shell>
+  );
   return (
     <Shell title="Uso">
       <div className="page"><div className="col wide">

@@ -1034,3 +1034,20 @@ button.eu svg { color: var(--faint); }
 .tm-fim-acoes { position: absolute; z-index: 3; left: 50%; bottom: 22px; translate: -50% 0; display: flex; gap: 6px; }
 .tm-fim-acoes .tm-denovo { position: static; translate: none; }
 .tm-denovo.claro { background: #fff; color: #0a0a0a; }
+
+/* transições e carregamento */
+@keyframes pagina-in { from { opacity: 0; transform: translateY(8px); } }
+.pagina-in { animation: pagina-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.main > .pagina-in { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.skel-sug { height: 24px; border-radius: 7px; margin: 5px 0; max-width: 420px; }
+.giro-b { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.4); border-top-color: #fff; animation: spin 0.8s linear infinite; }
+.lg-entrar { display: inline-flex; align-items: center; justify-content: center; }
+.lg-abrindo { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #fff; animation: pagina-in 0.25s ease-out both; }
+.lg-abrindo img { width: 56px; height: auto; animation: abrindo-pulso 1.1s ease-in-out infinite; }
+.lg-abrindo b { font: 600 16px var(--font-display); color: #101828; }
+.lg-barra { width: 160px; height: 4px; border-radius: 4px; background: #e7f2ff; overflow: hidden; }
+.lg-barra i { display: block; width: 40%; height: 100%; border-radius: 4px; background: #0e7aff; animation: barra 0.9s ease-in-out infinite; }
+@keyframes abrindo-pulso { 50% { transform: scale(1.08); opacity: 0.8; } }
+@keyframes barra { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.traj-carregando { display: flex; flex-direction: column; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .pagina-in, .lg-abrindo, .lg-abrindo img, .lg-barra i { animation: none !important; } }

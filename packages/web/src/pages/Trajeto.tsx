@@ -236,7 +236,7 @@ export function Trajeto() {
   const pode = !!r && destino.trim().length > 1 && (origem.trim().length > 1 || !!eu);
 
   return (
-    <div className="stop-page traj">
+    <div className="stop-page traj pagina-in">
       <Link to="/"><img src={logo} alt="Urca" style={{ height: 22, width: "auto" }} /></Link>
       <div><h1>Para onde você vai?</h1><p style={{ color: "var(--muted)", marginTop: 6 }}>Diga de onde sai e para onde vai. A Urca mostra até qual ponto andar e qual ônibus pegar.</p></div>
       <datalist id="paradas">{nomes.map((n) => <option key={n} value={n} />)}</datalist>
@@ -260,6 +260,7 @@ export function Trajeto() {
         <button className="lg-entrar" disabled={!pode} style={{ marginTop: 4 }}>{r ? "Ver trajeto" : "Carregando linhas…"}</button>
       </form>
 
+      {!r ? <div className="traj-carregando" aria-hidden="true"><div className="skel" style={{ height: 300, borderRadius: 22 }} /><div className="skel" style={{ height: 120, borderRadius: 18 }} /></div> : null}
       {resultado ? (
         resultado.lista.length && atual ? (
           <>

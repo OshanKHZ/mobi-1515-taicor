@@ -17,7 +17,7 @@ function BuscaPonto({ invalido }: { invalido?: string }) {
   const t = q.trim().toLowerCase();
   const lista = STOPS.filter((s) => !t || `${s.name} ${s.id} ${s.lines.join(" ")}`.toLowerCase().includes(t)).slice(0, 12);
   return (
-    <div className="stop-page">
+    <div className="stop-page pagina-in">
       <img src={logo} alt="Urca" style={{ height: 22, width: "auto", alignSelf: "flex-start" }} />
       <div>
         <h1>{invalido ? "Ponto não encontrado" : "Qual é o seu ponto?"}</h1>
@@ -63,13 +63,14 @@ export function Stop() {
   if (!stopId) return <BuscaPonto />;
   if (notices && !notices.length && !STOPS.some((x) => x.id === stopId)) return <BuscaPonto invalido={stopId} />;
   return (
-    <div className="stop-page">
+    <div className="stop-page pagina-in">
       <img src={logo} alt="Urca" style={{ height: 22, width: "auto", alignSelf: "flex-start" }} />
       <div>
         <div style={{ color: "var(--muted)", fontSize: 13 }}>Você está no ponto</div>
         <h1>{name ?? stopId}</h1>
       </div>
       {error ? <p style={{ color: "var(--muted)" }}>Não foi possível carregar os avisos. {error}</p> : null}
+      {!notices && !error ? <div className="skel" style={{ height: 96, borderRadius: 16 }} aria-hidden="true" /> : null}
       {notices?.map((n, i) => (
         <section className="notice" key={i}>
           <b><Icon name="warn" />Aviso da Prefeitura · linha {n.line}</b>

@@ -178,7 +178,7 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
             <Link to="/central" className="btn" style={{ display: "inline-flex", alignItems: "center" }}>+ Novo caso</Link>
           </div>
         </header>
-        {children}
+        <div key={path} className="pagina-in">{children}</div>
       </div>
     </div>
   );
