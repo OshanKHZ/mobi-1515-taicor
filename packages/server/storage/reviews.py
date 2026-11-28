@@ -2,14 +2,17 @@ from packages.engine.alerts.review import Decision, ReviewConflict, decide_revie
 from .connection import connect
 
 
-def record_review(alert_id: str, decision: Decision, edited_message: str | None):
+def record_review(alert_id: str, decision: Decision, edited_message: str | None, proposal_version: int):
     with connect() as db:
         alert = db.execute(
-            "SELECT status, investigation, proposal FROM alerts WHERE id = %s FOR UPDATE",
+            "SELECT status, investigation, proposal, proposal_version FROM alerts WHERE id = %s FOR UPDATE",
             (alert_id,),
         ).fetchone()
         if alert is None:
             return None
+
+        if alert["proposal_version"] != proposal_version:
+            raise ReviewConflict("Proposal changed. Reload the alert before reviewing.")
 
         outcome = decide_review(
             decision,

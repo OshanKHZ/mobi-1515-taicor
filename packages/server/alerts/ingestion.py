@@ -17,7 +17,7 @@ def import_signals(db, payload):
                     %(observed_time)s, %(gap_seconds)s, %(median_seconds)s, %(evidence)s, '')
             ON CONFLICT (id) DO UPDATE SET gap_seconds = excluded.gap_seconds,
                 median_seconds = excluded.median_seconds, evidence = excluded.evidence,
-                investigation = NULL, proposal = ''
+                investigation = NULL, proposal = '', proposal_version = alerts.proposal_version + 1
             WHERE alerts.status = 'pending' AND alerts.evidence IS DISTINCT FROM excluded.evidence
             """,
             {**signal, "observed_time": instant.time(), "evidence": Jsonb(signal)},

@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
 from investigations.agent import ARGUMENTS, CONFIG, run_agent
 from inference.model_adapters import make_selector
@@ -26,6 +26,7 @@ def require_reviewer(x_review_token: Annotated[str | None, Header()] = None):
 
 class Review(BaseModel):
     decision: Decision
+    proposal_version: int = Field(gt=0, strict=True)
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)] | None = None
 
 
@@ -52,26 +53,24 @@ def investigate_alert(alert_id: str):
         raise HTTPException(503, str(exc)) from exc
     with connect() as db:
         updated = db.execute(
-            "UPDATE alerts SET investigation = %s, proposal = %s WHERE id = %s AND status = 'pending' "
-            "AND evidence IS NOT DISTINCT FROM %s AND investigation IS NOT DISTINCT FROM %s RETURNING id",
-            (Jsonb(result), result.get("message", ""), alert_id, Jsonb(row["evidence"]) if row["evidence"] is not None else None,
-             Jsonb(row["investigation"]) if row["investigation"] is not None else None),
+            "UPDATE alerts SET investigation = %s, proposal = %s, proposal_version = proposal_version + 1 WHERE id = %s AND status = 'pending' "
+            "AND proposal_version = %s RETURNING proposal_version",
+            (Jsonb(result), result.get("message", ""), alert_id, row["proposal_version"]),
         ).fetchone()
         if not updated:
             raise HTTPException(409, "Alert changed during investigation")
-    return result
+    return {**result, "proposal_version": updated["proposal_version"]}
 
 
 @router.post("/api/alerts/{alert_id}/review", dependencies=[Depends(require_reviewer)])
 def review_alert(alert_id: str, review: Review):
     try:
-        alert = record_review(alert_id, review.decision, review.message)
+        alert = record_review(alert_id, review.decision, review.message, review.proposal_version)
     except ReviewConflict as conflict:
         raise HTTPException(409, str(conflict)) from conflict
     if alert is None:
         raise HTTPException(404, "Alert not found")
     return alert
-
 
 
 @router.get("/api/alerts/{alert_id}/history", dependencies=[Depends(require_reviewer)])
