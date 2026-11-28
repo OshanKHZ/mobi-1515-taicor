@@ -117,3 +117,29 @@ tables:
         description: Resumo do resultado.
       consulted_at:
         description: Momento da consulta.
+  public.fleet_cache:
+    description: Leituras da frota e reserva de coleta.
+    grain: Uma linha por serviço de ônibus.
+    columns:
+      line:
+        description: Linha de ônibus.
+      requested_minute:
+        description: Último minuto solicitado.
+      lease_id:
+        description: Identificador da coleta em andamento.
+      retry_at:
+        description: Instante de expiração da reserva ou liberação de nova tentativa.
+      snapshot:
+        description: Última coleta com pelo menos uma página válida.
+      last_complete:
+        description: Última coleta completa.
+  public.fleet_quota:
+    description: Controle compartilhado de acesso à fonte.
+    grain: Uma linha por fonte.
+    columns:
+      source:
+        description: Identificador da fonte.
+      next_at:
+        description: Primeiro instante permitido para a próxima requisição.
+      paused_until:
+        description: Fim da pausa solicitada pela fonte.
