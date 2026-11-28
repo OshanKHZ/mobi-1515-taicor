@@ -1,0 +1,14 @@
+name: triage
+model:
+  provider: groq
+  id: qwen/qwen3.8-27b
+  temperature: null   # Omit from requests to use the provider default.
+limits:
+  max_calls: 3
+  max_output_tokens: 256
+  timeout_seconds: 6
+tools:
+  inspect_stop_passages: Inspect intervals between reconstructed passages at this stop.
+  inspect_route_gps: Inspect the age of GPS observations on this route and direction.
+  request_verification: Refer the case to a human when evidence is insufficient.
+  propose_notice: Request a grounded draft for human review after checking both sources.

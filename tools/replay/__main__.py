@@ -1,10 +1,12 @@
 import argparse
 import json
-import subprocess
-import sys
+import os
 from pathlib import Path
 
+import psycopg
+from dotenv import load_dotenv
 
+from packages.server.alerts.ingestion import import_signals
 from .source import scan
 
 root = Path(__file__).resolve().parents[2]
@@ -20,7 +22,7 @@ if "expected_signals" in scenario:
     expected = sorted(tuple(signal[field] for field in fields) for signal in scenario["expected_signals"])
     if observed != expected:
         parser.exit(1, f"Scenario mismatch: expected {expected}, observed {observed}\n")
-for signal in signals:
-    subprocess.run([sys.executable, str(root / "packages/server/storage/import_signal.py")],
-                   input=json.dumps(signal).encode(), check=True)
+load_dotenv(root / ".env")
+with psycopg.connect(os.environ["DATABASE_URL"]) as db:
+    import_signals(db, signals)
 print(f"Processed {len(signals)} signals.")
