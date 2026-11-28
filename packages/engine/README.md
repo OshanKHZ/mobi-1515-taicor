@@ -10,3 +10,28 @@ python3 -m venv .venv && .venv/bin/pip install -r packages/engine/requirements.t
 
 Os dados vêm de `.references/builders-day-rio/mobilidade` (ver [docs/data-inventory.md](../../docs/data-inventory.md)).
 O parser oficial `scripts/chegadas_observadas.py` é reusado via `engine.data.reference()` para que as passagens batam com as dos jurados.
+
+## Previsão de chegada e CSVs da banca
+
+```sh
+cd packages/engine
+../../.venv/bin/python -m engine.predict --caso adicional   # out/previsoes-caso-adicional.csv
+../../.venv/bin/python -m engine.predict --caso principal   # out/previsoes-caso-principal.csv
+../../.venv/bin/python -m engine.predict --caso exemplo     # nota nos 5 exemplos com gabarito
+```
+
+`out/` fica fora do git; os arquivos seguem o cabeçalho de `referencias/modelo-previsoes.csv` (checado ao gravar) e mantêm a ordem dos pedidos.
+
+**Método.** Para cada traçado (`shape_id`), a mediana do tempo entre pontos consecutivos nas chegadas observadas do histórico vira um perfil de tempo acumulado. No pedido, a última corrida do veículo no mesmo traçado com GPS disponível em `feita_em` (regra causal de `engine.replay`) é projetada no traçado; a previsão é o instante do último registro mais o tempo do perfil entre essa posição e o ponto. Trechos com menos de 3 amostras usam a velocidade mediana da rede. Se o ponto não está à frente no traçado atual, cai para distância em linha reta × 1,3.
+
+**Resultados (acerto em até 2 min).**
+
+| Conjunto | Linha de base oficial | Este método |
+| --- | --- | --- |
+| 5 exemplos, 4.193 pedidos com resposta (perfil só de 07/11 e 14/11) | 40,3% | **78,1%** |
+| Caso principal | 41,4% | gabarito com a banca |
+| Caso adicional (371) | 29,0% | gabarito com a banca |
+
+O ajuste pelo ritmo recente do veículo (observado ÷ perfil, 5 min) foi testado e caiu para 76,4%, então ficou fora.
+
+**Limitações.** Não modela tempo parado em terminal nem troca de viagem: veículo no fim do traçado cai no fallback. O perfil ignora hora do dia (o histórico cobre só a mesma janela de sábado). Os exemplos são de 21/11, por isso o perfil da avaliação exclui esse dia; os CSVs oficiais usam os três sábados.
