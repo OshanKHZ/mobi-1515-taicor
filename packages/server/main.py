@@ -1,14 +1,14 @@
 import json
 import os
-import secrets
 import sys
 import uuid
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import psycopg
-from fastapi import Depends, FastAPI, Header, HTTPException
-from psycopg.rows import dict_row
+from fastapi import Depends, FastAPI, HTTPException
+from access.permissions import require
+from storage.connection import connect
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -32,16 +32,6 @@ EVIDENCE_FIELDS = {
 }
 
 
-def connect():
-    return psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=5)
-
-
-def require_reviewer(x_review_token: Annotated[str | None, Header()] = None):
-    token = os.environ.get("REVIEW_TOKEN")
-    if not token or not secrets.compare_digest((x_review_token or "").encode(), token.encode()):
-        raise HTTPException(401, "Review token required")
-
-
 class Review(BaseModel):
     decision: Literal["approved", "rejected"]
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)] | None = None
@@ -54,14 +44,14 @@ def health():
     return {"status": "ok"}
 
 
-@app.get("/api/alerts", dependencies=[Depends(require_reviewer)])
+@app.get("/api/alerts", dependencies=[Depends(require("alerts.read"))])
 def list_alerts():
     with connect() as db:
         return db.execute("SELECT * FROM alerts ORDER BY id").fetchall()
 
 
-@app.post("/api/alerts/{alert_id}/review", dependencies=[Depends(require_reviewer)])
-def review_alert(alert_id: str, review: Review):
+@app.post("/api/alerts/{alert_id}/review")
+def review_alert(alert_id: str, review: Review, subject: Annotated[str, Depends(require("alerts.review"))]):
     with connect() as db:
         row = db.execute("SELECT * FROM alerts WHERE id = %s FOR UPDATE", (alert_id,)).fetchone()
         if row is None:
@@ -70,8 +60,8 @@ def review_alert(alert_id: str, review: Review):
             raise HTTPException(409, "Alert already reviewed")
         message = (review.message or row["proposal"]) if review.decision == "approved" else None
         return db.execute(
-            "UPDATE alerts SET status = %s, message = %s, reviewed_at = now() WHERE id = %s RETURNING *",
-            (review.decision, message, alert_id),
+            "UPDATE alerts SET status = %s, message = %s, reviewed_at = now(), reviewed_by = %s WHERE id = %s RETURNING *",
+            (review.decision, message, subject, alert_id),
         ).fetchone()
 
 
@@ -162,8 +152,8 @@ class EvidenceIn(BaseModel):
     summary: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
 
-@app.post("/api/reviews", status_code=201, dependencies=[Depends(require_reviewer)])
-def create_review(body: ReviewIn):
+@app.post("/api/reviews", status_code=201)
+def create_review(body: ReviewIn, subject: Annotated[str, Depends(require("alerts.review"))]):
     if body.decision == "adjust" and body.final_text is None:
         raise HTTPException(422, "Adjust needs final_text")
     with connect() as db:
@@ -174,20 +164,20 @@ def create_review(body: ReviewIn):
             raise HTTPException(409, "Alert already reviewed")
         final = (body.final_text or alert["proposal"]) if body.decision in PUBLISHING else None
         review = db.execute(
-            "INSERT INTO reviews (occurrence_id, decision, reviewer_note, proposed_text, final_text) "
-            "VALUES (%s, %s, %s, %s, %s) RETURNING *",
-            (body.occurrence_id, body.decision, body.reviewer_note, alert["proposal"], final),
+            "INSERT INTO reviews (occurrence_id, decision, reviewer_note, proposed_text, final_text, reviewed_by) "
+            "VALUES (%s, %s, %s, %s, %s, %s) RETURNING *",
+            (body.occurrence_id, body.decision, body.reviewer_note, alert["proposal"], final, subject),
         ).fetchone()
         if body.decision in PUBLISHING:
             alert = db.execute(
                 "UPDATE alerts SET status = 'approved', message = %s, review_id = %s, reviewed_at = now(), "
-                "published_at = now() WHERE id = %s RETURNING *",
-                (final, review["id"], alert["id"]),
+                "published_at = now(), reviewed_by = %s WHERE id = %s RETURNING *",
+                (final, review["id"], subject, alert["id"]),
             ).fetchone()
         elif body.decision == "reject":
             alert = db.execute(
-                "UPDATE alerts SET status = 'rejected', review_id = %s, reviewed_at = now() WHERE id = %s RETURNING *",
-                (review["id"], alert["id"]),
+                "UPDATE alerts SET status = 'rejected', review_id = %s, reviewed_at = now(), reviewed_by = %s WHERE id = %s RETURNING *",
+                (review["id"], subject, alert["id"]),
             ).fetchone()
         # needs_verification: decision recorded, alert stays pending for a later review.
         return {"review": review, "alert": alert}
@@ -211,7 +201,7 @@ def connection_alerts(connection_id: str):
         ).fetchall()
 
 
-@app.post("/api/occurrences/{occurrence_id}/trail", status_code=201, dependencies=[Depends(require_reviewer)])
+@app.post("/api/occurrences/{occurrence_id}/trail", status_code=201, dependencies=[Depends(require("alerts.investigate"))])
 def add_evidence(occurrence_id: str, body: EvidenceIn):
     case_or_404(occurrence_id)
     with connect() as db:
@@ -222,7 +212,7 @@ def add_evidence(occurrence_id: str, body: EvidenceIn):
         ).fetchone()
 
 
-@app.get("/api/occurrences/{occurrence_id}/trail", dependencies=[Depends(require_reviewer)])
+@app.get("/api/occurrences/{occurrence_id}/trail", dependencies=[Depends(require("alerts.read"))])
 def list_evidence(occurrence_id: str):
     with connect() as db:
         return db.execute(
@@ -234,7 +224,7 @@ class InvestigationIn(BaseModel):
     occurrence_id: str
 
 
-@app.post("/api/investigations", status_code=201, dependencies=[Depends(require_reviewer)])
+@app.post("/api/investigations", status_code=201, dependencies=[Depends(require("alerts.investigate"))])
 def create_investigation(body: InvestigationIn):
     """Run the agent on an occurrence. It only proposes; publishing stays in POST /api/reviews."""
     case = case_or_404(body.occurrence_id)
