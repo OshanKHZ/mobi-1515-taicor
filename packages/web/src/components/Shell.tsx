@@ -49,10 +49,10 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
           <div className="nav"><Icon name="usage" />Uso</div>
           <div className="nav"><Icon name="settings" />Configurações</div>
         </div>
-        <div className="promo">
-          <strong style={{ fontWeight: 500 }}>Fontes conectadas</strong>
-          <small>GPS e trajetos da SMTR, Prefeitura do Rio.</small>
-          <div className="chips"><span className="kbd">GPS</span><span className="kbd">GTFS</span></div>
+        <div className="fontes" aria-label="Fontes de dados">
+          <div className="fontes-topo"><span>Fontes de dados</span><span>SMTR</span></div>
+          <div className="fonte"><i className={USING_MOCK ? "em-replay" : "vivo"} /><span>GPS dos ônibus</span><small>{USING_MOCK ? "Replay" : "Ao vivo"}</small></div>
+          <div className="fonte"><i className="vivo" /><span>GTFS planejado</span><small>Carregado</small></div>
         </div>
       </nav>
       <div className="main">
