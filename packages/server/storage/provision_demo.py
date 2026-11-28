@@ -2,6 +2,7 @@ import os
 import secrets
 import sys
 from getpass import getpass
+from urllib.parse import urlparse
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -13,7 +14,9 @@ from storage.connection import connect
 
 
 def provision(password):
-    if not 12 <= len(password) <= 256:
+    local_demo = (os.getenv("DEMO_LOGIN_ENABLED") == "true"
+                  and urlparse(os.getenv("DATABASE_URL", "")).hostname in ("localhost", "127.0.0.1", "::1"))
+    if not (local_demo and password == "demo") and not 12 <= len(password) <= 256:
         raise ValueError("Use a password between 12 and 256 characters")
     salt = secrets.token_bytes(16)
     with connect() as db:
@@ -26,5 +29,8 @@ def provision(password):
 
 if __name__ == "__main__":
     load_dotenv(server.parents[1] / ".env")
-    provision(os.getenv("DEMO_PASSWORD") or getpass("Password for demo: "))
+    password = os.getenv("DEMO_PASSWORD")
+    if not password and os.getenv("DEMO_LOGIN_ENABLED") == "true" and urlparse(os.getenv("DATABASE_URL", "")).hostname in ("localhost", "127.0.0.1", "::1"):
+        password = "demo"
+    provision(password or getpass("Password for demo: "))
     print("Demo reviewer is ready.")
