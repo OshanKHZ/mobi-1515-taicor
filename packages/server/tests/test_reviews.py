@@ -67,3 +67,12 @@ def test_evidence_trail(client):
     trail = client.get("/api/occurrences/371-malafaia/trail", headers=AUTH).json()
     assert [(t["tool_name"], t["params"]) for t in trail] == [("get_passages", {"stop_id": "3053O00008C0"})]
     assert client.get("/api/occurrences/371-malafaia/trail").status_code == 401
+
+
+def test_investigation_records_trail_and_never_publishes(client, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    body = client.post("/api/investigations", headers=AUTH, json={"occurrence_id": "898-809-santa-cruz"}).json()
+    assert body["trail_saved"] and body["recommendation"] == "publish_alert"
+    trail = client.get("/api/occurrences/898-809-santa-cruz/trail", headers=AUTH).json()
+    assert {t["investigation_id"] for t in trail} == {body["investigation_id"]} and len(trail) == 3
+    assert client.get("/api/connections/898-809-santa-cruz/alerts").json() == []
