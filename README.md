@@ -18,8 +18,6 @@ A **Central de Mobilidade** reúne essas evidências em um fluxo de trabalho. O 
 - [Quickstart](#quickstart)
 - [Como usar](#como-usar)
 - [Dados e avaliação](#dados-e-avaliação)
-- [Time e entrega](#time-e-entrega)
-- [O que veio pronto](#o-que-veio-pronto)
 
 ## Funcionalidades
 
@@ -77,21 +75,3 @@ Abra a URL indicada pelo Vite e entre em `/login`. A API usa o Postgres local. P
 ## Dados e avaliação
 
 O replay usa GPS da frota, trajetos e pontos em GTFS e passagens históricas da SMTR. Cada previsão considera os registros disponíveis até o instante simulado. A avaliação compara o horário previsto com a passagem reconstruída a partir do GPS. Para baixar a base, execute `just data`. [Dados e regras do Builders Day](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade)
-
-## Time e entrega
-
-
-| Builders Day Rio | Informação |
-| --- | --- |
-| Trilha | Prefeitura do Rio — Monitor Inteligente da Mobilidade |
-| Time | [em aberto] |
-| Integrantes | [em aberto] |
-| Deploy público | [em aberto] |
-
-Os dois arquivos de previsão da entrega são `previsoes-caso-principal.csv` e `previsoes-caso-adicional.csv`.
-
-## O que veio pronto
-
-- **Dados, formatos de entrega e scripts de referência** fornecidos pela organização do Builders Day.
-- **Python, FastAPI, Pydantic, React, Vite e TypeScript** como ferramentas de desenvolvimento. **Vercel e Neon** como infraestrutura de hospedagem.
-- **IA no desenvolvimento:** apoio à análise da base, aos testes exploratórios, ao desenho do fluxo e à documentação. No produto, o agente atua na investigação e a equipe revisa a decisão de publicação.
