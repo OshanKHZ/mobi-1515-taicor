@@ -58,8 +58,8 @@ function setupLayers(m: mapboxgl.Map, dark: boolean) {
   }
   m.addLayer({ id: "after-casing", type: "line", source: "after", layout: round, paint: { "line-color": casing, "line-width": 8 } });
   m.addLayer({ id: "before-casing", type: "line", source: "before", layout: round, paint: { "line-color": casing, "line-width": 9 } });
-  m.addLayer({ id: "after", type: "line", source: "after", layout: round, paint: { "line-color": dark ? "#5b78b8" : "#a9c0ee", "line-width": 4 } });
-  m.addLayer({ id: "before", type: "line", source: "before", layout: round, paint: { "line-color": dark ? "#5b8cff" : "#1d4ed8", "line-width": 5 } });
+  m.addLayer({ id: "after", type: "line", source: "after", layout: round, paint: { "line-color": dark ? "#3d6fb8" : "#9fcaff", "line-width": 4 } });
+  m.addLayer({ id: "before", type: "line", source: "before", layout: round, paint: { "line-color": dark ? "#52a0ff" : "#0e7aff", "line-width": 5 } });
   m.addLayer({ id: "gap-glow", type: "line", source: "gap", layout: round, paint: { "line-color": "#e8672c", "line-width": 16, "line-opacity": 0.18 } });
   m.addLayer({ id: "gap", type: "line", source: "gap", layout: round, paint: { "line-color": "#e8672c", "line-width": 5, "line-dasharray": [0.4, 1.8] } });
   m.addLayer({

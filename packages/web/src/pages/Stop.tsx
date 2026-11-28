@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { stopNotices } from "../api/client";
 import type { Notice } from "../api/types";
+import logo from "../assets/urca-logo-azul.svg";
 import { Icon } from "../components/Icon";
 
 // Página pública do ponto, aberta pelo QR code. Sem login.
@@ -19,7 +20,7 @@ export function Stop() {
   const name = notices?.[0]?.stop_name;
   return (
     <div className="stop-page">
-      <div style={{ color: "var(--muted)", fontSize: 12 }}>Central de Mobilidade</div>
+      <img src={logo} alt="Urca" style={{ height: 22, width: "auto", alignSelf: "flex-start" }} />
       <div>
         <div style={{ color: "var(--muted)", fontSize: 13 }}>Você está no ponto</div>
         <h1>{name ?? stopId}</h1>

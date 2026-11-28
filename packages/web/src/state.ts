@@ -4,6 +4,7 @@ import type { Alert } from "./api/types";
 
 const investigated = new Set<string>();
 export const markInvestigated = (id: string) => void investigated.add(id);
+export const investigatedCount = () => investigated.size;
 
 export const STEPS = ["Vigia", "Investigador", "Revisor", "Você"] as const;
 
