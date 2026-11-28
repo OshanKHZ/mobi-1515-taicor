@@ -128,3 +128,59 @@ def test_new_investigation_invalidates_prior_review(client, monkeypatch):
     published = review(client, "371-malafaia", "approve", proposal_version=version)
     assert published.status_code == 201
     assert published.json()["review"]["request_id"] == published.headers["X-Request-ID"]
+
+@pytest.mark.parametrize("alert_id, public_path", [
+    ("371-malafaia", "/api/stops/3053O00008C0/alerts"),
+    ("898-809-santa-cruz", "/api/connections/898-809-santa-cruz/alerts"),
+])
+def test_close_only_active_notice(client, monkeypatch, alert_id, public_path):
+    monkeypatch.setattr("main.fleet_snapshot", lambda line: {"line": line, "observations": []})
+    path = f"/api/alerts/{alert_id}"
+    reason = {"reason": "Equipe confirmou o encerramento."}
+    assert client.post(path + "/close", json=reason).status_code == 401
+    assert client.post(path + "/close", headers=AUTH, json=reason).status_code == 409
+    assert review(client, alert_id, "approve").status_code == 201
+    follow = client.get(path + "/follow-up", headers=AUTH)
+    assert follow.json()["evidence_scope"] == "line_positions"
+    assert client.get(public_path).json()
+    closed = client.post(path + "/close", headers=AUTH, json=reason)
+    assert closed.json()["closure_request_id"] == closed.headers["X-Request-ID"]
+    assert closed.json()["closed_by"] == "reviewer:shared"
+    assert client.post(path + "/close", headers=AUTH, json=reason).status_code == 409
+    assert client.get(public_path).json() == []
+    assert client.get("/api/stops/3053O00008C0/notices").json() == []
+
+
+def test_demo_login_attributes_review_and_revokes_session(client, monkeypatch):
+    from storage.provision_demo import provision
+
+    monkeypatch.setenv("DEMO_LOGIN_ENABLED", "true")
+    password = "local-test-reviewer"
+    provision(password)
+    assert client.get("/api/alerts", headers=AUTH).status_code == 401
+    assert client.post("/api/auth/login", json={"username": "demo", "password": "invalid"}).status_code == 401
+    session = client.post("/api/auth/login", json={"username": "demo", "password": password})
+    assert session.status_code == 200
+    headers = {"Authorization": "Bearer " + session.json()["token"]}
+    reviewed = client.post("/api/alerts/371-malafaia/review", headers=headers,
+                           json={"decision": "approved", "proposal_version": 1})
+    assert reviewed.json()["reviewed_by"] == "demo:demo"
+    with psycopg.connect(URL) as db:
+        assert db.execute("SELECT reviewed_by FROM reviews WHERE occurrence_id = '371-malafaia'").fetchone() == ("demo:demo",)
+    assert client.post("/api/auth/logout", headers=headers).status_code == 204
+    assert client.get("/api/alerts", headers=headers).status_code == 401
+    for _ in range(5):
+        assert client.post("/api/auth/login", json={"username": "demo", "password": "invalid"}).status_code == 401
+    assert client.post("/api/auth/login", json={"username": "demo", "password": password}).status_code == 429
+
+
+@pytest.mark.parametrize("edited", [False, True])
+def test_web_review_records_actual_edit(client, edited):
+    alert = next(a for a in client.get("/api/alerts", headers=AUTH).json() if a["id"] == "371-malafaia")
+    message = "Updated notice" if edited else alert["proposal"]
+    response = client.post("/api/alerts/371-malafaia/review", headers=AUTH,
+                           json={"decision": "approved", "message": message, "proposal_version": alert["proposal_version"]})
+    assert response.status_code == 200
+    with psycopg.connect(URL) as db:
+        assert db.execute("SELECT decision, final_text FROM reviews WHERE occurrence_id = %s",
+                          (alert["id"],)).fetchone() == ("adjust" if edited else "approve", message)

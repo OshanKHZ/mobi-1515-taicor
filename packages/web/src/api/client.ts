@@ -1,17 +1,19 @@
 // Ponto único de acesso aos dados. Enquanto a API não estiver ligada, usa os
 // dados de demonstração. Para ligar a API real: VITE_USE_MOCK=false.
+import { accessToken, clearSession } from "../conta";
 import * as mock from "./mock";
 import type { Alert, Geo, InvestigationEvent, Notice, Occurrence, Replay, WaitSimulation } from "./types";
 
-export const USING_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
+export const USING_MOCK = import.meta.env.VITE_USE_MOCK === "true";
 const BASE = import.meta.env.VITE_API_URL ?? "";
 
 function headers(): HeadersInit {
-  const token = sessionStorage.getItem("review_token");
-  return { "content-type": "application/json", ...(token ? { "x-review-token": token } : {}) };
+  const token = accessToken();
+  return { "content-type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) };
 }
 
 async function json<T>(res: Response): Promise<T> {
+  if (res.status === 401) clearSession();
   if (res.status === 409) throw new Error("A ocorrência mudou. Recarregue o caso antes de decidir.");
   if (!res.ok) throw new Error(`Erro ${res.status} ao falar com a API`);
   return res.json() as Promise<T>;
@@ -104,4 +106,19 @@ export function resetDemo() {
     try { localStorage.removeItem(k); } catch { /* sem armazenamento */ }
   }
   window.location.reload();
+}
+
+export interface FleetSnapshot {
+  line: string;
+  received_minute_utc: string | null;
+  latest_fix_at: string | null;
+  partial: boolean;
+  from_cache: boolean;
+  state: "available" | "updating" | "source_unavailable";
+  freshness: "recent" | "stale" | "unknown";
+  observations: { id_veiculo: string; latitude: number; longitude: number; datetime: string }[];
+}
+
+export async function liveFleet(line: string, signal: AbortSignal): Promise<FleetSnapshot> {
+  return json(await fetch(`${BASE}/api/fleet/lines/${encodeURIComponent(line)}/positions`, { signal }));
 }
