@@ -23,3 +23,7 @@ data:
 # Recompute the materialized demo cases served by the API
 cases:
     cd packages/engine && "../../{{venv_python}}" -m engine.detect_headway && "../../{{venv_python}}" -m engine.connection && "../../{{venv_python}}" -m engine.arrivals
+
+# Check the running API against the numbers in the demo rehearsal checklist
+rehearse base="http://127.0.0.1:8765":
+    "{{venv_python}}" scripts/rehearse.py {{base}}
