@@ -1,0 +1,16 @@
+{
+  "gps": "caso-adicional/gps.jsonl.gz",
+  "gtfs": "referencias/gtfs_schedule.zip",
+  "as_of": "2026-01-03T10:56:00-03:00",
+  "expected_signals": [
+    {"id": "371-malafaia", "passage_count": 7, "gap_seconds": 725, "median_seconds": 296}
+  ],
+  "targets": [
+    {
+      "line": "371",
+      "shape": "n2a4",
+      "stop_id": "3053O00008C0",
+      "id": "371-malafaia"
+    }
+  ]
+}

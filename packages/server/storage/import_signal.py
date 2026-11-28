@@ -9,11 +9,7 @@ import psycopg
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parents[3] / ".env")
-if sys.argv[1:] == ["--replay"]:
-    engine = Path(__file__).resolve().parents[2] / "engine/replay.py"
-    signal = json.loads(subprocess.check_output([sys.executable, str(engine)]))
-else:
-    signal = json.load(sys.stdin)
+signal = json.load(sys.stdin)
 if signal is None:
     print("No headway gap detected.")
     sys.exit(0)
