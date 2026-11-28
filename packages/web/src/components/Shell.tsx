@@ -13,10 +13,21 @@ const AGENTS: { id: AgentName; label: string }[] = [
   { id: "supervisor", label: "Supervisor" },
 ];
 
+// O ícone do título segue o item do menu da rota atual.
+function crumbIcon(path: string) {
+  if (path.startsWith("/decidir")) return "inbox";
+  if (path.startsWith("/mapa")) return "map";
+  if (path.startsWith("/casos")) return "doc";
+  if (path.startsWith("/decisoes")) return "check";
+  if (path.startsWith("/ponto")) return "pin";
+  return "chat";
+}
+
 export function Shell({ title, pending, busy, children }: { title: string; pending?: number; busy?: AgentName | null; children: ReactNode }) {
   const item = ({ isActive }: { isActive: boolean }) => "nav" + (isActive ? " active" : "");
   const theme = useTheme();
-  const inCase = useLocation().pathname.startsWith("/caso/");
+  const path = useLocation().pathname;
+  const inCase = path.startsWith("/caso/");
   return (
     <div className="app">
       <nav className="side" aria-label="Navegação">
@@ -57,7 +68,7 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
       </nav>
       <div className="main">
         <header className="topbar">
-          <div className="crumb"><Icon name="chat" size={13} />{title}</div>
+          <div className="crumb"><Icon name={crumbIcon(path)} size={13} />{title}</div>
           <div className="top-actions">
             {USING_MOCK ? <span className="demo" title="A interface está usando dados de demonstração, sem a API">Dados de demonstração</span> : null}
             <span className="status"><i />Replay</span>
