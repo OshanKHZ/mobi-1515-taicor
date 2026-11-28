@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Case } from "./pages/Case";
 import { Decisions } from "./pages/Decisions";
 import { Home } from "./pages/Home";
+import { Landing } from "./pages/Landing";
 import { Inbox } from "./pages/Inbox";
 import { Stop } from "./pages/Stop";
 import { Cases } from "./pages/Cases";
@@ -11,7 +12,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Landing />} />
+        <Route path="/central" element={<Home />} />
         <Route path="/decidir" element={<Inbox />} />
         <Route path="/caso/:id" element={<Case />} />
         <Route path="/mapa" element={<Tracking />} />

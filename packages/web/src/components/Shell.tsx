@@ -20,17 +20,17 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
     <div className="app">
       <nav className="side" aria-label="Navegação">
         <div className="side-top">
-          <div className="brand">
+          <Link to="/" className="brand" title="Página de apresentação">
             <span className="brand-mark"><Icon name="pulse" size={10} stroke={3.2} /></span>
             Central de Mobilidade
-          </div>
+          </Link>
           <label className="search">
             <Icon name="search" size={13} stroke={2.2} />
             <span className="sr">Buscar linha ou ponto</span>
             <input placeholder="Buscar linha ou ponto" />
             <span className="kbd">⌘</span><span className="kbd">K</span>
           </label>
-          <NavLink to="/" end className={(s) => item({ isActive: s.isActive || inCase })}><Icon name="chat" />Central</NavLink>
+          <NavLink to="/central" end className={(s) => item({ isActive: s.isActive || inCase })}><Icon name="chat" />Central</NavLink>
           <NavLink to="/decidir" className={item}><Icon name="inbox" />Para decidir{pending ? <span className="count">{pending}</span> : null}</NavLink>
           <div className="sep" />
           <NavLink to="/mapa" className={item}><Icon name="map" />Mapa</NavLink>
@@ -62,7 +62,7 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
             {USING_MOCK ? <span className="demo" title="A interface está usando dados de demonstração, sem a API">Dados de demonstração</span> : null}
             <span className="status"><i />Replay</span>
             <button className="icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}><Icon name={theme === "dark" ? "sun" : "moon"} size={12} /></button>
-            <Link to="/" className="btn" style={{ display: "inline-flex", alignItems: "center" }}>+ Novo caso</Link>
+            <Link to="/central" className="btn" style={{ display: "inline-flex", alignItems: "center" }}>+ Novo caso</Link>
           </div>
         </header>
         {children}
