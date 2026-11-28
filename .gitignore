@@ -1,0 +1,27 @@
+# Local data, credentials and deployment settings
+/.references/
+/.local/
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Frontend dependencies and generated output
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Operating system files
+.DS_Store
+Thumbs.db
