@@ -3,7 +3,8 @@ import { Link, Navigate, NavLink, useLocation } from "react-router-dom";
 import { listAlerts, resetDemo, USING_MOCK } from "../api/client";
 import type { AgentName, Alert } from "../api/types";
 import { investigatedCount } from "../state";
-import { iniciais, PAPEIS, sair, useSessao } from "../conta";
+import { PAPEIS, sair, useSessao } from "../conta";
+import { Avatar } from "./Avatar";
 import { setTheme, useTheme } from "../theme";
 import symbol from "../assets/urca-symbol-azul.svg";
 import { Icon } from "./Icon";
@@ -40,6 +41,7 @@ function crumbIcon(path: string) {
   if (path.startsWith("/uso")) return "usage";
   if (path.startsWith("/configuracoes")) return "settings";
   if (path.startsWith("/equipe")) return "user";
+  if (path.startsWith("/perfil")) return "user";
   return "chat";
 }
 
@@ -52,6 +54,7 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
   const inCase = path.startsWith("/caso/");
   const eu = useSessao();
   const [fontes, setFontes] = useState(false);
+  const [menu, setMenu] = useState(false);
   if (!eu) return <Navigate to={`/login?next=${encodeURIComponent(path)}`} replace />;
   return (
     <div className="app">
@@ -91,10 +94,20 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
           <NavLink to="/equipe" className={item}><Icon name="user" />Equipe</NavLink>
           <NavLink to="/uso" className={item}><Icon name="usage" />Uso</NavLink>
           <NavLink to="/configuracoes" className={item}><Icon name="settings" />Configurações</NavLink>
-          <div className="eu">
-            <i>{iniciais(eu.nome)}</i>
-            <span><b>{eu.nome}</b><small>{PAPEIS.find((p) => p.id === eu.papel)?.label}</small></span>
-            <button onClick={sair} title="Sair">Sair</button>
+          <div className="eu-wrap">
+            <button className="eu" onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-haspopup="menu">
+              <Avatar nome={eu.nome} foto={eu.foto} />
+              <span><b>{eu.nome}</b><small>{PAPEIS.find((p) => p.id === eu.papel)?.label}</small></span>
+              <Icon name="up" size={11} stroke={2.4} />
+            </button>
+            {menu ? (
+              <div className="eu-menu" role="menu" onMouseLeave={() => setMenu(false)}>
+                <div className="eu-menu-topo"><Avatar nome={eu.nome} foto={eu.foto} size={34} /><span><b>{eu.nome}</b><small>{eu.email}</small></span></div>
+                <Link role="menuitem" to="/perfil" onClick={() => setMenu(false)}><Icon name="user" size={13} />Meu perfil</Link>
+                <Link role="menuitem" to="/equipe" onClick={() => setMenu(false)}><Icon name="inbox" size={13} />Equipe</Link>
+                <button role="menuitem" className="sair" onClick={sair}><Icon name="right" size={13} />Sair</button>
+              </div>
+            ) : null}
           </div>
         </div>
       </nav>

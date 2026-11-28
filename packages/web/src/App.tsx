@@ -1,6 +1,6 @@
 import { QrCodes } from "./pages/QrCodes";
 import { Pedidos } from "./pages/Pedidos";
-import { Configuracoes, Equipe, Login, Uso } from "./pages/Conta";
+import { Configuracoes, Equipe, Login, Perfil, Uso } from "./pages/Conta";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Case } from "./pages/Case";
 import { Decisions } from "./pages/Decisions";
@@ -30,6 +30,7 @@ export default function App() {
         <Route path="/equipe" element={<Equipe />} />
         <Route path="/configuracoes" element={<Configuracoes />} />
         <Route path="/uso" element={<Uso />} />
+        <Route path="/perfil" element={<Perfil />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

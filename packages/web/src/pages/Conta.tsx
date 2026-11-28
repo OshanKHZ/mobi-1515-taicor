@@ -4,10 +4,11 @@ import { listAlerts, USING_MOCK } from "../api/client";
 import type { Alert } from "../api/types";
 import logo from "../assets/urca-logo-azul.svg";
 import symbol from "../assets/urca-symbol-azul.svg";
+import { Avatar } from "../components/Avatar";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import {
-  CONFIG_PADRAO, convidar, entrar, iniciais, lerConfig, mudarPapel, PAPEIS, remover, salvarConfig,
+  CONFIG_PADRAO, convidar, entrar, lerConfig, salvarPerfil, trocarSenha, mudarPapel, PAPEIS, remover, salvarConfig,
   useEquipe, useSessao, type Config, type Papel,
 } from "../conta";
 import { usePedidos } from "../pedidos";
@@ -31,7 +32,7 @@ export function Login() {
     <div className="lg">
       <div className="lg-card">
         <div className="lg-lado">
-          <form className="lg-form" onSubmit={(e) => { e.preventDefault(); if (!ok) return; entrar(nomeDe(email.trim()), email.trim().toLowerCase()); go(next, { replace: true }); }}>
+          <form className="lg-form" onSubmit={async (e) => { e.preventDefault(); if (!ok) return; const em = email.trim().toLowerCase(); if (await entrar(nomeDe(em), em, senha)) go(next, { replace: true }); else setAviso("E-mail ou senha incorretos."); }}>
             <img src={logo} alt="Urca" className="lg-logo" />
             <h1>Bem-vindo de volta</h1>
             <p className="lg-sub">Entre com os dados da sua conta.</p>
@@ -55,7 +56,7 @@ export function Login() {
               <img src={symbol} alt="" />Entrar com a conta da Prefeitura
             </button>
             {aviso ? <p className="lg-aviso" role="status">{aviso}</p> : null}
-            {USING_MOCK ? <p className="lg-nota">Demonstração: qualquer senha entra e o acesso fica neste navegador.</p> : null}
+            {USING_MOCK ? <p className="lg-nota">Demonstração: no primeiro acesso qualquer senha entra. Depois de definir a senha em Meu perfil, ela passa a valer neste navegador.</p> : null}
           </form>
         </div>
         <div className="lg-arte" aria-hidden="true"><i /></div>
@@ -92,7 +93,7 @@ export function Equipe() {
           <thead><tr><th>Pessoa</th><th>Papel</th><th>Situação</th><th><span className="sr">Ações</span></th></tr></thead>
           <tbody>{lista.map((p) => (
             <tr key={p.email}>
-              <td><span className="pessoa"><i>{iniciais(p.nome)}</i><span><strong>{p.nome}{p.email === eu?.email ? " (você)" : ""}</strong><small>{p.email}</small></span></span></td>
+              <td><span className="pessoa"><Avatar nome={p.nome} foto={p.foto} /><span><strong>{p.nome}{p.email === eu?.email ? " (você)" : ""}</strong><small>{p.email}</small></span></span></td>
               <td>{podeGerir ? <select className="sel" value={p.papel} onChange={(e) => mudarPapel(p.email, e.target.value as Papel)}>{PAPEIS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select> : PAPEIS.find((x) => x.id === p.papel)?.label}</td>
               <td><span className={"pill-s " + (p.status === "ativo" ? "green" : "amber")}><i />{p.status === "ativo" ? "Ativo" : "Convite pendente"}</span></td>
               <td>{podeGerir && p.email !== eu?.email ? <button className="btn danger" onClick={() => remover(p.email)}>Remover</button> : null}</td>
@@ -192,6 +193,75 @@ export function Uso() {
           <thead><tr><th>Linha</th><th>Casos</th><th>Avisos publicados</th><th>Reportes "não passou"</th></tr></thead>
           <tbody>{porLinha.map(([l, x]) => <tr key={l}><td><strong>{l}</strong></td><td>{x.casos}</td><td>{x.aprov}</td><td>{x.naoPassou}</td></tr>)}</tbody>
         </table></div>
+      </div></div>
+    </Shell>
+  );
+}
+
+// ---------- Meu perfil ----------
+// Reduz a foto no navegador (quadrado de 192 px) antes de guardar.
+function reduzir(file: File): Promise<string> {
+  return new Promise((ok, erro) => {
+    const img = new Image();
+    img.onload = () => {
+      const lado = Math.min(img.width, img.height), c = document.createElement("canvas");
+      c.width = c.height = 192;
+      c.getContext("2d")!.drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 192, 192);
+      URL.revokeObjectURL(img.src);
+      ok(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => erro(new Error("Não foi possível ler a imagem."));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+export function Perfil() {
+  const eu = useSessao();
+  const [nome, setNome] = useState(eu?.nome ?? "");
+  const [foto, setFoto] = useState<string | undefined>(eu?.foto);
+  const [msg, setMsg] = useState("");
+  const [atual, setAtual] = useState("");
+  const [nova, setNova] = useState("");
+  const [conf, setConf] = useState("");
+  const [msgSenha, setMsgSenha] = useState<{ ok: boolean; t: string } | null>(null);
+  if (!eu) return <Shell title="Meu perfil"><div /></Shell>;
+  const mudou = nome.trim() !== eu.nome || foto !== eu.foto;
+  const senhaOk = nova.length >= 8 && nova === conf && (!eu.senha || atual.length > 0);
+  return (
+    <Shell title="Meu perfil">
+      <div className="page"><div className="col">
+        <h1 className="h1">Meu perfil</h1>
+        <section className="perfil-card">
+          <h2>Dados pessoais</h2>
+          <div className="perfil-foto">
+            <Avatar nome={nome || eu.nome} foto={foto} size={72} />
+            <div>
+              <label className="btn">Trocar foto<input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; try { setFoto(await reduzir(f)); setMsg(""); } catch (err) { setMsg((err as Error).message); } }} /></label>
+              {foto ? <button className="btn" onClick={() => setFoto(undefined)}>Remover</button> : null}
+              <small>JPG ou PNG. A imagem é recortada em quadrado.</small>
+            </div>
+          </div>
+          <label className="perfil-campo"><span>Nome</span><input value={nome} onChange={(e) => { setNome(e.target.value); setMsg(""); }} /></label>
+          <label className="perfil-campo"><span>E-mail</span><input value={eu.email} disabled /></label>
+          <label className="perfil-campo"><span>Papel</span><input value={PAPEIS.find((p) => p.id === eu.papel)?.label ?? ""} disabled /><small>Definido pelo supervisor em Equipe.</small></label>
+          <div className="perfil-acoes">
+            <button className="btn primary" disabled={!mudou || nome.trim().length < 2} onClick={() => { salvarPerfil(eu.email, nome.trim(), foto); setMsg("Perfil salvo."); }}>Salvar</button>
+            {msg ? <small>{msg}</small> : null}
+          </div>
+        </section>
+        <section className="perfil-card">
+          <h2>Senha</h2>
+          <form onSubmit={async (e) => { e.preventDefault(); if (!senhaOk) return; const erro = await trocarSenha(eu.email, atual, nova); setMsgSenha(erro ? { ok: false, t: erro } : { ok: true, t: "Senha alterada. Ela vale no próximo login." }); if (!erro) { setAtual(""); setNova(""); setConf(""); } }}>
+            {eu.senha ? <label className="perfil-campo"><span>Senha atual</span><input type="password" value={atual} onChange={(e) => setAtual(e.target.value)} autoComplete="current-password" /></label> : null}
+            <label className="perfil-campo"><span>Nova senha</span><input type="password" value={nova} onChange={(e) => setNova(e.target.value)} autoComplete="new-password" /><small>Pelo menos 8 caracteres.</small></label>
+            <label className="perfil-campo"><span>Confirmar nova senha</span><input type="password" value={conf} onChange={(e) => setConf(e.target.value)} autoComplete="new-password" />{conf && conf !== nova ? <small className="erro">As senhas não são iguais.</small> : null}</label>
+            <div className="perfil-acoes">
+              <button className="btn primary" disabled={!senhaOk}>{eu.senha ? "Alterar senha" : "Definir senha"}</button>
+              {msgSenha ? <small className={msgSenha.ok ? "" : "erro"}>{msgSenha.t}</small> : null}
+            </div>
+          </form>
+          {USING_MOCK ? <p className="qr-note" style={{ marginTop: 12, marginBottom: 0 }}><Icon name="warn" size={12} />Demonstração: guardamos só o hash da senha, neste navegador. Com a API, a senha fica no servidor da Prefeitura.</p> : null}
+        </section>
       </div></div>
     </Shell>
   );
