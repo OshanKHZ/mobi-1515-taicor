@@ -10,6 +10,7 @@ import { Landing } from "./pages/Landing";
 import { Inbox } from "./pages/Inbox";
 import { Stop } from "./pages/Stop";
 import { Cases } from "./pages/Cases";
+import { LiveFleet } from "./pages/LiveFleet";
 import { Tracking } from "./pages/Tracking";
 import { OnboardingTour } from "./feature/onboarding-tour/components/OnboardingTour";
 import { useSessao } from "./conta";
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/central" element={<Home />} />
         <Route path="/decidir" element={<Inbox />} />
         <Route path="/caso/:id" element={<Case />} />
+        <Route path="/mapa/frota" element={<LiveFleet />} />
         <Route path="/mapa" element={<Tracking />} />
         <Route path="/casos" element={<Cases />} />
         <Route path="/decisoes" element={<Decisions />} />

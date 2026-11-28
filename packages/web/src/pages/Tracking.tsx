@@ -322,6 +322,7 @@ export function Tracking() {
         <section className="track-list" aria-label="Casos">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "6px 2px 2px" }}>
             <h1 style={{ margin: 0 }}>Casos no mapa</h1>
+            <Link className="btn" to="/mapa/frota">Frota ao vivo</Link>
             {sel ? <button className="btn" onClick={() => setSel(null)}>Ver todos</button> : null}
           </div>
           {error ? <p className="empty">Não foi possível carregar. {error}</p> : null}
