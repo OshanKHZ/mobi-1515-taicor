@@ -52,7 +52,7 @@ Se esta máquina já estiver usando o PostgreSQL nativo em `.local/pgdata`, use 
 
 ## Como usar
 
-Roteiro previsto para a demo em replay.
+Roteiro previsto para a demo em replay. Escopo, Definition of Done e checklist de ensaio em [docs/demo-scope.md](docs/demo-scope.md).
 
 1. Na **Central**, abra a ocorrência da **371 no Malafaia** e clique em **Investigar**. Revise a sugestão e aprove um aviso.
 2. Na **Consulta do Passageiro**, selecione o mesmo ponto e sentido e confira o aviso publicado.
