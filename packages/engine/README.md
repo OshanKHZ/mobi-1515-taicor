@@ -35,3 +35,11 @@ cd packages/engine
 O ajuste pelo ritmo recente do veículo (observado ÷ perfil, 5 min) foi testado e caiu para 76,4%, então ficou fora.
 
 **Limitações.** Não modela tempo parado em terminal nem troca de viagem: veículo no fim do traçado cai no fallback. O perfil ignora hora do dia (o histórico cobre só a mesma janela de sábado). Os exemplos são de 21/11, por isso o perfil da avaliação exclui esse dia; os CSVs oficiais usam os três sábados.
+
+## Detector de intervalo (371 Malafaia)
+
+```sh
+../../.venv/bin/python -m engine.detect_headway   # cases/caso-371-malafaia.json
+```
+
+Reconstrói as passagens no ponto com o GPS disponível no replay (10h56), compara o tempo desde a última passagem com a mediana dos intervalos e sinaliza quando passa de 2×. Resultado: **725 s** sem passagem contra mediana de **296 s** (7 passagens). `signal_quality` olha o veículo mais próximo antes do ponto: `ok` (fix com até 2 min), `possible_gps_gap` (fix antigo: o ônibus pode estar mais perto) ou `no_vehicle_upstream`. O JSON em `cases/` é pequeno, versionado e servido pela API.

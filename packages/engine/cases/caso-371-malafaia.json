@@ -1,0 +1,34 @@
+{
+  "id": "371-malafaia",
+  "kind": "headway_gap",
+  "line": "371",
+  "shape_id": "n2a4",
+  "direction": "Praça da República",
+  "stop_id": "3053O00008C0",
+  "stop_name": "Malafaia",
+  "as_of": "2026-01-03T10:56:00-03:00",
+  "gap_seconds": 725,
+  "median_seconds": 296,
+  "ratio": 2.45,
+  "passages": [
+    "2026-01-03T10:11:38-03:00",
+    "2026-01-03T10:12:06-03:00",
+    "2026-01-03T10:21:29-03:00",
+    "2026-01-03T10:21:30-03:00",
+    "2026-01-03T10:31:57-03:00",
+    "2026-01-03T10:43:43-03:00",
+    "2026-01-03T10:43:55-03:00"
+  ],
+  "last_passage_at": "2026-01-03T10:43:55-03:00",
+  "nearest_upstream_vehicle": {
+    "vehicle_id": "SA-03325",
+    "lat": -22.88771,
+    "lon": -43.283285,
+    "fix_at": "2026-01-03T10:55:36-03:00",
+    "fix_age_seconds": 24,
+    "distance_to_stop_m": 2135
+  },
+  "signal_quality": "ok",
+  "source": "caso-adicional/gps.jsonl.gz",
+  "note": "Passagens são cruzamentos de veículos reconstruídos do GPS disponível no replay; não medem embarques."
+}
