@@ -6,7 +6,7 @@
 import type { Geo, Replay } from "./api/types";
 
 export interface Line { line: string; direction: string; geo: Geo; replay: Replay }
-export interface Approaching { id: string; line: string; direction: string; meters: number; seconds: number; kmh: number; pos: [number, number] }
+export interface Approaching { id: string; line: string; direction: string; meters: number; seconds: number; kmh: number; pos: [number, number]; heading: number }
 
 const R = 6371000;
 function dist(a: [number, number], b: [number, number]) {
@@ -48,6 +48,15 @@ function at(p: [number, number, number][], t: number): [number, number] | null {
   return null;
 }
 
+// Rumo do traçado no vértice i (graus, 0 = norte), para virar o ônibus no sentido da rota.
+export function headingAt(shape: [number, number][], i: number) {
+  const a = shape[Math.max(0, Math.min(i, shape.length - 2))], b = shape[Math.max(1, Math.min(i + 1, shape.length - 1))];
+  const r = Math.PI / 180;
+  const y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r);
+  const x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r);
+  return (Math.atan2(y, x) / r + 360) % 360;
+}
+
 const MAX_OFF = 220; // metros: mais longe que isso do traçado, o ônibus está em outro trajeto
 
 export function queue(lines: Prepared[], t: number): Approaching[] {
@@ -68,7 +77,7 @@ export function queue(lines: Prepared[], t: number): Approaching[] {
       const f = far ? nearest(L.shape, far) : null;
       const base = f && f.d <= MAX_OFF && L.cum[f.i] <= along ? { m: along - L.cum[f.i], s: 300 } : { m: along - prev, s: 90 };
       const kmh = Math.min(28, Math.max(10, (base.m / base.s) * 3.6 || 15));
-      out.push({ id: v.id, line: L.line, direction: L.direction, meters: remaining, seconds: remaining / (kmh / 3.6), kmh, pos: now });
+      out.push({ id: v.id, line: L.line, direction: L.direction, meters: remaining, seconds: remaining / (kmh / 3.6), kmh, pos: now, heading: headingAt(L.shape, a.i) });
     }
   }
   // Dois registros da mesma linha no mesmo lugar são o mesmo ônibus repetido no GPS.
