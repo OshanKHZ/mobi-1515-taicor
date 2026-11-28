@@ -41,10 +41,11 @@ Use Python 3.11, Docker Compose e [just](https://just.systems/). Quem usa uv pod
 just setup
 just db up
 just db migrate
+just data
 just dev
 ```
 
-Se já estiver usando o Postgres nativo na porta 55432, pule `just db up`. Use `just dev` para iniciar a API, `just db logs` para acompanhar o Compose e `just db down` para pará-lo. Para recomeçar a demo, `just db reset` pede confirmação, recria as tabelas da aplicação no banco local e restaura a seed. Rode `just` para listar os comandos.
+Se já estiver usando o Postgres nativo na porta 55432, pule `just db up`. Use `just dev` para iniciar a API, `just db logs` para acompanhar o Compose e `just db down` para pará-lo. Para recomeçar a demo, `just db reset` pede confirmação, recria as tabelas da aplicação no banco local e restaura a seed. Rode `just` para listar os comandos. `just data` baixa os dados oficiais para `.references/` (fora do git); o inventário está em [docs/data-inventory.md](docs/data-inventory.md).
 
 Abra a [API local](http://127.0.0.1:8765/docs). Em `GET /api/alerts`, use o valor local de `REVIEW_TOKEN` do arquivo `.env` no cabeçalho `x-review-token`. Revise `371-malafaia` e consulte o resultado em `GET /api/stops/3053O00008C0/notices`. A carga inicial pode ser repetida e preserva decisões anteriores.
 
