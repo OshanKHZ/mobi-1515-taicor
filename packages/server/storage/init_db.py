@@ -32,7 +32,8 @@ with psycopg.connect(database) as connection:
     # Serialize concurrent runs before checking which migrations are pending.
     connection.execute("SELECT pg_advisory_xact_lock(15650001)")
     if args.reset_local:
-        connection.execute("DROP TABLE IF EXISTS public.alerts, public.schema_migrations")
+        connection.execute("DROP TABLE IF EXISTS public.alert_events, public.alerts, public.schema_migrations")
+        connection.execute("DROP FUNCTION IF EXISTS public.record_alert_event()")
     connection.execute("CREATE TABLE IF NOT EXISTS schema_migrations (version text PRIMARY KEY)")
     applied = {row[0] for row in connection.execute("SELECT version FROM schema_migrations")}
     for path in sorted((storage / "migrations").glob("*.sql"), key=migration_order):

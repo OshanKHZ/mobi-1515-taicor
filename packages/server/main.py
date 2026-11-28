@@ -5,7 +5,9 @@ from notices.routes import router as notices
 from storage.connection import connect
 
 app = FastAPI(title="Central de Mobilidade")
+from telemetry import trace_request
 
+app.middleware("http")(trace_request)
 app.include_router(alerts)
 app.include_router(notices)
 

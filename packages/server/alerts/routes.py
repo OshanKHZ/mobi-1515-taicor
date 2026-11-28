@@ -71,3 +71,15 @@ def review_alert(alert_id: str, review: Review):
     if alert is None:
         raise HTTPException(404, "Alert not found")
     return alert
+
+
+
+@router.get("/api/alerts/{alert_id}/history", dependencies=[Depends(require_reviewer)])
+def alert_history(alert_id: str):
+    with connect() as db:
+        if not db.execute("SELECT 1 FROM alerts WHERE id = %s", (alert_id,)).fetchone():
+            raise HTTPException(404, "Alert not found")
+        return db.execute(
+            "SELECT id, event, occurred_at, actor, request_id, snapshot FROM alert_events "
+            "WHERE alert_id = %s ORDER BY id", (alert_id,),
+        ).fetchall()
