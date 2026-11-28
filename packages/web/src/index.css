@@ -751,3 +751,5 @@ table.grid tbody tr:hover { background: #fafafa; }
 .dio-bus { cursor: pointer; }
 .dio-bus:not(.first) { opacity: 0.75; color: #6b7280; }
 .dio-bus:not(.first) b { background: #9aa3af; }
+.chat-head img { width: 22px; height: auto; }
+.chat-head small { margin-left: auto; font-size: 11.5px; color: var(--faint); }

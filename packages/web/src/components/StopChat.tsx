@@ -5,6 +5,7 @@ import type { Approaching } from "../eta";
 import { norm, registrar, type Kind } from "../pedidos";
 import { eta } from "./BusQueue";
 import { Icon } from "./Icon";
+import symbol from "../assets/urca-symbol-azul.svg";
 
 // Assistente da página do ponto. Responde com os dados do próprio ponto
 // (fila de chegada, linhas e pontos do trajeto, avisos aprovados) e registra
@@ -104,7 +105,7 @@ export function StopChat({ stopId, stopName, queue, notices }: { stopId: string;
 
   return (
     <section className="chat" aria-label="Pergunte à Urca">
-      <div className="chat-head"><Icon name="chat" size={14} /><b>Pergunte à Urca</b></div>
+      <div className="chat-head"><img src={symbol} alt="" /><b>Pergunte à Urca</b></div>
       <div className="chat-msgs" ref={box} aria-live="polite">
         {!msgs.length ? <p className="chat-vazio">Escolha uma pergunta ou escreva a sua.</p> : null}
         {msgs.map((m, i) => (

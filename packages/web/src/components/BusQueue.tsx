@@ -176,7 +176,9 @@ function Diorama({ lines, buses, hour, selected, onSelect }: { lines: Prepared[]
         marks.current.set(b.id, mk);
       }
       mk.m.setLngLat([b.pos[1], b.pos[0]]);
-      mk.tag.classList.toggle("first", b.id === first?.id);
+      const on = b.id === first?.id;
+      mk.tag.classList.toggle("first", on);
+      mk.m.getElement().style.zIndex = on ? "20" : "1"; // selecionado fica por cima dos outros
       (mk.tag.querySelector("span") as HTMLElement).textContent = eta(b.seconds);
     });
     for (const [id, mk] of marks.current) if (!seen.has(id)) { mk.m.remove(); marks.current.delete(id); }
