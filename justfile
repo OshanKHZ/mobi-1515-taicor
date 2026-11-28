@@ -10,8 +10,16 @@ default:
 setup:
     "{{python}}" scripts/setup_env.py
     {{if path_exists(venv_python) == "true" { "echo Using existing .venv" } else { '"' + python + '"' + " -m venv .venv" } }}
-    "{{venv_python}}" -m pip install -r packages/server/requirements.txt
+    "{{venv_python}}" -m pip install -r packages/server/requirements.txt -r packages/engine/requirements.txt
 
 # Start the API with automatic reload
 dev:
     "{{venv_python}}" -m uvicorn main:app --app-dir packages/server --env-file .env --port 8765 --reload
+
+# Download the official Builders Day data into .references/
+data:
+    "{{venv_python}}" scripts/fetch_data.py
+
+# Recompute the materialized demo cases served by the API
+cases:
+    cd packages/engine && "../../{{venv_python}}" -m engine.detect_headway && "../../{{venv_python}}" -m engine.connection && "../../{{venv_python}}" -m engine.arrivals

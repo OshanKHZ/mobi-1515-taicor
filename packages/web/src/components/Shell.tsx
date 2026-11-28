@@ -1,0 +1,72 @@
+import type { ReactNode } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { USING_MOCK } from "../api/client";
+import type { AgentName } from "../api/types";
+import { setTheme, useTheme } from "../theme";
+import { Icon } from "./Icon";
+
+const AGENTS: { id: AgentName; label: string }[] = [
+  { id: "vigia", label: "Vigia" },
+  { id: "investigador", label: "Investigador" },
+  { id: "revisor", label: "Revisor" },
+  { id: "supervisor", label: "Supervisor" },
+];
+
+export function Shell({ title, pending, busy, children }: { title: string; pending?: number; busy?: AgentName | null; children: ReactNode }) {
+  const item = ({ isActive }: { isActive: boolean }) => "nav" + (isActive ? " active" : "");
+  const theme = useTheme();
+  const inCase = useLocation().pathname.startsWith("/caso/");
+  return (
+    <div className="app">
+      <nav className="side" aria-label="Navegação">
+        <div className="side-top">
+          <div className="brand">
+            <span className="brand-mark"><Icon name="pulse" size={10} stroke={3.2} /></span>
+            Central de Mobilidade
+          </div>
+          <label className="search">
+            <Icon name="search" size={13} stroke={2.2} />
+            <span className="sr">Buscar linha ou ponto</span>
+            <input placeholder="Buscar linha ou ponto" />
+            <span className="kbd">⌘</span><span className="kbd">K</span>
+          </label>
+          <NavLink to="/" end className={(s) => item({ isActive: s.isActive || inCase })}><Icon name="chat" />Central</NavLink>
+          <NavLink to="/decidir" className={item}><Icon name="inbox" />Para decidir{pending ? <span className="count">{pending}</span> : null}</NavLink>
+          <div className="sep" />
+          <NavLink to="/mapa" className={item}><Icon name="map" />Mapa</NavLink>
+          <NavLink to="/casos" className={item}><Icon name="doc" />Casos</NavLink>
+          <NavLink to="/decisoes" className={item}><Icon name="check" />Decisões</NavLink>
+          <NavLink to="/ponto/3053O00008C0" className={item}><Icon name="pin" />Consulta do passageiro</NavLink>
+          <div className="side-label">Agentes</div>
+          {AGENTS.map((a) => (
+            <div className="agent" key={a.id}>
+              <span className={"dot" + (busy === a.id ? " busy" : a.id === "vigia" ? " on" : "")} />
+              {a.label}
+            </div>
+          ))}
+        </div>
+        <div className="side-bottom">
+          <div className="nav"><Icon name="usage" />Uso</div>
+          <div className="nav"><Icon name="settings" />Configurações</div>
+        </div>
+        <div className="promo">
+          <strong style={{ fontWeight: 500 }}>Fontes conectadas</strong>
+          <small>GPS e trajetos da SMTR, Prefeitura do Rio.</small>
+          <div className="chips"><span className="kbd">GPS</span><span className="kbd">GTFS</span></div>
+        </div>
+      </nav>
+      <div className="main">
+        <header className="topbar">
+          <div className="crumb"><Icon name="chat" size={13} />{title}</div>
+          <div className="top-actions">
+            {USING_MOCK ? <span className="demo" title="A interface está usando dados de demonstração, sem a API">Dados de demonstração</span> : null}
+            <span className="status"><i />Replay</span>
+            <button className="icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}><Icon name={theme === "dark" ? "sun" : "moon"} size={12} /></button>
+            <Link to="/" className="btn" style={{ display: "inline-flex", alignItems: "center" }}>+ Novo caso</Link>
+          </div>
+        </header>
+        {children}
+      </div>
+    </div>
+  );
+}

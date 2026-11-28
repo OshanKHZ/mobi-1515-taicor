@@ -41,18 +41,37 @@ Use Python 3.11, Docker Compose e [just](https://just.systems/). Quem usa uv pod
 just setup
 just db up
 just db migrate
+just data
 just dev
 ```
 
-Se já estiver usando o Postgres nativo na porta 55432, pule `just db up`. Use `just dev` para iniciar a API, `just db logs` para acompanhar o Compose e `just db down` para pará-lo. Para recomeçar a demo, `just db reset` pede confirmação, recria as tabelas da aplicação no banco local e restaura a seed. Rode `just` para listar os comandos.
+Se já estiver usando o Postgres nativo na porta 55432, pule `just db up`. Use `just dev` para iniciar a API, `just db logs` para acompanhar o Compose e `just db down` para pará-lo. Para recomeçar a demo, `just db reset` pede confirmação, recria as tabelas da aplicação no banco local e restaura a seed. Rode `just` para listar os comandos. `just data` baixa os dados oficiais para `.references/` (fora do git); o inventário está em [docs/data-inventory.md](docs/data-inventory.md).
 
 Abra a [API local](http://127.0.0.1:8765/docs). Em `GET /api/alerts`, use o valor local de `REVIEW_TOKEN` do arquivo `.env` no cabeçalho `x-review-token`. Revise `371-malafaia` e consulte o resultado em `GET /api/stops/3053O00008C0/notices`. A carga inicial pode ser repetida e preserva decisões anteriores.
 
 Se esta máquina já estiver usando o PostgreSQL nativo em `.local/pgdata`, use essa instância no lugar do Compose. Para retomá-la depois de parar o banco, rode `pg_ctl -D .local/pgdata -l .local/postgres.log -o "-p 55432 -h 127.0.0.1" -w start`.
 
+### Neon e revisão
+
+Em produção a API usa o PostgreSQL do **Neon** pela mesma variável `DATABASE_URL` (veja `.env.example`; use a connection string *pooled* com `sslmode=require`). Para aplicar as migrations e a seed no Neon, rode `DATABASE_URL='<url do Neon>' .venv/bin/python packages/server/storage/init_db.py` (é idempotente). Na Vercel, configure `DATABASE_URL` e `REVIEW_TOKEN` como variáveis do projeto, de preferência pela integração Neon do Marketplace.
+
+Fluxo de revisão (cabeçalho `x-review-token`):
+
+- `POST /api/reviews` com `occurrence_id` e `decision`: `approve` ou `adjust` (com `final_text`) gravam a decisão e publicam o aviso; `reject` e `needs_verification` só registram a decisão.
+- `GET /api/stops/{stop_id}/alerts` e `GET /api/connections/{connection_id}/alerts` são públicos e mostram os avisos publicados, em qualquer navegador.
+- `POST`/`GET /api/occurrences/{id}/trail` guardam as evidências consultadas na investigação.
+
+Os testes do fluxo com banco rodam com `TEST_DATABASE_URL` apontando para um banco descartável já migrado (o teste apaga avisos e decisões dele).
+
+### Agente de investigação
+
+`POST /api/investigations` com `{"occurrence_id": "371-malafaia"}` (cabeçalho `x-review-token`) roda o agente em `packages/server/agent.py`. Ele usa o Claude (`claude-opus-5-5`, chave em `ANTHROPIC_API_KEY`) num loop de ferramentas só de leitura: `get_recent_passages`, `get_vehicle_positions`, `get_route_serves_stop` (GTFS materializado em `packages/engine/cases/route-stops.json`) e `simulate_wait`. Ele termina com `submit_proposal` (recomendação, rascunho do aviso, confiança, evidências e justificativa). O agente nunca publica: a decisão continua em `POST /api/reviews`. Cada ferramenta consultada vai para `evidence_trail`.
+
+Sem chave, com erro da API, recusa ou sem proposta, a resposta vem com `mode: "deterministic"` e `fallback_reason`. Nesse caso, as mesmas ferramentas rodam em ordem fixa e a proposta sai das regras do detector, então a demo funciona offline.
+
 ## Como usar
 
-Roteiro previsto para a demo em replay.
+Roteiro previsto para a demo em replay. Escopo, Definition of Done e checklist de ensaio em [docs/demo-scope.md](docs/demo-scope.md).
 
 1. Na **Central**, abra a ocorrência da **371 no Malafaia** e clique em **Investigar**. Revise a sugestão e aprove um aviso.
 2. Na **Consulta do Passageiro**, selecione o mesmo ponto e sentido e confira o aviso publicado.

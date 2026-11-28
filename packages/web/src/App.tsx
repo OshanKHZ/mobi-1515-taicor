@@ -1,0 +1,25 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Case } from "./pages/Case";
+import { Decisions } from "./pages/Decisions";
+import { Home } from "./pages/Home";
+import { Inbox } from "./pages/Inbox";
+import { Stop } from "./pages/Stop";
+import { Cases } from "./pages/Cases";
+import { Tracking } from "./pages/Tracking";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/decidir" element={<Inbox />} />
+        <Route path="/caso/:id" element={<Case />} />
+        <Route path="/mapa" element={<Tracking />} />
+        <Route path="/casos" element={<Cases />} />
+        <Route path="/decisoes" element={<Decisions />} />
+        <Route path="/ponto/:stopId" element={<Stop />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
