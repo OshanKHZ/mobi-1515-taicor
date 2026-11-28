@@ -17,8 +17,9 @@ export function Login() {
   const sessao = useSessao();
   const [params] = useSearchParams();
   const go = useNavigate();
-  const [username, setUsername] = useState("");
-  const [senha, setSenha] = useState("");
+  const demoPassword = import.meta.env.VITE_PUBLIC_DEMO_PASSWORD || "";
+  const [username, setUsername] = useState(demoPassword ? "demo" : "");
+  const [senha, setSenha] = useState(demoPassword);
   const [ver, setVer] = useState(false);
   const [busy, setBusy] = useState(false);
   const [aviso, setAviso] = useState("");
@@ -41,7 +42,7 @@ export function Login() {
           }}>
             <img src={logo} alt="Urca" className="lg-logo" />
             <h1>Bem-vindo de volta</h1>
-            <p className="lg-sub">Entre com os dados da sua conta.</p>
+            <p className="lg-sub">{demoPassword ? "Conta de demonstração preenchida. Clique em Entrar para usar a central." : "Entre com os dados da sua conta."}</p>
             <label className="lg-campo"><span>Usuário</span><input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="demo" autoComplete="username" autoFocus /></label>
             <label className="lg-campo"><span>Senha</span>
               <span className="lg-senha">
