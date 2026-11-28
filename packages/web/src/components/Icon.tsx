@@ -1,4 +1,5 @@
 const paths: Record<string, string[]> = {
+  qr: ["M4 4h6v6H4z", "M14 4h6v6h-6z", "M4 14h6v6H4z", "M14 14h2v2h-2z", "M18 14h2", "M14 18h2v2", "M18 18h2v2h-2z"],
   chat: ["M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"],
   inbox: ["M4 13l2-8h12l2 8v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z", "M4 13h5l1 2h4l1-2h5"],
   map: ["M9 4l6 2 5-2v14l-5 2-6-2-5 2V6z", "M9 4v14", "M15 6v14"],
