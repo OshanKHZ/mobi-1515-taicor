@@ -1,7 +1,7 @@
 // Ponto único de acesso aos dados. Enquanto a API não estiver ligada, usa os
 // dados de demonstração. Para ligar a API real: VITE_USE_MOCK=false.
 import * as mock from "./mock";
-import type { Alert, Geo, InvestigationEvent, Notice, Replay } from "./types";
+import type { Alert, Geo, InvestigationEvent, Notice, Occurrence, Replay, WaitSimulation } from "./types";
 
 export const USING_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
 const BASE = import.meta.env.VITE_API_URL ?? "";
@@ -35,6 +35,25 @@ export async function reviewAlert(id: string, decision: "approved" | "rejected",
 export async function stopNotices(stopId: string): Promise<Notice[]> {
   if (USING_MOCK) return mock.stopNotices(stopId);
   return json(await fetch(`${BASE}/api/stops/${encodeURIComponent(stopId)}/notices`));
+}
+
+// Caso materializado pelo engine; null quando o alerta não tem caso (404).
+export async function getOccurrence(id: string): Promise<Occurrence | null> {
+  if (USING_MOCK) return mock.getOccurrence(id);
+  const res = await fetch(`${BASE}/api/occurrences/${encodeURIComponent(id)}`);
+  if (res.status === 404) return null;
+  return json(res);
+}
+
+export async function simulateWait(id: string, holdMinutes: number): Promise<WaitSimulation> {
+  if (USING_MOCK) return mock.simulateWait(id, holdMinutes);
+  return json(
+    await fetch(`${BASE}/api/simulations/wait`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ occurrence_id: id, hold_minutes: holdMinutes }),
+    }),
+  );
 }
 
 export async function alertGeo(id: string): Promise<Geo | null> {

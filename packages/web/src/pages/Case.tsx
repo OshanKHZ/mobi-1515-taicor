@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { investigate, listAlerts, reviewAlert } from "../api/client";
-import type { AgentName, Alert, Draft, InvestigationEvent } from "../api/types";
+import { getOccurrence, investigate, listAlerts, reviewAlert, USING_MOCK } from "../api/client";
+import type { AgentName, Alert, Draft, InvestigationEvent, Occurrence } from "../api/types";
 import { Composer, type Anexo } from "../components/Composer";
 import { useSessao } from "../conta";
-import { USING_MOCK } from "../api/client";
 import { Icon } from "../components/Icon";
+import { Connection, Signal } from "../components/Occurrence";
 import { Shell } from "../components/Shell";
 import { markInvestigated } from "../state";
 
@@ -20,6 +20,7 @@ const REASONS = ["É falso alarme", "Não muda a espera de ninguém", "Outro mot
 export function Case() {
   const { id = "" } = useParams();
   const [alert, setAlert] = useState<Alert | null>(null);
+  const [occ, setOcc] = useState<Occurrence | null>(null);
   const [pending, setPending] = useState(0);
   const [items, setItems] = useState<Item[]>([]);
   const [notas, setNotas] = useState<{ text: string; files: Anexo[]; autor: string; at: string }[]>([]);
@@ -51,14 +52,18 @@ export function Case() {
 
   useEffect(() => {
     let alive = true;
-    setItems([]); setError(""); setAlert(null);
-    listAlerts()
-      .then((all) => {
+    setItems([]); setError(""); setAlert(null); setOcc(null);
+    // O caso do engine é complemento: sem ele, a Central segue só com o alerta.
+    Promise.all([listAlerts(), getOccurrence(id).catch(() => null)])
+      .then(([all, c]) => {
         if (!alive) return;
         setPending(all.filter((a) => a.status === "pending").length);
         const a = all.find((x) => x.id === id) ?? null;
         setAlert(a);
         if (!a) return setError("Caso não encontrado.");
+        setOcc(c);
+        // Conexão: a evidência já está no caso; o aviso é a proposta da seed.
+        if (c?.kind === "connection_at_risk") return setMessage(a.proposal);
         if (a.status !== "pending") return;
         const ctl = new AbortController();
         abort.current = ctl;
@@ -92,7 +97,9 @@ export function Case() {
   return (
     <Shell title="Central" pending={pending} busy={running ? busy : null}>
       <div className="page"><div className="col thread">
-        {alert ? (
+        {alert && occ?.kind === "connection_at_risk" ? (
+          <Connection occ={occ} alert={alert} saving={saving} onApprove={() => decide("approved")} />
+        ) : alert && alert.gap_seconds != null ? (
           <div className="opener">
             <span><small>Vigia · {alert.replay_time.slice(0, 5)}</small>Linha {alert.line} está há {Math.round(alert.gap_seconds / 60)} min sem passar no {alert.stop_name}, sentido {alert.direction}</span>
             {running ? <button className="stop" onClick={stop} aria-label="Parar a investigação"><i /></button> : null}
@@ -100,6 +107,7 @@ export function Case() {
         ) : null}
 
         <div className="body">
+          {occ?.kind === "headway_gap" ? <Signal occ={occ} /> : null}
           {items.map((it, n) =>
             it.kind === "text" ? (
               <p key={n} className="fade">{it.text}</p>

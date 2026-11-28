@@ -76,6 +76,11 @@ Roteiro previsto para a demo em replay. Escopo, Definition of Done e checklist d
 1. Na **Central**, abra a ocorrência da **371 no Malafaia** e clique em **Investigar**. Revise a sugestão e aprove um aviso.
 2. Na **Consulta do Passageiro**, selecione o mesmo ponto e sentido e confira o aviso publicado.
 3. Em **Santa Cruz**, abra a conexão **898 → 809** e confira a alternativa de continuar na **898** até Antônio Gomide.
+4. No mesmo caso, use **Segurar N min** para comparar esperar vs sair: ganho por baldeação, atraso de quem já está na 809 e ponto de equilíbrio. O número de pessoas é estimativa; a base registra passagens de ônibus, não embarques.
+
+Para rodar a interface localmente, com a API de pé (`just dev`), rode em `packages/web`: `VITE_USE_MOCK=false npm run dev`. Os caminhos do roteiro são `/caso/371-malafaia`, `/ponto/3053O00008C0` e `/caso/898-809-santa-cruz`. Sem `VITE_USE_MOCK=false`, a interface usa dados de demonstração: os casos vêm dos mesmos JSON do engine, mas aprovações não persistem e a simulação só mostra o tempo de 3 minutos. A demo oficial é com a API.
+
+Antes de cada ensaio, rode `just db reset` (recria alertas 371 e 898) e depois `just rehearse`, que confere na API os números do checklist (intervalo, alternativa, simulação e investigação). Sem `ANTHROPIC_API_KEY`, a investigação usa a proposta determinística e informa `mode: deterministic`.
 
 ## Fluxo de execução
 
