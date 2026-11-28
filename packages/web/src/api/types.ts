@@ -10,13 +10,63 @@ export interface Alert {
   stop_id: string;
   stop_name: string;
   replay_time: string; // "10:56" ou "10:56:00"
-  gap_seconds: number;
-  median_seconds: number;
+  gap_seconds: number | null; // null em alertas de conexão (scope "connection")
+  median_seconds: number | null;
+  scope?: "stop" | "connection";
   proposal: string;
   status: AlertStatus;
   message: string | null;
   reviewed_at: string | null;
 }
+
+export type HeadwayAlert = Alert & { gap_seconds: number; median_seconds: number };
+export const isHeadway = (a: Alert): a is HeadwayAlert => a.gap_seconds != null && a.median_seconds != null;
+
+export type SignalQuality = "ok" | "possible_gps_gap" | "no_vehicle_upstream";
+
+// Simulação "segurar o ônibus de conexão N minutos" (POST /api/simulations/wait).
+export interface WaitSimulation {
+  hold_minutes: number;
+  held_departure_at: string;
+  transfer_ok: boolean;
+  gain_seconds_per_transfer: number;
+  delay_seconds_per_connecting_rider: number;
+  break_even_riders_per_transfer: number | null;
+}
+
+// Caso materializado pelo engine (GET /api/occurrences/{id}). Só os campos que a UI lê.
+export type Occurrence =
+  | {
+      id: string;
+      kind: "headway_gap";
+      as_of: string;
+      signal_quality: SignalQuality;
+      nearest_upstream_vehicle: { vehicle_id: string; fix_at: string; fix_age_seconds: number; distance_to_stop_m: number } | null;
+      note: string;
+    }
+  | {
+      id: string;
+      kind: "connection_at_risk";
+      as_of: string;
+      stop_name: string;
+      destination_name: string;
+      feeder: { line: string; headsign: string };
+      connecting: { line: string; headsign: string };
+      connecting_departed_at: string;
+      feeder_arrived_at: string;
+      next_connecting_at: string;
+      missed_by_seconds: number;
+      wait_for_next_seconds: number;
+      alternative: {
+        action: string;
+        gtfs_confirms: boolean;
+        arrival_at_destination: string;
+        arrival_waiting_next_connecting: string;
+        saves_seconds: number;
+      };
+      simulation: WaitSimulation;
+      note: string;
+    };
 
 export interface Notice {
   line: string;

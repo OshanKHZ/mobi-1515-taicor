@@ -5,7 +5,7 @@ import type { Alert } from "../api/types";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { Stepper } from "../components/Stepper";
-import { statusOf, stepsDone } from "../state";
+import { severity, statusOf, stepsDone } from "../state";
 import { minutes } from "../format";
 
 type Tab = "all" | "pending" | "done";
@@ -15,8 +15,6 @@ const SORTS: { id: Sort; label: string }[] = [
   { id: "recente", label: "Mais recente" },
   { id: "linha", label: "Linha" },
 ];
-// Gravidade = quantas vezes o intervalo passou do normal.
-const ratio = (a: Alert) => a.gap_seconds / a.median_seconds;
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "all", label: "Todos", icon: "doc" },
   { id: "pending", label: "Pendentes", icon: "warn" },
@@ -38,7 +36,7 @@ export function Cases() {
       .sort((a, b) =>
         sort === "recente" ? b.replay_time.localeCompare(a.replay_time)
         : sort === "linha" ? a.line.localeCompare(b.line, "pt-BR", { numeric: true })
-        : ratio(b) - ratio(a));
+        : severity(b) - severity(a));
   }, [alerts, tab, q, sort]);
   const pending = (alerts ?? []).filter((a) => a.status === "pending").length;
   return (
@@ -74,8 +72,8 @@ export function Cases() {
                     <td><strong>{a.line}</strong></td>
                     <td><Stepper done={stepsDone(a)} /></td>
                     <td><span className={"pill-s " + st.tone}><i />{st.label}</span></td>
-                    <td>{minutes(a.gap_seconds)}</td>
-                    <td style={{ color: "var(--muted)" }}>{minutes(a.median_seconds)}</td>
+                    <td>{a.gap_seconds != null ? minutes(a.gap_seconds) : "Conexão"}</td>
+                    <td style={{ color: "var(--muted)" }}>{a.median_seconds != null ? minutes(a.median_seconds) : "—"}</td>
                     <td>{a.stop_name}</td>
                     <td style={{ color: "var(--muted)" }}>{a.direction}</td>
                     <td style={{ color: "var(--muted)" }}>{a.replay_time.slice(0, 5)}</td>

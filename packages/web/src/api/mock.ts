@@ -1,7 +1,26 @@
 // Dados de demonstração para montar a interface antes de a API estar ligada.
 // Nada daqui pode ir para a entrega como se fosse resultado ao vivo.
 import demo from "../data/demo.json";
-import type { Alert, Geo, InvestigationEvent, Notice, Replay } from "./types";
+import { isHeadway, type Alert, type Geo, type InvestigationEvent, type Notice, type Occurrence, type Replay, type WaitSimulation } from "./types";
+
+// Os casos vêm direto do engine (mesmos JSON que a API serve), sem copiar números.
+const cases = Object.fromEntries(
+  Object.values(import.meta.glob<Occurrence>("../../../engine/cases/caso-*.json", { eager: true, import: "default" })).map((c) => [c.id, c]),
+);
+
+export async function getOccurrence(id: string): Promise<Occurrence | null> {
+  await wait(100);
+  return cases[id] ?? null;
+}
+
+// Sem a API só existe a simulação materializada pelo engine (hold de 3 min).
+export async function simulateWait(id: string, holdMinutes: number): Promise<WaitSimulation> {
+  await wait(150);
+  const c = cases[id];
+  if (c?.kind !== "connection_at_risk") throw new Error("Simulação só existe para conexões");
+  if (c.simulation.hold_minutes !== holdMinutes) throw new Error("Outros tempos de espera só com a API ligada");
+  return c.simulation;
+}
 
 // Casos e geometria gerados a partir dos dados da SMTR fornecidos pela
 // organização (GPS, GTFS e passagens históricas). O caso 371 usa o replay das
@@ -45,7 +64,7 @@ export async function stopNotices(stopId: string): Promise<Notice[]> {
 
 export async function investigate(id: string, onEvent: (e: InvestigationEvent) => void, signal?: AbortSignal) {
   const a = alerts.find((x) => x.id === id);
-  if (!a) throw new Error("Alerta não encontrado");
+  if (!a || !isHeadway(a)) throw new Error("Alerta não encontrado");
   const min = (s: number) => `${Math.floor(s / 60)}min${String(s % 60).padStart(2, "0")}s`;
   const script: [number, InvestigationEvent][] = [
     [500, { type: "text", agent: "investigador", text: `O normal dessa linha nesse ponto é um ônibus a cada ${Math.round(a.median_seconds / 60)} minutos, então o intervalo passou do dobro. Antes de sugerir um aviso, vou conferir se faltou ônibus de verdade ou se foi falha de GPS.` }],

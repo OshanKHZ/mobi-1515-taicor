@@ -1,10 +1,13 @@
 // Estado da sessão: em que etapa cada caso está. 1 = só o Vigia detectou,
 // 3 = Investigador e Revisor já concluíram e o caso espera a decisão humana.
-import type { Alert } from "./api/types";
+import { isHeadway, type Alert } from "./api/types";
 
 const investigated = new Set<string>();
 export const markInvestigated = (id: string) => void investigated.add(id);
 export const investigatedCount = () => investigated.size;
+
+// Gravidade = quantas vezes o intervalo passou do normal. Conexões ficam no fim.
+export const severity = (a: Alert) => (isHeadway(a) ? a.gap_seconds / a.median_seconds : 0);
 
 export const STEPS = ["Vigia", "Investigador", "Revisor", "Você"] as const;
 

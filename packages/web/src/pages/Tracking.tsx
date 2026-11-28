@@ -3,7 +3,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { alertGeo, alertReplay, listAlerts } from "../api/client";
-import type { Alert, Geo, Replay } from "../api/types";
+import { isHeadway, type Geo, type HeadwayAlert, type Replay } from "../api/types";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { minutes } from "../format";
@@ -75,7 +75,7 @@ function setupLayers(m: mapboxgl.Map, dark: boolean) {
 
 export function Tracking() {
   const theme = useTheme();
-  const [alerts, setAlerts] = useState<Alert[] | null>(null);
+  const [alerts, setAlerts] = useState<HeadwayAlert[] | null>(null);
   const [geos, setGeos] = useState<Record<string, Geo>>({});
   const [sel, setSel] = useState<string | null>(null);
   const [panel, setPanel] = useState(true);
@@ -103,7 +103,8 @@ export function Tracking() {
   useEffect(() => {
     listAlerts()
       .then(async (all) => {
-        const sorted = [...all].sort((a, b) => b.gap_seconds / b.median_seconds - a.gap_seconds / a.median_seconds);
+        // O mapa mostra intervalos; conexões ficam na tela do caso.
+        const sorted = all.filter(isHeadway).sort((a, b) => b.gap_seconds / b.median_seconds - a.gap_seconds / a.median_seconds);
         setAlerts(sorted);
         const pairs = await Promise.all(sorted.map(async (a) => [a.id, await alertGeo(a.id)] as const));
         setGeos(Object.fromEntries(pairs.filter(([, g]) => g)) as Record<string, Geo>);
