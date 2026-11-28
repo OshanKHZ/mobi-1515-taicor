@@ -14,6 +14,7 @@ export interface Alert {
   median_seconds: number | null;
   scope?: "stop" | "connection";
   proposal: string;
+  proposal_version?: number;
   status: AlertStatus;
   message: string | null;
   reviewed_at: string | null;

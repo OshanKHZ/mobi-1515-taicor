@@ -29,7 +29,7 @@ def client(monkeypatch):
 
 
 def review(client, occurrence_id, decision, **extra):
-    return client.post("/api/reviews", headers=AUTH, json={"occurrence_id": occurrence_id, "decision": decision, **extra})
+    return client.post("/api/reviews", headers=AUTH, json={"occurrence_id": occurrence_id, "proposal_version": 1, "decision": decision, **extra})
 
 
 def test_approve_publishes_alert_readable_by_passengers(client):
@@ -57,7 +57,7 @@ def test_non_publishing_decisions_are_recorded_without_alert(client, decision, s
 
 
 def test_review_requires_token_and_known_alert(client):
-    assert client.post("/api/reviews", json={"occurrence_id": "371-malafaia", "decision": "approve"}).status_code == 401
+    assert client.post("/api/reviews", json={"occurrence_id": "371-malafaia", "decision": "approve", "proposal_version": 1}).status_code == 401
     assert review(client, "nope", "approve").status_code == 404
 
 
@@ -107,12 +107,24 @@ def test_identity_cutover_enforces_roles_and_records_subject(client, monkeypatch
         assert client.get("/api/alerts", headers=bearer("test-reviewer", **claims)).status_code == 401
     assert client.get("/api/alerts", headers=bearer("unassigned")).status_code == 403
     assert client.get("/api/alerts", headers=bearer("test-analyst")).status_code == 200
-    body = {"occurrence_id": "371-malafaia", "decision": "approve"}
+    body = {"occurrence_id": "371-malafaia", "decision": "approve", "proposal_version": 1}
     assert client.post("/api/reviews", headers=bearer("test-analyst"), json=body).status_code == 403
     legacy_path = "/api/alerts/371-malafaia/review"
-    assert client.post(legacy_path, headers=bearer("test-analyst"), json={"decision": "approved"}).status_code == 403
+    assert client.post(legacy_path, headers=bearer("test-analyst"), json={"decision": "approved", "proposal_version": 1}).status_code == 403
     reviewed = client.post("/api/reviews", headers=bearer("test-reviewer"), json=body)
     assert reviewed.status_code == 201
     assert reviewed.json()["review"]["reviewed_by"] == "test-reviewer"
     assert reviewed.json()["alert"]["reviewed_by"] == "test-reviewer"
     assert client.get("/api/stops/3053O00008C0/notices").status_code == 200
+
+def test_new_investigation_invalidates_prior_review(client, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    result = client.post("/api/investigations", headers=AUTH, json={"occurrence_id": "371-malafaia"})
+    assert result.status_code == 201
+    version = result.json()["proposal_version"]
+    assert version == 2
+    assert review(client, "371-malafaia", "approve").status_code == 409
+    published = review(client, "371-malafaia", "approve", proposal_version=version)
+    assert published.status_code == 201
+    assert published.json()["review"]["request_id"] == published.headers["X-Request-ID"]
