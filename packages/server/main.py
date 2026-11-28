@@ -8,6 +8,7 @@ from typing import Annotated, Any, Literal
 import psycopg
 from fastapi import Depends, FastAPI, Header, HTTPException
 from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, StringConstraints
 
 ENGINE = Path(__file__).resolve().parents[1] / "engine"
@@ -136,3 +137,90 @@ def stop_arrivals(stop_id: str) -> dict[str, Any]:
     if stop_id not in ARRIVALS:
         raise HTTPException(404, "No replay arrivals for this stop")
     return ARRIVALS[stop_id]
+
+
+Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+PUBLISHING = {"approve", "adjust"}
+PUBLIC_ALERT = "id, scope, line, direction, stop_id, stop_name, connection_id, replay_time, message, published_at"
+
+
+class ReviewIn(BaseModel):
+    occurrence_id: str
+    decision: Literal["approve", "adjust", "reject", "needs_verification"]
+    reviewer_note: Text | None = None
+    final_text: Text | None = None
+
+
+class EvidenceIn(BaseModel):
+    investigation_id: Text
+    tool_name: Text
+    params: dict[str, Any] = {}
+    summary: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
+@app.post("/api/reviews", status_code=201, dependencies=[Depends(require_reviewer)])
+def create_review(body: ReviewIn):
+    if body.decision == "adjust" and body.final_text is None:
+        raise HTTPException(422, "Adjust needs final_text")
+    with connect() as db:
+        alert = db.execute("SELECT * FROM alerts WHERE id = %s FOR UPDATE", (body.occurrence_id,)).fetchone()
+        if alert is None:
+            raise HTTPException(404, "Alert not found")
+        if alert["status"] != "pending":
+            raise HTTPException(409, "Alert already reviewed")
+        final = (body.final_text or alert["proposal"]) if body.decision in PUBLISHING else None
+        review = db.execute(
+            "INSERT INTO reviews (occurrence_id, decision, reviewer_note, proposed_text, final_text) "
+            "VALUES (%s, %s, %s, %s, %s) RETURNING *",
+            (body.occurrence_id, body.decision, body.reviewer_note, alert["proposal"], final),
+        ).fetchone()
+        if body.decision in PUBLISHING:
+            alert = db.execute(
+                "UPDATE alerts SET status = 'approved', message = %s, review_id = %s, reviewed_at = now(), "
+                "published_at = now() WHERE id = %s RETURNING *",
+                (final, review["id"], alert["id"]),
+            ).fetchone()
+        elif body.decision == "reject":
+            alert = db.execute(
+                "UPDATE alerts SET status = 'rejected', review_id = %s, reviewed_at = now() WHERE id = %s RETURNING *",
+                (review["id"], alert["id"]),
+            ).fetchone()
+        # needs_verification: decision recorded, alert stays pending for a later review.
+        return {"review": review, "alert": alert}
+
+
+@app.get("/api/stops/{stop_id}/alerts")
+def stop_alerts(stop_id: str):
+    with connect() as db:
+        return db.execute(
+            f"SELECT {PUBLIC_ALERT} FROM alerts WHERE stop_id = %s AND status = 'approved' ORDER BY published_at DESC",
+            (stop_id,),
+        ).fetchall()
+
+
+@app.get("/api/connections/{connection_id}/alerts")
+def connection_alerts(connection_id: str):
+    with connect() as db:
+        return db.execute(
+            f"SELECT {PUBLIC_ALERT} FROM alerts WHERE connection_id = %s AND status = 'approved' ORDER BY published_at DESC",
+            (connection_id,),
+        ).fetchall()
+
+
+@app.post("/api/occurrences/{occurrence_id}/trail", status_code=201, dependencies=[Depends(require_reviewer)])
+def add_evidence(occurrence_id: str, body: EvidenceIn):
+    case_or_404(occurrence_id)
+    with connect() as db:
+        return db.execute(
+            "INSERT INTO evidence_trail (occurrence_id, investigation_id, tool_name, params, summary) "
+            "VALUES (%s, %s, %s, %s, %s) RETURNING *",
+            (occurrence_id, body.investigation_id, body.tool_name, Jsonb(body.params), body.summary),
+        ).fetchone()
+
+
+@app.get("/api/occurrences/{occurrence_id}/trail", dependencies=[Depends(require_reviewer)])
+def list_evidence(occurrence_id: str):
+    with connect() as db:
+        return db.execute(
+            "SELECT * FROM evidence_trail WHERE occurrence_id = %s ORDER BY consulted_at, id", (occurrence_id,)
+        ).fetchall()
