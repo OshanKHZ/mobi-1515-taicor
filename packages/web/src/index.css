@@ -139,6 +139,14 @@ p { margin: 0; }
 .steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; color: var(--text-2); counter-reset: s; }
 .steps li { display: flex; gap: 12px; counter-increment: s; }
 .steps li::before { content: counter(s); color: var(--faint); flex: 0 0 10px; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+.option { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; }
+.option small { color: var(--muted); font-size: 12px; }
+.option b { font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.15; }
+.option span { color: var(--muted); font-size: 12px; }
+.option.best { border-color: var(--azul-100); background: var(--azul-50); }
+.option.best b { color: var(--azul-700); }
+@media (max-width: 520px) { .compare { grid-template-columns: 1fr; } }
 .card-actions { border-top: 1px solid #efefef; padding: 8px 10px; display: flex; gap: 6px; flex-wrap: wrap; }
 .edit { width: 100%; min-height: 60px; padding: 8px; border: 1px solid var(--line-strong); border-radius: 7px; resize: vertical; outline: 0; }
 .edit:focus { border-color: var(--ring); }
