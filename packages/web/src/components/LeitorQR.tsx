@@ -1,5 +1,6 @@
 import jsQR from "jsqr";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Icon } from "./Icon";
 
 // Leitor de QR com a câmera do celular. Usa o BarcodeDetector do navegador
@@ -61,4 +62,17 @@ export function LeitorQR({ onLer, onFechar }: { onLer: (texto: string) => void; 
       </div>
     </div>
   );
+}
+
+// Leitor que abre a página do ponto lido, mantendo o ?qr= para contar o acesso (Landing e /ponto).
+export function LeitorPonto({ onFechar }: { onFechar: () => void }) {
+  const navigate = useNavigate();
+  const fechar = useRef(onFechar);
+  useEffect(() => { fechar.current = onFechar; });
+  const lido = useCallback((texto: string) => {
+    const p = pontoDoQR(texto);
+    if (!p) return fechar.current();
+    navigate(`/ponto/${encodeURIComponent(p.stopId)}${p.qr ? `?qr=${encodeURIComponent(p.qr)}` : ""}`);
+  }, [navigate]);
+  return <LeitorQR onLer={lido} onFechar={onFechar} />;
 }

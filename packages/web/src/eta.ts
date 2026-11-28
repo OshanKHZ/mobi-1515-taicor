@@ -10,7 +10,7 @@ export interface Line { line: string; direction: string; geo: Geo; replay: Repla
 export interface Approaching { id: string; line: string; direction: string; meters: number; seconds: number; kmh: number; pos: [number, number]; heading: number; modo: Modo }
 
 const R = 6371000;
-function dist(a: [number, number], b: [number, number]) {
+export function dist(a: [number, number], b: [number, number]) {
   const toRad = Math.PI / 180;
   const dLat = (b[0] - a[0]) * toRad, dLon = (b[1] - a[1]) * toRad;
   const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * toRad) * Math.cos(b[0] * toRad) * Math.sin(dLon / 2) ** 2;

@@ -32,7 +32,7 @@ A **Central de Mobilidade** reúne essas evidências em um fluxo de trabalho. O 
 
 ## Arquitetura
 
-O engine identifica ocorrências a partir das passagens observadas. A API coordena a investigação e registra no PostgreSQL as evidências, a versão revisada e a identidade de quem decidiu. A web oferece a fila da central e a consulta pública do passageiro. Na consulta à frota ao vivo, a API compartilha o cache da SMTR entre instâncias e informa o horário e a cobertura da leitura.
+O engine identifica ocorrências a partir das passagens observadas. A API coordena a investigação e registra no PostgreSQL as evidências, a versão revisada e a identidade de quem decidiu. A web oferece a fila da central e a consulta pública do passageiro. Na consulta à frota ao vivo, a API compartilha o cache da SMTR entre instâncias e informa o horário e a cobertura da leitura. A web é instalável como PWA, com leitor de QR e ponto mais próximo pelo GPS do celular (exigem HTTPS).
 
 ## Quickstart
 
