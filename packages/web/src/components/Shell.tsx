@@ -1,9 +1,12 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Link, Navigate, NavLink, useLocation } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, Navigate, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { listAlerts, resetDemo, USING_MOCK } from "../api/client";
 import type { AgentName, Alert } from "../api/types";
 import { investigatedCount } from "../state";
-import { iniciais, PAPEIS, sair, useSessao } from "../conta";
+import { PAPEIS, sair, useSessao } from "../conta";
+import { Avatar } from "./Avatar";
+import { norm } from "../pedidos";
+import { STOPS } from "../qr";
 import { setTheme, useTheme } from "../theme";
 import symbol from "../assets/urca-symbol-azul.svg";
 import { Icon } from "./Icon";
@@ -28,6 +31,13 @@ function agentStatus(id: AgentName, busy: AgentName | null | undefined, alerts: 
   return { text: n(done, "enviado a você", "enviados a você"), state: "on" };
 }
 
+const TELAS = [
+  { to: "/central", icon: "chat", t: "Central" }, { to: "/decidir", icon: "inbox", t: "Para decidir" }, { to: "/mapa", icon: "map", t: "Mapa" },
+  { to: "/casos", icon: "doc", t: "Casos" }, { to: "/decisoes", icon: "check", t: "Decisões" }, { to: "/qrcodes", icon: "qr", t: "QR Codes" },
+  { to: "/pedidos", icon: "chat", t: "Pedidos dos passageiros" }, { to: "/trajeto", icon: "route", t: "Trajeto do passageiro" }, { to: "/equipe", icon: "user", t: "Equipe" },
+  { to: "/uso", icon: "usage", t: "Uso" }, { to: "/configuracoes", icon: "settings", t: "Configurações" }, { to: "/perfil", icon: "user", t: "Meu perfil" },
+];
+
 // O ícone do título segue o item do menu da rota atual.
 function crumbIcon(path: string) {
   if (path.startsWith("/decidir")) return "inbox";
@@ -40,6 +50,7 @@ function crumbIcon(path: string) {
   if (path.startsWith("/uso")) return "usage";
   if (path.startsWith("/configuracoes")) return "settings";
   if (path.startsWith("/equipe")) return "user";
+  if (path.startsWith("/perfil")) return "user";
   return "chat";
 }
 
@@ -52,6 +63,28 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
   const inCase = path.startsWith("/caso/");
   const eu = useSessao();
   const [fontes, setFontes] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState(0);
+  const buscaRef = useRef<HTMLInputElement>(null);
+  const navegar = useNavigate();
+  const ir = (to: string) => { setQ(""); buscaRef.current?.blur(); navegar(to); };
+  // ⌘K / Ctrl+K foca a busca de qualquer tela da Central.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); buscaRef.current?.focus(); buscaRef.current?.select(); } };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
+  const res = useMemo(() => {
+    const t = norm(q);
+    if (!t) return [];
+    const casos = alerts.filter((a) => norm(`${a.line} ${a.stop_name} ${a.direction}`).includes(t)).slice(0, 5)
+      .map((a) => ({ to: `/caso/${a.id}`, icon: "warn", t: `Caso ${a.line} · ${a.stop_name}`, d: `sentido ${a.direction}` }));
+    const pontos = STOPS.filter((p) => norm(`${p.name} ${p.id} ${p.lines.join(" ")}`).includes(t)).slice(0, 5)
+      .map((p) => ({ to: `/ponto/${p.id}`, icon: "pin", t: p.name, d: `ponto ${p.id} · linhas ${p.lines.join(", ")}` }));
+    const telas = TELAS.filter((x) => norm(x.t).includes(t)).map((x) => ({ ...x, d: "tela da Central" }));
+    return [...casos, ...pontos, ...telas];
+  }, [q, alerts]);
   if (!eu) return <Navigate to={`/login?next=${encodeURIComponent(path)}`} replace />;
   return (
     <div className="app">
@@ -60,12 +93,29 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
           <Link to="/" className="brand" title="Página de apresentação">
             <img src={symbol} alt="" /><span>urca</span>
           </Link>
-          <label className="search">
-            <Icon name="search" size={13} stroke={2.2} />
-            <span className="sr">Buscar linha ou ponto</span>
-            <input placeholder="Buscar linha ou ponto" />
-            <span className="kbd">⌘</span><span className="kbd">K</span>
-          </label>
+          <div className="search-wrap">
+            <label className="search">
+              <Icon name="search" size={13} stroke={2.2} />
+              <span className="sr">Buscar linha, ponto ou tela</span>
+              <input ref={buscaRef} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder="Buscar linha ou ponto"
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") { e.preventDefault(); setSel((x) => Math.min(x + 1, res.length - 1)); }
+                  if (e.key === "ArrowUp") { e.preventDefault(); setSel((x) => Math.max(x - 1, 0)); }
+                  if (e.key === "Enter" && res[sel]) { e.preventDefault(); ir(res[sel].to); }
+                  if (e.key === "Escape") { setQ(""); buscaRef.current?.blur(); }
+                }} />
+              <span className="kbd">⌘</span><span className="kbd">K</span>
+            </label>
+            {q.trim() ? (
+              <div className="search-res" role="listbox">
+                {res.length ? res.map((r, i) => (
+                  <button key={r.to + r.t} role="option" aria-selected={i === sel} className={i === sel ? "on" : ""} onMouseEnter={() => setSel(i)} onMouseDown={(e) => { e.preventDefault(); ir(r.to); }}>
+                    <Icon name={r.icon} size={13} /><span><b>{r.t}</b><small>{r.d}</small></span>
+                  </button>
+                )) : <p className="empty">Nada encontrado para "{q}".</p>}
+              </div>
+            ) : null}
+          </div>
           <NavLink to="/central" end className={(s) => item({ isActive: s.isActive || inCase })}><Icon name="chat" />Central</NavLink>
           <NavLink to="/decidir" className={item}><Icon name="inbox" />Para decidir{pending ? <span className="count">{pending}</span> : null}</NavLink>
           <div className="sep" />
@@ -91,10 +141,20 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
           <NavLink to="/equipe" className={item}><Icon name="user" />Equipe</NavLink>
           <NavLink to="/uso" className={item}><Icon name="usage" />Uso</NavLink>
           <NavLink to="/configuracoes" className={item}><Icon name="settings" />Configurações</NavLink>
-          <div className="eu">
-            <i>{iniciais(eu.nome)}</i>
-            <span><b>{eu.nome}</b><small>{PAPEIS.find((p) => p.id === eu.papel)?.label}</small></span>
-            <button onClick={sair} title="Sair">Sair</button>
+          <div className="eu-wrap">
+            <button className="eu" onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-haspopup="menu">
+              <Avatar nome={eu.nome} foto={eu.foto} />
+              <span><b>{eu.nome}</b><small>{PAPEIS.find((p) => p.id === eu.papel)?.label}</small></span>
+              <Icon name="up" size={11} stroke={2.4} />
+            </button>
+            {menu ? (
+              <div className="eu-menu" role="menu" onMouseLeave={() => setMenu(false)}>
+                <div className="eu-menu-topo"><Avatar nome={eu.nome} foto={eu.foto} size={34} /><span><b>{eu.nome}</b><small>{eu.email}</small></span></div>
+                <Link role="menuitem" to="/perfil" onClick={() => setMenu(false)}><Icon name="user" size={13} />Meu perfil</Link>
+                <Link role="menuitem" to="/equipe" onClick={() => setMenu(false)}><Icon name="inbox" size={13} />Equipe</Link>
+                <button role="menuitem" className="sair" onClick={sair}><Icon name="right" size={13} />Sair</button>
+              </div>
+            ) : null}
           </div>
         </div>
       </nav>
@@ -118,7 +178,7 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
             <Link to="/central" className="btn" style={{ display: "inline-flex", alignItems: "center" }}>+ Novo caso</Link>
           </div>
         </header>
-        {children}
+        <div key={path} className="pagina-in">{children}</div>
       </div>
     </div>
   );

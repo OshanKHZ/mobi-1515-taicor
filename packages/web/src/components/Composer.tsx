@@ -61,7 +61,6 @@ export function Composer({ placeholder, onSend, attach }: { placeholder: string;
             <button type="button" className="icon-btn" aria-label="Anexar arquivo ou imagem" title="Anexar imagem, CSV ou PDF" onClick={() => input.current?.click()} style={{ width: 26, height: 26, borderRadius: 7 }}><Icon name="clip" size={12} /></button>
           </>
         ) : null}
-        <span className="model"><i />Equipe completa <Icon name="down" size={10} stroke={2.4} /></span>
         <button type="submit" className={"send" + (text.trim() || files.length ? " ready" : "")} aria-label="Enviar"><Icon name="up" size={11} stroke={2.6} /></button>
       </div>
     </form>
