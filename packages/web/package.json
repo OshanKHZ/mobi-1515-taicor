@@ -10,8 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "mapbox-gl": "^3.36.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^6.30.6"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
