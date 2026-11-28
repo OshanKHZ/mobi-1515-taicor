@@ -1,0 +1,13 @@
+/.git/
+/.codex/
+/.env
+/.env.*
+/.local/
+/.references/
+/.venv/
+/infra/
+/scenarios/
+/scripts/
+/tools/
+**/__pycache__/
+**/test_*.py

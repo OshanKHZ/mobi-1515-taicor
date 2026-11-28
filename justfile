@@ -14,7 +14,7 @@ setup:
 
 # Start the API with automatic reload
 dev:
-    "{{venv_python}}" -m uvicorn main:app --app-dir packages/server --env-file .env --port 8765 --reload
+    "{{venv_python}}" -m uvicorn app:app --env-file .env --port 8765 --reload
 
 demo-setup:
     {{venv_python}} -m pip install -r tools/replay/requirements.lock
