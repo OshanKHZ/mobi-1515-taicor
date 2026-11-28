@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { listAlerts, USING_MOCK } from "../api/client";
 import type { Alert } from "../api/types";
 import logo from "../assets/urca-logo-azul.svg";
+import symbol from "../assets/urca-symbol-azul.svg";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import {
@@ -17,32 +18,48 @@ export function Login() {
   const sessao = useSessao();
   const [params] = useSearchParams();
   const go = useNavigate();
-  const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
-  const [papel, setPapel] = useState<Papel>("operador");
+  const [senha, setSenha] = useState("");
+  const [ver, setVer] = useState(false);
+  const [lembrar, setLembrar] = useState(true);
+  const [aviso, setAviso] = useState("");
   const next = params.get("next") || "/central";
   if (sessao) return <Navigate to={next} replace />;
-  const ok = nome.trim().length > 1 && /.+@.+\..+/.test(email);
+  const ok = /.+@.+\..+/.test(email) && senha.length > 0;
+  const nomeDe = (e: string) => e.split("@")[0].split(/[._-]/).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1)).join(" ");
   return (
-    <div className="login">
-      <form className="login-box" onSubmit={(e) => { e.preventDefault(); if (!ok) return; entrar(nome.trim(), email.trim().toLowerCase(), papel); go(next, { replace: true }); }}>
-        <img src={logo} alt="Urca" className="login-logo" />
-        <h1>Entrar na Central</h1>
-        <p className="login-sub">Equipe de operação da mobilidade do Rio.</p>
-        <label>Nome<input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Seu nome" autoFocus /></label>
-        <label>E-mail institucional<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@rio.rj.gov.br" /></label>
-        <fieldset>
-          <legend>Papel</legend>
-          {PAPEIS.map((p) => (
-            <label key={p.id} className={"papel" + (papel === p.id ? " on" : "")}>
-              <input type="radio" name="papel" checked={papel === p.id} onChange={() => setPapel(p.id)} />
-              <b>{p.label}</b><small>{p.desc}</small>
+    <div className="lg">
+      <div className="lg-card">
+        <div className="lg-lado">
+          <form className="lg-form" onSubmit={(e) => { e.preventDefault(); if (!ok) return; entrar(nomeDe(email.trim()), email.trim().toLowerCase()); go(next, { replace: true }); }}>
+            <img src={logo} alt="Urca" className="lg-logo" />
+            <h1>Bem-vindo de volta</h1>
+            <p className="lg-sub">Entre com os dados da sua conta.</p>
+            <label className="lg-campo"><span>E-mail</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite seu e-mail" autoComplete="email" autoFocus /></label>
+            <label className="lg-campo"><span>Senha</span>
+              <span className="lg-senha">
+                <input type={ver ? "text" : "password"} value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Digite sua senha" autoComplete="current-password" />
+                <button type="button" onClick={() => setVer((v) => !v)} aria-label={ver ? "Esconder senha" : "Mostrar senha"}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />{ver ? null : <path d="M4 4l16 16" />}
+                  </svg>
+                </button>
+              </span>
             </label>
-          ))}
-        </fieldset>
-        <button className="btn primary login-btn" disabled={!ok}>Entrar</button>
-        {USING_MOCK ? <p className="login-note"><Icon name="warn" size={12} />Demonstração: entra sem senha e o acesso fica neste navegador. Com a API, o login é pelo e-mail da Prefeitura.</p> : null}
-      </form>
+            <div className="lg-linha">
+              <label className="lg-check"><input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />Lembrar por 30 dias</label>
+              <button type="button" className="lg-link" onClick={() => setAviso("Peça a redefinição ao supervisor da sua equipe.")}>Esqueci a senha</button>
+            </div>
+            <button className="lg-entrar" disabled={!ok}>Entrar</button>
+            <button type="button" className="lg-social" onClick={() => setAviso(USING_MOCK ? "Entrada com a conta da Prefeitura fica disponível com a API ligada." : "Redirecionando para a conta da Prefeitura…")}>
+              <img src={symbol} alt="" />Entrar com a conta da Prefeitura
+            </button>
+            {aviso ? <p className="lg-aviso" role="status">{aviso}</p> : null}
+            {USING_MOCK ? <p className="lg-nota">Demonstração: qualquer senha entra e o acesso fica neste navegador.</p> : null}
+          </form>
+        </div>
+        <div className="lg-arte" aria-hidden="true"><i /></div>
+      </div>
     </div>
   );
 }

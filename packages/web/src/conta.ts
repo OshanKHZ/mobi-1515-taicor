@@ -40,8 +40,12 @@ const equipe = createStore<Pessoa[]>("urca.equipe.v1", () => []);
 export const useSessao = sessao.use;
 export const useEquipe = equipe.use;
 
-export function entrar(nome: string, email: string, papel: Papel) {
-  const p: Pessoa = { nome, email, papel, status: "ativo", desde: new Date().toISOString() };
+// O papel vem da conta: quem já está na equipe entra com o papel definido pelo
+// supervisor (e um convite pendente vira ativo). Na demonstração, um e-mail
+// fora da equipe entra como supervisor para poder configurar tudo.
+export function entrar(nome: string, email: string) {
+  const ja = equipe.read().find((x) => x.email === email);
+  const p: Pessoa = { nome: ja && ja.status === "ativo" ? ja.nome : nome, email, papel: ja?.papel ?? "supervisor", status: "ativo", desde: ja?.desde ?? new Date().toISOString() };
   sessao.write(p);
   const lista = equipe.read().filter((x) => x.email !== email);
   equipe.write([p, ...lista]);
