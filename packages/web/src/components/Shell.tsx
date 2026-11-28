@@ -51,6 +51,7 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
   const path = useLocation().pathname;
   const inCase = path.startsWith("/caso/");
   const eu = useSessao();
+  const [fontes, setFontes] = useState(false);
   if (!eu) return <Navigate to={`/login?next=${encodeURIComponent(path)}`} replace />;
   return (
     <div className="app">
@@ -96,11 +97,6 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
             <button onClick={sair} title="Sair">Sair</button>
           </div>
         </div>
-        <div className="fontes" aria-label="Fontes de dados">
-          <div className="fontes-topo"><span>Fontes de dados</span><span>SMTR</span></div>
-          <div className="fonte"><i className={USING_MOCK ? "em-replay" : "vivo"} /><span>GPS dos ônibus</span><small>{USING_MOCK ? "Replay" : "Ao vivo"}</small></div>
-          <div className="fonte"><i className="vivo" /><span>GTFS planejado</span><small>Carregado</small></div>
-        </div>
       </nav>
       <div className="main">
         <header className="topbar">
@@ -108,7 +104,16 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
           <div className="top-actions">
             {USING_MOCK ? <span className="demo" title="A interface está usando dados de demonstração, sem a API">Dados de demonstração</span> : null}
             {USING_MOCK ? <button className="btn" onClick={resetDemo} title="Volta os casos para pendente e apaga pedidos, QR e acessos desta demonstração">Reiniciar demo</button> : null}
-            <span className="status"><i />Replay</span>
+            <div className="fontes-top">
+              <button className="status" onClick={() => setFontes((v) => !v)} aria-expanded={fontes} aria-label="Fontes de dados"><i className={USING_MOCK ? "em-replay" : ""} />Dados SMTR<Icon name="down" size={10} stroke={2.4} /></button>
+              {fontes ? (
+                <div className="fontes-pop" role="dialog" aria-label="Fontes de dados">
+                  <div className="fonte"><i className={USING_MOCK ? "em-replay" : "vivo"} /><span>GPS dos ônibus</span><small>{USING_MOCK ? "Replay" : "Ao vivo"}</small></div>
+                  <div className="fonte"><i className="vivo" /><span>GTFS planejado</span><small>Carregado</small></div>
+                  <p>Prefeitura do Rio · SMTR</p>
+                </div>
+              ) : null}
+            </div>
             <button className="icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}><Icon name={theme === "dark" ? "sun" : "moon"} size={12} /></button>
             <Link to="/central" className="btn" style={{ display: "inline-flex", alignItems: "center" }}>+ Novo caso</Link>
           </div>

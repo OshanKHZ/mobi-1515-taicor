@@ -872,3 +872,9 @@ table.grid tbody tr:hover { background: #fafafa; }
 .nota-doc { width: 36px; height: 36px; border-radius: 8px; background: var(--hover); display: grid; place-items: center; flex: none; }
 .nota-anexo > span { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; min-width: 0; }
 .nota-anexo em { font-style: normal; color: var(--text-2); }
+.fontes-top { position: relative; }
+.fontes-top .status { border: 0; background: none; padding: 0 6px; height: 24px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.fontes-top .status:hover { background: var(--hover); color: var(--text); }
+.fontes-top .status i.em-replay { background: var(--azul); }
+.fontes-pop { position: absolute; right: 0; top: 30px; z-index: 30; width: 230px; padding: 6px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); }
+.fontes-pop p { padding: 6px 8px 2px; font-size: 11px; color: var(--faint); border-top: 1px solid var(--line); margin-top: 4px; }
