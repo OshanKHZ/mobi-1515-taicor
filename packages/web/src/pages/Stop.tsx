@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { stopNotices } from "../api/client";
 import type { Notice } from "../api/types";
 import logo from "../assets/urca-logo-azul.svg";
+import { BusQueue } from "../components/BusQueue";
 import { Icon } from "../components/Icon";
 import { recordScan, STOPS } from "../qr";
 
@@ -44,6 +45,7 @@ export function Stop() {
         </section>
       ))}
       {notices && !notices.length && !error ? <p style={{ color: "var(--muted)" }}>Nenhum aviso para este ponto agora.</p> : null}
+      <BusQueue stopId={stopId} />
     </div>
   );
 }
