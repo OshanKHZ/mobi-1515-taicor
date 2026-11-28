@@ -344,7 +344,9 @@ table.grid tbody tr:hover { background: #fafafa; }
 
 /* marca Urca */
 .brand img { height: 18px; width: auto; display: block; }
-.brand span { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; color: var(--text); }
+.brand span { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; color: #0b1b33; }
+[data-theme="dark"] .brand span { color: var(--text); }
+.mascot { background: linear-gradient(160deg, #e7f2ff, #b6d8ff) !important; }
 .mascot img { width: 38px; height: auto; }
 
 /* ===== página de apresentação (medidas do salte.app) ===== */

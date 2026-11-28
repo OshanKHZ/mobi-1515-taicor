@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { USING_MOCK } from "../api/client";
 import type { AgentName } from "../api/types";
 import { setTheme, useTheme } from "../theme";
-import symbol from "../assets/urca-symbol.svg";
+import symbol from "../assets/urca-symbol-azul.svg";
 import { Icon } from "./Icon";
 
 const AGENTS: { id: AgentName; label: string }[] = [

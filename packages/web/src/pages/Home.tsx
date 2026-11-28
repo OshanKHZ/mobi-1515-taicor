@@ -5,7 +5,7 @@ import type { Alert } from "../api/types";
 import { Composer } from "../components/Composer";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
-import symbol from "../assets/urca-symbol.svg";
+import symbol from "../assets/urca-symbol-azul.svg";
 
 export function Home() {
   const [alerts, setAlerts] = useState<Alert[]>([]);

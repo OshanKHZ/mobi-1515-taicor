@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { stopNotices } from "../api/client";
 import type { Notice } from "../api/types";
-import logo from "../assets/urca-logo.svg";
+import logo from "../assets/urca-logo-azul.svg";
 import { Icon } from "../components/Icon";
 
 // Página pública do ponto, aberta pelo QR code. Sem login.

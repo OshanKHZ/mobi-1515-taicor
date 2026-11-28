@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import shot from "../assets/central-mapa.jpg";
 import logo from "../assets/urca-logo.svg";
 import symbol from "../assets/urca-symbol.svg";
+import logoAzul from "../assets/urca-logo-azul.svg";
 import { Icon } from "../components/Icon";
 
 // Página de apresentação. Segue a estrutura e o ritmo visual do salte.app
@@ -274,7 +275,7 @@ export function Landing() {
 
       <footer className="rodape">
         <div className="caixa rodape-linha">
-          <img src={logo} alt="Urca" />
+          <img src={logoAzul} alt="Urca" />
           <span>Builders Day 1565 × Taicor · Dados: SMTR, Prefeitura do Rio de Janeiro</span>
         </div>
       </footer>
