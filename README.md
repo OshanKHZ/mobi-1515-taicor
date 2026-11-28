@@ -83,6 +83,8 @@ Os casos usam GPS, GTFS e passagens históricas fornecidos pela **SMTR, Prefeitu
 
 ### 371 no Malafaia
 
+Com o pacote oficial em `.references/builders-day-rio/mobilidade`, rode `just replay` após o setup e as migrations. O engine usa a reconstrução de passagens da organização e sinaliza um intervalo de pelo menos duas vezes a mediana dos intervalos anteriores, com pelo menos três passagens. Esse limiar é uma escolha para o piloto. A API preserva decisões anteriores ao repetir o replay.
+
 - **Entrada:** `caso-adicional/gps.jsonl.gz`, linha **371**, ponto **Malafaia**, sentido **Praça da República**, replay às **10h56**.
 - **Evidência conferida:** **12min05s sem passagem registrada**, frente a uma mediana recente de **4min56s** no mesmo ponto e sentido. A varredura usou os registros disponíveis naquele instante.
 

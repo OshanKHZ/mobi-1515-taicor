@@ -10,8 +10,12 @@ default:
 setup:
     "{{python}}" scripts/setup_env.py
     {{if path_exists(venv_python) == "true" { "echo Using existing .venv" } else { '"' + python + '"' + " -m venv .venv" } }}
-    "{{venv_python}}" -m pip install -r packages/server/requirements.txt
+    "{{venv_python}}" -m pip install -r packages/server/requirements.txt -r packages/engine/requirements.txt
 
 # Start the API with automatic reload
 dev:
     "{{venv_python}}" -m uvicorn main:app --app-dir packages/server --env-file .env --port 8765 --reload
+
+# Reconstruct the 371 signal and import it into the review queue
+replay:
+    "{{venv_python}}" packages/server/storage/import_signal.py --replay
