@@ -12,7 +12,7 @@ import { Icon } from "../components/Icon";
 
 const token = import.meta.env.VITE_MAPBOX_TOKEN as string | undefined;
 const map = (style: string, lon: number, lat: number, zoom: number, w: number, h: number, pitch = 0) =>
-  token ? `https://api.mapbox.com/styles/v1/mapbox/${style}/static/${lon},${lat},${zoom},0,${pitch}/${w}x${h}@2x?access_token=${token}` : "";
+  token ? `https://api.mapbox.com/styles/v1/mapbox/${style}/static/${lon},${lat},${zoom},0,${pitch}/${w}x${h}@2x?logo=false&attribution=false&access_token=${token}` : "";
 
 const IMG = {
   hero: map("dark-v11", -43.235, -22.905, 12.2, 1280, 800, 40),

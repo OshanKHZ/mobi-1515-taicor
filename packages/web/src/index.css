@@ -587,3 +587,6 @@ table.grid tbody tr:hover { background: #fafafa; }
 .fonte small { margin-left: auto; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .fonte i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(47, 168, 98, 0.14); }
 .fonte i.em-replay { background: var(--azul); box-shadow: 0 0 0 3px rgba(14, 122, 255, 0.14); }
+
+/* mapa sem marca d'água do provedor (projeto interno do hackathon) */
+.track-map .mapboxgl-ctrl-logo, .track-map .mapboxgl-ctrl-attrib { display: none !important; }
