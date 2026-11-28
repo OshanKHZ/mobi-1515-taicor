@@ -1,7 +1,6 @@
 // Planejador de trajeto com as linhas que a demonstração conhece:
 // a sequência de pontos de cada sentido (route-stops do engine, mais os
 // trajetos dos casos). Acha o caminho direto ou com uma baldeação.
-import routeStops from "../../engine/cases/route-stops.json";
 import demo from "./data/demo.json";
 import { norm } from "./pedidos";
 import { STOPS } from "./qr";
@@ -10,6 +9,10 @@ export interface Parada { id: string; name: string }
 interface Sentido { line: string; headsign: string; stops: Parada[] }
 export interface Perna { line: string; headsign: string; embarque: Parada; descida: Parada; paradas: number }
 export interface Trajeto { pernas: Perna[]; total: number }
+
+// Mesmo padrão do mock: lê do engine se o arquivo existir no build (no deploy
+// que só envia packages/web ele pode faltar, e então ficam só as linhas dos casos).
+const routeStops = Object.values(import.meta.glob("../../engine/cases/route-stops.json", { eager: true, import: "default" }))[0] ?? {};
 
 const SENTIDOS: Sentido[] = (() => {
   const out: Sentido[] = [];
