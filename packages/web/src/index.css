@@ -744,3 +744,8 @@ table.grid tbody tr:hover { background: #fafafa; }
 .dio.luz-dusk .dio-base { background: linear-gradient(180deg, #c89a7a, #8f6a5a 60%, #6d5049); }
 .dio .dio-base, .dio .dio-cloud { transition: background 1.2s, opacity 1.2s; }
 .dio.luz-night .dio-cloud { opacity: 0.25; }
+.q3d-list li:has(> button) { padding: 0; }
+.q3d-list li > button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 0; background: none; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.q3d-list li > button:hover { background: var(--hover); }
+.q3d-list li.first > button:hover { background: transparent; }
+.dio-bus { cursor: pointer; }

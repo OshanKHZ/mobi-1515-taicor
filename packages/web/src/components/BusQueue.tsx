@@ -82,7 +82,7 @@ function bus(c: [number, number], hd: number, u: number, first: boolean): Part[]
   ];
 }
 
-function Diorama({ lines, buses, hour }: { lines: Prepared[]; buses: Approaching[]; hour: number }) {
+function Diorama({ lines, buses, hour, selected, onSelect }: { lines: Prepared[]; buses: Approaching[]; hour: number; selected: string | null; onSelect: (id: string) => void }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const marks = useRef(new Map<string, { m: mapboxgl.Marker; tag: HTMLElement }>());
@@ -127,17 +127,17 @@ function Diorama({ lines, buses, hour }: { lines: Prepared[]; buses: Approaching
   useEffect(() => {
     const m = map.current;
     if (!m || !ready) return;
-    // Enquadra o ponto e o próximo ônibus (quando ele muda ou a cada 15 s), sem mexer na inclinação.
-    const first = buses[0];
-    if (first && first.meters < 3500 && (!fit.current || fit.current.id !== first.id || Date.now() - fit.current.at > 15000)) {
+    // Enquadra o ponto e o ônibus escolhido (por padrão o próximo), quando ele muda ou a cada 15 s.
+    const first = buses.find((b) => b.id === selected) ?? buses[0];
+    if (first && (first.id === selected || first.meters < 3500) && (!fit.current || fit.current.id !== first.id || Date.now() - fit.current.at > 15000)) {
       fit.current = { id: first.id, at: Date.now() };
       const b = new mapboxgl.LngLatBounds([L.stop[1], L.stop[0]], [L.stop[1], L.stop[0]]).extend([first.pos[1], first.pos[0]]);
       const cam = m.cameraForBounds(b, { padding: { top: 90, bottom: 50, left: 50, right: 50 }, bearing: m.getBearing(), pitch: m.getPitch() });
-      if (cam?.center) m.easeTo({ center: cam.center, zoom: Math.max(13.4, Math.min(16, cam.zoom ?? 14)), duration: 1200 });
+      if (cam?.center) m.easeTo({ center: cam.center, zoom: Math.max(11.5, Math.min(16, cam.zoom ?? 14)), duration: 1200 });
     }
     const draw = () => {
       const u = mpp(m);
-      const parts = [...shelter(L.stop, headingAt(L.shape, L.stopIdx), u), ...buses.flatMap((b, i) => bus(b.pos, b.heading, u, i === 0))];
+      const parts = [...shelter(L.stop, headingAt(L.shape, L.stopIdx), u), ...buses.flatMap((b) => bus(b.pos, b.heading, u, b.id === first?.id))];
       (m.getSource("models") as mapboxgl.GeoJSONSource | undefined)?.setData(fc(parts));
       const sc = shelterCenter(L.stop, headingAt(L.shape, L.stopIdx), u);
       pinRef.current?.setLngLat([sc[1], sc[0]]);
@@ -145,7 +145,7 @@ function Diorama({ lines, buses, hour }: { lines: Prepared[]; buses: Approaching
     draw();
     m.on("zoom", draw);
     const seen = new Set<string>();
-    buses.forEach((b, i) => {
+    buses.forEach((b) => {
       seen.add(b.id);
       let mk = marks.current.get(b.id);
       if (!mk) {
@@ -154,16 +154,17 @@ function Diorama({ lines, buses, hour }: { lines: Prepared[]; buses: Approaching
         inner.className = "dio-bus";
         inner.innerHTML = `<b>${b.line}</b><span></span>`;
         holder.appendChild(inner);
+        inner.onclick = () => onSelect(b.id);
         mk = { m: new mapboxgl.Marker({ element: holder, anchor: "bottom", offset: [0, -26] }).setLngLat([b.pos[1], b.pos[0]]).addTo(m), tag: inner };
         marks.current.set(b.id, mk);
       }
       mk.m.setLngLat([b.pos[1], b.pos[0]]);
-      mk.tag.classList.toggle("first", i === 0);
+      mk.tag.classList.toggle("first", b.id === first?.id);
       (mk.tag.querySelector("span") as HTMLElement).textContent = eta(b.seconds);
     });
     for (const [id, mk] of marks.current) if (!seen.has(id)) { mk.m.remove(); marks.current.delete(id); }
     return () => { m.off("zoom", draw); };
-  }, [buses, ready, L]);
+  }, [buses, ready, L, selected, onSelect]);
 
   useEffect(() => {
     const m = map.current;
@@ -191,6 +192,7 @@ export function BusQueue({ stopId, onQueue }: { stopId: string; onQueue?: (q: Ap
   const [start, setStart] = useState(0);
   const [span, setSpan] = useState(0);
   const [t, setT] = useState(0);
+  const [sel, setSel] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -232,14 +234,16 @@ export function BusQueue({ stopId, onQueue }: { stopId: string; onQueue?: (q: Ap
   return (
     <section className="q3d-wrap" aria-label="Próximos ônibus">
       <div className="q3d-head"><b>Próximos ônibus</b><span><i className="q3d-live" />{clock(start + t)}</span></div>
-      <Diorama lines={lines} buses={shown} hour={Number(new Date((start + t) * 1000).toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hour12: false }))} />
+      <Diorama lines={lines} buses={shown} selected={shown.some((b) => b.id === sel) ? sel : null} onSelect={setSel} hour={Number(new Date((start + t) * 1000).toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hour12: false }))} />
       <ol className="q3d-list">
         {shown.map((b, i) => (
-          <li key={b.id} className={i === 0 ? "first" : ""}>
-            <span className="q3d-n">{i + 1}º</span>
-            <span className="badge">{b.line}</span>
-            <span className="q3d-dir">sentido {b.direction}<small>a {km(b.meters)}</small></span>
-            <b>{eta(b.seconds)}</b>
+          <li key={b.id} className={(sel ? b.id === sel : i === 0) ? "first" : ""}>
+            <button onClick={() => setSel(b.id)} aria-pressed={sel ? b.id === sel : i === 0} aria-label={`Ver no mapa o ${b.line} que chega em ${eta(b.seconds)}`}>
+              <span className="q3d-n">{i + 1}º</span>
+              <span className="badge">{b.line}</span>
+              <span className="q3d-dir">sentido {b.direction}<small>a {km(b.meters)}</small></span>
+              <b>{eta(b.seconds)}</b>
+            </button>
           </li>
         ))}
         {!shown.length ? <li className="empty-li">Nenhum ônibus destas linhas a caminho agora.</li> : null}
