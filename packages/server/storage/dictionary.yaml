@@ -1,0 +1,61 @@
+tables:
+  public.alerts:
+    description: Alertas operacionais encaminhados para investigação e revisão humana.
+    grain: Uma linha por alerta.
+    columns:
+      id:
+        description: Identificador estável do alerta.
+      line:
+        description: Linha de ônibus observada.
+      direction:
+        description: Sentido da viagem.
+      stop_id:
+        description: Identificador do ponto afetado.
+      stop_name:
+        description: Nome do ponto afetado exibido ao público.
+      observed_time:
+        description: Horário em que a observação foi feita.
+      gap_seconds:
+        description: Tempo em segundos desde a última passagem registrada no ponto.
+      median_seconds:
+        description: Mediana dos intervalos entre passagens usados como referência, em segundos.
+      proposal:
+        description: Texto do aviso proposto para revisão.
+      status:
+        description: Situação do alerta na revisão.
+      message:
+        description: Texto do aviso público após a aprovação.
+      reviewed_at:
+        description: Data e hora em que a pessoa responsável registrou a decisão.
+      evidence:
+        description: Observações que fundamentam o alerta, armazenadas em formato estruturado.
+      investigation:
+        description: Resultado e justificativa da investigação mais recente.
+      proposal_version:
+        description: Versão da proposta que a pessoa responsável deve informar ao registrar a decisão.
+
+  public.alert_events:
+    description: Histórico de alterações dos alertas para fins de auditoria.
+    grain: Uma linha por evento registrado no histórico de um alerta.
+    columns:
+      id:
+        description: Número sequencial do evento gerado pelo banco de dados.
+      alert_id:
+        description: Identificador do alerta no momento do evento.
+      occurred_at:
+        description: Data e hora em que o banco de dados registrou o evento.
+      event:
+        description: Tipo de alteração registrada.
+      actor:
+        description: Identificação do responsável pela alteração, como a ingestão de dados, o agente ou a equipe de revisão.
+      request_id:
+        description: Identificador que permite relacionar o evento à requisição de origem, quando disponível.
+      snapshot:
+        description: Estado do alerta imediatamente após a alteração.
+
+  public.schema_migrations:
+    description: Versões das migrações já aplicadas ao banco de dados.
+    grain: Uma linha por versão de migração aplicada.
+    columns:
+      version:
+        description: Prefixo numérico do arquivo SQL da migração aplicada.

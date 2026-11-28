@@ -26,3 +26,11 @@ reset:
 # Apply migrations and load idempotent development data
 seed:
     "{{venv_python}}" packages/server/storage/init_db.py --seed-dev
+
+# Apply migrations and load the development case into a dedicated preview database
+prepare-preview:
+    "{{venv_python}}" packages/server/storage/init_db.py --prompt-dsn --seed-dev
+
+# Verify the data dictionary against PostgreSQL
+check:
+    "{{venv_python}}" packages/server/storage/check_dictionary.py
