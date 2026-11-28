@@ -1,8 +1,8 @@
 # Central de Mobilidade
 
-[![Vídeo de apresentação da Urca](video/apresentacao-60s/poster.jpg)](video/apresentacao-60s/urca-apresentacao.mp4)
+<a href="https://youtu.be/XsXgk00W4B8"><img src="video/apresentacao-60s/poster.jpg" alt="Assista ao vídeo de apresentação da Urca no YouTube" width="100%"></a>
 
-**▶ [Assista ao vídeo de apresentação da Urca](video/apresentacao-60s/urca-apresentacao.mp4)** (1min22s, PT-BR). Como foi feito e como regerar: [video/apresentacao-60s](video/apresentacao-60s/README.md).
+**▶ [Assista ao vídeo de apresentação da Urca no YouTube](https://youtu.be/XsXgk00W4B8)** (1min22s, PT-BR). Como foi feito e como regerar: [video/apresentacao-60s](video/apresentacao-60s/README.md).
 
 Um ponto no mapa mostra onde o ônibus estava. Para quem espera na parada, a informação que muda a viagem é **quando vale continuar esperando e o que fazer se a conexão ficar em risco**. Para a equipe da central, publicar essa informação exige juntar posição, sentido, histórico de passagens e qualidade do sinal. Uma lacuna no GPS, por exemplo, pode esconder um ônibus que já está chegando.
 
