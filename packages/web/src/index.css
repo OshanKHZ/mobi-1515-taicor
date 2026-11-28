@@ -30,8 +30,8 @@ p { margin: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* estrutura */
-.app { display: flex; min-height: 100%; }
-.side { flex: 0 0 228px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+.app { display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
+.side { flex: 0 0 228px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; height: 100%; }
 .side-top { padding: 10px 10px 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
 .brand { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px; margin-bottom: 4px; font-weight: 500; }
 .brand-mark { width: 18px; height: 18px; border-radius: 50%; background: var(--text); color: #fff; display: grid; place-items: center; }
@@ -54,8 +54,8 @@ p { margin: 0; }
 .promo small { color: var(--muted); font-size: 12px; }
 .chips { display: flex; gap: 4px; flex-wrap: wrap; }
 
-.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.topbar { display: flex; justify-content: space-between; align-items: center; height: 36px; padding: 0 12px; position: sticky; top: 0; background: var(--bg); z-index: 2; }
+.main { flex: 1; min-width: 0; height: 100%; overflow-y: auto; display: flex; flex-direction: column; }
+.topbar { display: flex; justify-content: space-between; align-items: center; flex: none; height: 36px; padding: 0 12px; position: sticky; top: 0; background: var(--bg); z-index: 2; }
 .crumb { display: flex; align-items: center; gap: 6px; font-weight: 500; }
 .top-actions { display: flex; align-items: center; gap: 6px; }
 .status { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; margin-right: 6px; }
@@ -200,7 +200,7 @@ table.grid tbody tr:hover { background: #fafafa; }
 .pill-s.red { background: #fdecea; color: #b42318; }
 
 /* acompanhamento no mapa */
-.track { flex: 1; display: flex; gap: 12px; padding: 0 12px 12px; min-height: 0; height: calc(100vh - 36px); }
+.track { flex: 1; display: flex; gap: 12px; padding: 0 12px 12px; min-height: 0; }
 .track-list { flex: 0 0 272px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; }
 .track-list h1 { margin: 6px 2px 2px; font-size: 15px; font-weight: 600; }
 .tcard { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; text-align: left; box-shadow: var(--shadow); }
