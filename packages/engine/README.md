@@ -53,3 +53,7 @@ Reconstrói as passagens no ponto com o GPS disponível no replay (10h56), compa
 Nas passagens de 21/11, procura a primeira chegada da 898 na Estação Santa Cruz :: Norte que perdeu a 809 por até 5 min e ficaria 10+ min esperando a próxima. Resultado: 898 chegou **85 s** depois da 809; próxima 809 em **1.096 s** (18min16s). O GTFS confirma que o traçado da 898 passa por Antônio Gomide depois do ponto, então a alternativa é continuar na 898 (chega 11h16, contra 11h35 esperando a próxima 809).
 
 `wait_vs_transfer(case, minutos)` segura a 809 no ponto: com 3 min a baldeação funciona e cada pessoa que troca ganha **1.001 s** (16min41s); o custo é 3 min para quem já está na 809, então uma baldeação compensa até **5,6** passageiros a bordo. A saída da 809 é referência explícita da simulação (o GTFS só traz frequência: 3.600 s nesse horário de sábado, bem acima dos ~19 min observados). Quantas pessoas trocariam de ônibus é desconhecido.
+
+## Casos materializados para a API
+
+`just cases` recalcula `cases/caso-371-malafaia.json`, `cases/caso-898-809-santa-cruz.json` e `cases/arrivals-3053O00008C0.json` (próximas 371 no Malafaia às 10h56, só ônibus antes do ponto). A API lê esses arquivos; `engine/simulate.py` não tem dependências para a API importar sem numpy.

@@ -19,3 +19,7 @@ dev:
 # Download the official Builders Day data into .references/
 data:
     "{{venv_python}}" scripts/fetch_data.py
+
+# Recompute the materialized demo cases served by the API
+cases:
+    cd packages/engine && "../../{{venv_python}}" -m engine.detect_headway && "../../{{venv_python}}" -m engine.connection && "../../{{venv_python}}" -m engine.arrivals
