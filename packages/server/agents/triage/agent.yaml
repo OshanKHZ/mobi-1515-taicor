@@ -1,0 +1,9 @@
+name: triage
+model:
+  provider: groq
+  id: qwen/qwen3.8-27b
+  temperature: 0.2
+limits:
+  max_turns: 8
+  timeout_seconds: 12
+  max_output_tokens: 1600

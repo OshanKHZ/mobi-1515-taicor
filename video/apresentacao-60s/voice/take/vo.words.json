@@ -1,0 +1,1101 @@
+{
+  "source": "vo.wav",
+  "duration": 79.796,
+  "language": "pt",
+  "model": "align-tts",
+  "method": "tts",
+  "words": [
+    {
+      "text": "Na",
+      "start": 0.36,
+      "end": 0.482,
+      "type": "word"
+    },
+    {
+      "text": "parada,",
+      "start": 0.64,
+      "end": 1.054,
+      "type": "word"
+    },
+    {
+      "text": "o",
+      "start": 1.207,
+      "end": 1.237,
+      "type": "word"
+    },
+    {
+      "text": "que",
+      "start": 1.36,
+      "end": 1.45,
+      "type": "word"
+    },
+    {
+      "text": "importa",
+      "start": 1.469,
+      "end": 2.096,
+      "type": "word"
+    },
+    {
+      "text": "não",
+      "start": 2.21,
+      "end": 2.588,
+      "type": "word"
+    },
+    {
+      "text": "é",
+      "start": 2.635,
+      "end": 2.708,
+      "type": "word"
+    },
+    {
+      "text": "só",
+      "start": 2.799,
+      "end": 2.969,
+      "type": "word"
+    },
+    {
+      "text": "onde",
+      "start": 2.996,
+      "end": 3.282,
+      "type": "word"
+    },
+    {
+      "text": "o",
+      "start": 3.313,
+      "end": 3.343,
+      "type": "word"
+    },
+    {
+      "text": "ônibus",
+      "start": 3.384,
+      "end": 3.714,
+      "type": "word"
+    },
+    {
+      "text": "estava.",
+      "start": 3.72,
+      "end": 4.28,
+      "type": "word"
+    },
+    {
+      "text": "É",
+      "start": 4.57,
+      "end": 4.61,
+      "type": "word"
+    },
+    {
+      "text": "saber",
+      "start": 4.646,
+      "end": 4.97,
+      "type": "word"
+    },
+    {
+      "text": "se",
+      "start": 5.017,
+      "end": 5.087,
+      "type": "word"
+    },
+    {
+      "text": "vale",
+      "start": 5.193,
+      "end": 5.56,
+      "type": "word"
+    },
+    {
+      "text": "continuar",
+      "start": 5.598,
+      "end": 6.142,
+      "type": "word"
+    },
+    {
+      "text": "esperando —",
+      "start": 6.167,
+      "end": 6.764,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 6.99,
+      "end": 7.045,
+      "type": "word"
+    },
+    {
+      "text": "o",
+      "start": 7.058,
+      "end": 7.089,
+      "type": "word"
+    },
+    {
+      "text": "que",
+      "start": 7.169,
+      "end": 7.441,
+      "type": "word"
+    },
+    {
+      "text": "fazer",
+      "start": 7.532,
+      "end": 8.014,
+      "type": "word"
+    },
+    {
+      "text": "se",
+      "start": 8.046,
+      "end": 8.375,
+      "type": "word"
+    },
+    {
+      "text": "a",
+      "start": 8.433,
+      "end": 8.472,
+      "type": "word"
+    },
+    {
+      "text": "conexão",
+      "start": 8.497,
+      "end": 9.069,
+      "type": "word"
+    },
+    {
+      "text": "ficar",
+      "start": 9.145,
+      "end": 9.513,
+      "type": "word"
+    },
+    {
+      "text": "em",
+      "start": 9.537,
+      "end": 9.623,
+      "type": "word"
+    },
+    {
+      "text": "risco.",
+      "start": 9.673,
+      "end": 10.15,
+      "type": "word"
+    },
+    {
+      "text": "Urca",
+      "start": 10.68,
+      "end": 11.047,
+      "type": "word"
+    },
+    {
+      "text": "cuida",
+      "start": 11.2,
+      "end": 11.606,
+      "type": "word"
+    },
+    {
+      "text": "dessa",
+      "start": 11.651,
+      "end": 11.944,
+      "type": "word"
+    },
+    {
+      "text": "decisão.",
+      "start": 11.989,
+      "end": 12.48,
+      "type": "word"
+    },
+    {
+      "text": "O",
+      "start": 12.81,
+      "end": 12.944,
+      "type": "word"
+    },
+    {
+      "text": "nome",
+      "start": 12.991,
+      "end": 13.227,
+      "type": "word"
+    },
+    {
+      "text": "vem",
+      "start": 13.351,
+      "end": 13.543,
+      "type": "word"
+    },
+    {
+      "text": "da",
+      "start": 13.568,
+      "end": 13.619,
+      "type": "word"
+    },
+    {
+      "text": "ideia",
+      "start": 13.645,
+      "end": 14.154,
+      "type": "word"
+    },
+    {
+      "text": "de",
+      "start": 14.193,
+      "end": 14.281,
+      "type": "word"
+    },
+    {
+      "text": "segurança",
+      "start": 14.36,
+      "end": 15.029,
+      "type": "word"
+    },
+    {
+      "text": "de",
+      "start": 15.107,
+      "end": 15.208,
+      "type": "word"
+    },
+    {
+      "text": "um",
+      "start": 15.258,
+      "end": 15.368,
+      "type": "word"
+    },
+    {
+      "text": "bairro",
+      "start": 15.426,
+      "end": 15.776,
+      "type": "word"
+    },
+    {
+      "text": "do",
+      "start": 15.813,
+      "end": 15.968,
+      "type": "word"
+    },
+    {
+      "text": "Rio:",
+      "start": 16.024,
+      "end": 16.25,
+      "type": "word"
+    },
+    {
+      "text": "clareza,",
+      "start": 16.59,
+      "end": 17.32,
+      "type": "word"
+    },
+    {
+      "text": "cuidado",
+      "start": 17.52,
+      "end": 18.404,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 18.456,
+      "end": 18.516,
+      "type": "word"
+    },
+    {
+      "text": "orientação",
+      "start": 18.538,
+      "end": 19.196,
+      "type": "word"
+    },
+    {
+      "text": "no",
+      "start": 19.221,
+      "end": 19.271,
+      "type": "word"
+    },
+    {
+      "text": "momento",
+      "start": 19.297,
+      "end": 19.675,
+      "type": "word"
+    },
+    {
+      "text": "certo.",
+      "start": 19.758,
+      "end": 20.345,
+      "type": "word"
+    },
+    {
+      "text": "A",
+      "start": 20.486,
+      "end": 20.531,
+      "type": "word"
+    },
+    {
+      "text": "central",
+      "start": 20.58,
+      "end": 21.206,
+      "type": "word"
+    },
+    {
+      "text": "junta",
+      "start": 21.272,
+      "end": 21.594,
+      "type": "word"
+    },
+    {
+      "text": "GPS,",
+      "start": 21.651,
+      "end": 22.485,
+      "type": "word"
+    },
+    {
+      "text": "histórico",
+      "start": 22.615,
+      "end": 23.404,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 23.47,
+      "end": 23.53,
+      "type": "word"
+    },
+    {
+      "text": "qualidade",
+      "start": 23.553,
+      "end": 24.131,
+      "type": "word"
+    },
+    {
+      "text": "do",
+      "start": 24.168,
+      "end": 24.235,
+      "type": "word"
+    },
+    {
+      "text": "sinal.",
+      "start": 24.26,
+      "end": 24.59,
+      "type": "word"
+    },
+    {
+      "text": "O",
+      "start": 24.76,
+      "end": 24.79,
+      "type": "word"
+    },
+    {
+      "text": "motor",
+      "start": 24.838,
+      "end": 25.139,
+      "type": "word"
+    },
+    {
+      "text": "estima",
+      "start": 25.164,
+      "end": 25.625,
+      "type": "word"
+    },
+    {
+      "text": "a",
+      "start": 25.663,
+      "end": 25.708,
+      "type": "word"
+    },
+    {
+      "text": "chegada",
+      "start": 25.757,
+      "end": 26.5,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 26.57,
+      "end": 26.63,
+      "type": "word"
+    },
+    {
+      "text": "aponta",
+      "start": 26.66,
+      "end": 27.12,
+      "type": "word"
+    },
+    {
+      "text": "ocorrências.",
+      "start": 27.142,
+      "end": 27.998,
+      "type": "word"
+    },
+    {
+      "text": "Um",
+      "start": 28.5,
+      "end": 28.612,
+      "type": "word"
+    },
+    {
+      "text": "agente",
+      "start": 28.637,
+      "end": 29.194,
+      "type": "word"
+    },
+    {
+      "text": "investiga",
+      "start": 29.283,
+      "end": 30.258,
+      "type": "word"
+    },
+    {
+      "text": "as",
+      "start": 30.342,
+      "end": 30.418,
+      "type": "word"
+    },
+    {
+      "text": "evidências.",
+      "start": 30.444,
+      "end": 31.3,
+      "type": "word"
+    },
+    {
+      "text": "A",
+      "start": 31.536,
+      "end": 31.581,
+      "type": "word"
+    },
+    {
+      "text": "equipe",
+      "start": 31.59,
+      "end": 32.129,
+      "type": "word"
+    },
+    {
+      "text": "revisa —",
+      "start": 32.16,
+      "end": 32.788,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 33.0,
+      "end": 33.096,
+      "type": "word"
+    },
+    {
+      "text": "só",
+      "start": 33.14,
+      "end": 33.285,
+      "type": "word"
+    },
+    {
+      "text": "então",
+      "start": 33.32,
+      "end": 33.728,
+      "type": "word"
+    },
+    {
+      "text": "o",
+      "start": 33.757,
+      "end": 33.787,
+      "type": "word"
+    },
+    {
+      "text": "aviso",
+      "start": 33.806,
+      "end": 34.2,
+      "type": "word"
+    },
+    {
+      "text": "chega",
+      "start": 34.33,
+      "end": 34.602,
+      "type": "word"
+    },
+    {
+      "text": "ao",
+      "start": 34.627,
+      "end": 34.676,
+      "type": "word"
+    },
+    {
+      "text": "passageiro.",
+      "start": 34.709,
+      "end": 35.68,
+      "type": "word"
+    },
+    {
+      "text": "No",
+      "start": 35.94,
+      "end": 36.047,
+      "type": "word"
+    },
+    {
+      "text": "Malafaia,",
+      "start": 36.081,
+      "end": 36.812,
+      "type": "word"
+    },
+    {
+      "text": "a",
+      "start": 36.93,
+      "end": 36.96,
+      "type": "word"
+    },
+    {
+      "text": "linha",
+      "start": 37.08,
+      "end": 37.47,
+      "type": "word"
+    },
+    {
+      "text": "trezentos",
+      "start": 37.502,
+      "end": 38.123,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 38.13,
+      "end": 38.182,
+      "type": "word"
+    },
+    {
+      "text": "setenta",
+      "start": 38.248,
+      "end": 38.906,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 38.96,
+      "end": 38.99,
+      "type": "word"
+    },
+    {
+      "text": "um",
+      "start": 39.007,
+      "end": 39.206,
+      "type": "word"
+    },
+    {
+      "text": "no",
+      "start": 39.264,
+      "end": 39.32,
+      "type": "word"
+    },
+    {
+      "text": "sentido",
+      "start": 39.673,
+      "end": 40.192,
+      "type": "word"
+    },
+    {
+      "text": "Praça",
+      "start": 40.276,
+      "end": 40.648,
+      "type": "word"
+    },
+    {
+      "text": "da",
+      "start": 40.684,
+      "end": 40.743,
+      "type": "word"
+    },
+    {
+      "text": "República",
+      "start": 40.791,
+      "end": 41.661,
+      "type": "word"
+    },
+    {
+      "text": "já",
+      "start": 41.84,
+      "end": 41.976,
+      "type": "word"
+    },
+    {
+      "text": "ia",
+      "start": 42.018,
+      "end": 42.172,
+      "type": "word"
+    },
+    {
+      "text": "doze",
+      "start": 42.291,
+      "end": 42.646,
+      "type": "word"
+    },
+    {
+      "text": "minutos",
+      "start": 42.693,
+      "end": 43.074,
+      "type": "word"
+    },
+    {
+      "text": "sem",
+      "start": 43.118,
+      "end": 43.25,
+      "type": "word"
+    },
+    {
+      "text": "passar.",
+      "start": 43.31,
+      "end": 43.85,
+      "type": "word"
+    },
+    {
+      "text": "A",
+      "start": 44.32,
+      "end": 44.356,
+      "type": "word"
+    },
+    {
+      "text": "mediana",
+      "start": 44.43,
+      "end": 44.928,
+      "type": "word"
+    },
+    {
+      "text": "recente",
+      "start": 44.968,
+      "end": 45.641,
+      "type": "word"
+    },
+    {
+      "text": "era",
+      "start": 45.728,
+      "end": 46.008,
+      "type": "word"
+    },
+    {
+      "text": "cerca",
+      "start": 46.085,
+      "end": 46.442,
+      "type": "word"
+    },
+    {
+      "text": "de",
+      "start": 46.469,
+      "end": 46.572,
+      "type": "word"
+    },
+    {
+      "text": "cinco.",
+      "start": 46.668,
+      "end": 47.05,
+      "type": "word"
+    },
+    {
+      "text": "A",
+      "start": 47.39,
+      "end": 47.529,
+      "type": "word"
+    },
+    {
+      "text": "Urca",
+      "start": 47.587,
+      "end": 47.808,
+      "type": "word"
+    },
+    {
+      "text": "investiga,",
+      "start": 47.833,
+      "end": 48.811,
+      "type": "word"
+    },
+    {
+      "text": "a",
+      "start": 48.9,
+      "end": 49.008,
+      "type": "word"
+    },
+    {
+      "text": "pessoa",
+      "start": 49.07,
+      "end": 49.456,
+      "type": "word"
+    },
+    {
+      "text": "aprova",
+      "start": 49.491,
+      "end": 50.026,
+      "type": "word"
+    },
+    {
+      "text": "o",
+      "start": 50.062,
+      "end": 50.098,
+      "type": "word"
+    },
+    {
+      "text": "aviso —",
+      "start": 50.128,
+      "end": 50.68,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 50.81,
+      "end": 51.12,
+      "type": "word"
+    },
+    {
+      "text": "quem",
+      "start": 51.195,
+      "end": 51.468,
+      "type": "word"
+    },
+    {
+      "text": "espera",
+      "start": 51.492,
+      "end": 51.774,
+      "type": "word"
+    },
+    {
+      "text": "no",
+      "start": 51.801,
+      "end": 51.87,
+      "type": "word"
+    },
+    {
+      "text": "ponto",
+      "start": 51.97,
+      "end": 52.292,
+      "type": "word"
+    },
+    {
+      "text": "vê",
+      "start": 52.388,
+      "end": 52.626,
+      "type": "word"
+    },
+    {
+      "text": "a",
+      "start": 52.659,
+      "end": 52.689,
+      "type": "word"
+    },
+    {
+      "text": "orientação",
+      "start": 52.708,
+      "end": 53.318,
+      "type": "word"
+    },
+    {
+      "text": "na",
+      "start": 53.355,
+      "end": 53.43,
+      "type": "word"
+    },
+    {
+      "text": "hora.",
+      "start": 53.477,
+      "end": 53.81,
+      "type": "word"
+    },
+    {
+      "text": "Em",
+      "start": 54.64,
+      "end": 54.727,
+      "type": "word"
+    },
+    {
+      "text": "Santa",
+      "start": 54.797,
+      "end": 55.061,
+      "type": "word"
+    },
+    {
+      "text": "Cruz,",
+      "start": 55.14,
+      "end": 55.476,
+      "type": "word"
+    },
+    {
+      "text": "a",
+      "start": 55.66,
+      "end": 55.69,
+      "type": "word"
+    },
+    {
+      "text": "conexão",
+      "start": 55.741,
+      "end": 56.481,
+      "type": "word"
+    },
+    {
+      "text": "oitocentos",
+      "start": 56.522,
+      "end": 57.228,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 57.285,
+      "end": 57.315,
+      "type": "word"
+    },
+    {
+      "text": "noventa",
+      "start": 57.341,
+      "end": 57.84,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 57.887,
+      "end": 57.922,
+      "type": "word"
+    },
+    {
+      "text": "oito",
+      "start": 57.97,
+      "end": 58.36,
+      "type": "word"
+    },
+    {
+      "text": "para",
+      "start": 58.62,
+      "end": 58.817,
+      "type": "word"
+    },
+    {
+      "text": "oitocentos",
+      "start": 58.842,
+      "end": 59.582,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 59.638,
+      "end": 59.693,
+      "type": "word"
+    },
+    {
+      "text": "nove",
+      "start": 59.738,
+      "end": 60.051,
+      "type": "word"
+    },
+    {
+      "text": "fica",
+      "start": 60.12,
+      "end": 60.303,
+      "type": "word"
+    },
+    {
+      "text": "em",
+      "start": 60.329,
+      "end": 60.433,
+      "type": "word"
+    },
+    {
+      "text": "risco.",
+      "start": 60.48,
+      "end": 60.83,
+      "type": "word"
+    },
+    {
+      "text": "A",
+      "start": 61.09,
+      "end": 61.18,
+      "type": "word"
+    },
+    {
+      "text": "simulação",
+      "start": 61.279,
+      "end": 61.775,
+      "type": "word"
+    },
+    {
+      "text": "mostra:",
+      "start": 61.837,
+      "end": 62.41,
+      "type": "word"
+    },
+    {
+      "text": "continuar",
+      "start": 62.58,
+      "end": 63.232,
+      "type": "word"
+    },
+    {
+      "text": "na",
+      "start": 63.257,
+      "end": 63.307,
+      "type": "word"
+    },
+    {
+      "text": "oitocentos",
+      "start": 63.331,
+      "end": 64.092,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 64.138,
+      "end": 64.175,
+      "type": "word"
+    },
+    {
+      "text": "noventa",
+      "start": 64.2,
+      "end": 64.665,
+      "type": "word"
+    },
+    {
+      "text": "e",
+      "start": 64.713,
+      "end": 64.745,
+      "type": "word"
+    },
+    {
+      "text": "oito",
+      "start": 64.792,
+      "end": 65.144,
+      "type": "word"
+    },
+    {
+      "text": "até",
+      "start": 65.199,
+      "end": 65.315,
+      "type": "word"
+    },
+    {
+      "text": "Antônio",
+      "start": 65.339,
+      "end": 65.739,
+      "type": "word"
+    },
+    {
+      "text": "Gomide",
+      "start": 65.775,
+      "end": 66.341,
+      "type": "word"
+    },
+    {
+      "text": "pode",
+      "start": 66.37,
+      "end": 66.873,
+      "type": "word"
+    },
+    {
+      "text": "economizar",
+      "start": 66.98,
+      "end": 67.546,
+      "type": "word"
+    },
+    {
+      "text": "mais",
+      "start": 67.596,
+      "end": 67.72,
+      "type": "word"
+    },
+    {
+      "text": "de",
+      "start": 67.746,
+      "end": 67.822,
+      "type": "word"
+    },
+    {
+      "text": "dezesseis",
+      "start": 67.854,
+      "end": 68.36,
+      "type": "word"
+    },
+    {
+      "text": "minutos.",
+      "start": 68.397,
+      "end": 68.91,
+      "type": "word"
+    },
+    {
+      "text": "Prever.",
+      "start": 69.4,
+      "end": 69.96,
+      "type": "word"
+    },
+    {
+      "text": "Detectar.",
+      "start": 70.446,
+      "end": 71.39,
+      "type": "word"
+    },
+    {
+      "text": "Investigar.",
+      "start": 71.64,
+      "end": 72.4,
+      "type": "word"
+    },
+    {
+      "text": "Decidir.",
+      "start": 72.73,
+      "end": 73.43,
+      "type": "word"
+    },
+    {
+      "text": "Avisar.",
+      "start": 73.68,
+      "end": 74.33,
+      "type": "word"
+    },
+    {
+      "text": "Urca.",
+      "start": 74.66,
+      "end": 75.145,
+      "type": "word"
+    },
+    {
+      "text": "Informação",
+      "start": 75.5,
+      "end": 76.298,
+      "type": "word"
+    },
+    {
+      "text": "que",
+      "start": 76.33,
+      "end": 76.438,
+      "type": "word"
+    },
+    {
+      "text": "muda",
+      "start": 76.516,
+      "end": 76.72,
+      "type": "word"
+    },
+    {
+      "text": "a",
+      "start": 76.752,
+      "end": 76.843,
+      "type": "word"
+    },
+    {
+      "text": "viagem —",
+      "start": 76.905,
+      "end": 77.43,
+      "type": "word"
+    },
+    {
+      "text": "no",
+      "start": 77.54,
+      "end": 77.785,
+      "type": "word"
+    },
+    {
+      "text": "ponto",
+      "start": 77.9,
+      "end": 78.18,
+      "type": "word"
+    },
+    {
+      "text": "certo,",
+      "start": 78.271,
+      "end": 78.79,
+      "type": "word"
+    },
+    {
+      "text": "na",
+      "start": 78.91,
+      "end": 79.04,
+      "type": "word"
+    },
+    {
+      "text": "hora",
+      "start": 79.065,
+      "end": 79.286,
+      "type": "word"
+    },
+    {
+      "text": "certa.",
+      "start": 79.354,
+      "end": 79.763,
+      "type": "word"
+    }
+  ]
+}

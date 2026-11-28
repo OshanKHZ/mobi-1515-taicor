@@ -5,10 +5,16 @@ import type { Alert } from "../api/types";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { Stepper } from "../components/Stepper";
-import { statusOf, stepsDone } from "../state";
+import { severity, statusOf, stepsDone } from "../state";
 import { minutes } from "../format";
 
 type Tab = "all" | "pending" | "done";
+type Sort = "grave" | "recente" | "linha";
+const SORTS: { id: Sort; label: string }[] = [
+  { id: "grave", label: "Mais grave" },
+  { id: "recente", label: "Mais recente" },
+  { id: "linha", label: "Linha" },
+];
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "all", label: "Todos", icon: "doc" },
   { id: "pending", label: "Pendentes", icon: "warn" },
@@ -20,14 +26,18 @@ export function Cases() {
   const [error, setError] = useState("");
   const [tab, setTab] = useState<Tab>("all");
   const [q, setQ] = useState("");
+  const [sort, setSort] = useState<Sort>("grave");
   useEffect(() => { listAlerts().then(setAlerts).catch((e) => setError(String(e.message ?? e))); }, []);
   const rows = useMemo(() => {
     const t = q.trim().toLowerCase();
     return (alerts ?? [])
       .filter((a) => tab === "all" || (tab === "pending" ? a.status === "pending" : a.status !== "pending"))
       .filter((a) => !t || `${a.line} ${a.stop_name} ${a.direction}`.toLowerCase().includes(t))
-      .sort((a, b) => b.gap_seconds / b.median_seconds - a.gap_seconds / a.median_seconds);
-  }, [alerts, tab, q]);
+      .sort((a, b) =>
+        sort === "recente" ? b.replay_time.localeCompare(a.replay_time)
+        : sort === "linha" ? a.line.localeCompare(b.line, "pt-BR", { numeric: true })
+        : severity(b) - severity(a));
+  }, [alerts, tab, q, sort]);
   const pending = (alerts ?? []).filter((a) => a.status === "pending").length;
   return (
     <Shell title="Casos" pending={pending}>
@@ -43,8 +53,10 @@ export function Cases() {
         <div className="filters">
           <label className="field"><Icon name="search" size={13} stroke={2.2} /><span className="sr">Buscar</span>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar linha, ponto ou sentido" /></label>
-          <span className="chip dark">Replay de sábado</span>
-          <span className="chip">Mais grave primeiro</span>
+          <div className="seg" role="group" aria-label="Ordenar">
+            {SORTS.map((o) => <button key={o.id} aria-pressed={sort === o.id} className={sort === o.id ? "on" : ""} onClick={() => setSort(o.id)}>{o.label}</button>)}
+          </div>
+          <span className="filters-info"><Icon name="play" size={11} />Replay de sábado · {rows.length} {rows.length === 1 ? "caso" : "casos"}</span>
         </div>
         {error ? <p className="empty">Não foi possível carregar. {error}</p> : null}
         {!alerts && !error ? [0, 1, 2, 3].map((i) => <div key={i} className="skel skel-row" aria-hidden="true" />) : null}
@@ -60,8 +72,8 @@ export function Cases() {
                     <td><strong>{a.line}</strong></td>
                     <td><Stepper done={stepsDone(a)} /></td>
                     <td><span className={"pill-s " + st.tone}><i />{st.label}</span></td>
-                    <td>{minutes(a.gap_seconds)}</td>
-                    <td style={{ color: "var(--muted)" }}>{minutes(a.median_seconds)}</td>
+                    <td>{a.gap_seconds != null ? minutes(a.gap_seconds) : "Conexão"}</td>
+                    <td style={{ color: "var(--muted)" }}>{a.median_seconds != null ? minutes(a.median_seconds) : "—"}</td>
                     <td>{a.stop_name}</td>
                     <td style={{ color: "var(--muted)" }}>{a.direction}</td>
                     <td style={{ color: "var(--muted)" }}>{a.replay_time.slice(0, 5)}</td>

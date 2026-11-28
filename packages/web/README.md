@@ -12,7 +12,8 @@ npm run build
 
 | Rota | Tela |
 | --- | --- |
-| `/` | Início: campo de pergunta e sugestões de casos |
+| `/` | Página de apresentação do produto |
+| `/central` | Início da Central: campo de pergunta e sugestões de casos |
 | `/decidir` | Fila de casos pendentes, do mais grave para o menos grave |
 | `/caso/:id` | Caso em andamento: passos dos agentes, rascunho do aviso e decisão |
 | `/mapa` | Acompanhamento: um alfinete por caso; ao abrir, traçado, trecho sem ônibus, pontos, ônibus, replay animado dos 20 minutos anteriores, prédios em 3D e voo até o ponto |

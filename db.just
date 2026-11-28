@@ -22,3 +22,7 @@ migrate:
 [confirm("Reset local alerts and review decisions?")]
 reset:
     "{{venv_python}}" packages/server/storage/init_db.py --reset-local
+
+# Set the demo reviewer password after migrations
+demo-user:
+    "{{venv_python}}" packages/server/storage/provision_demo.py

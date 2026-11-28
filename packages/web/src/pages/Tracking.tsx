@@ -3,7 +3,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { alertGeo, alertReplay, listAlerts } from "../api/client";
-import type { Alert, Geo, Replay } from "../api/types";
+import { isHeadway, type Geo, type HeadwayAlert, type Replay } from "../api/types";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { minutes } from "../format";
@@ -58,8 +58,8 @@ function setupLayers(m: mapboxgl.Map, dark: boolean) {
   }
   m.addLayer({ id: "after-casing", type: "line", source: "after", layout: round, paint: { "line-color": casing, "line-width": 8 } });
   m.addLayer({ id: "before-casing", type: "line", source: "before", layout: round, paint: { "line-color": casing, "line-width": 9 } });
-  m.addLayer({ id: "after", type: "line", source: "after", layout: round, paint: { "line-color": dark ? "#5b78b8" : "#a9c0ee", "line-width": 4 } });
-  m.addLayer({ id: "before", type: "line", source: "before", layout: round, paint: { "line-color": dark ? "#5b8cff" : "#1d4ed8", "line-width": 5 } });
+  m.addLayer({ id: "after", type: "line", source: "after", layout: round, paint: { "line-color": dark ? "#3d6fb8" : "#9fcaff", "line-width": 4 } });
+  m.addLayer({ id: "before", type: "line", source: "before", layout: round, paint: { "line-color": dark ? "#52a0ff" : "#0e7aff", "line-width": 5 } });
   m.addLayer({ id: "gap-glow", type: "line", source: "gap", layout: round, paint: { "line-color": "#e8672c", "line-width": 16, "line-opacity": 0.18 } });
   m.addLayer({ id: "gap", type: "line", source: "gap", layout: round, paint: { "line-color": "#e8672c", "line-width": 5, "line-dasharray": [0.4, 1.8] } });
   m.addLayer({
@@ -75,7 +75,7 @@ function setupLayers(m: mapboxgl.Map, dark: boolean) {
 
 export function Tracking() {
   const theme = useTheme();
-  const [alerts, setAlerts] = useState<Alert[] | null>(null);
+  const [alerts, setAlerts] = useState<HeadwayAlert[] | null>(null);
   const [geos, setGeos] = useState<Record<string, Geo>>({});
   const [sel, setSel] = useState<string | null>(null);
   const [panel, setPanel] = useState(true);
@@ -103,7 +103,8 @@ export function Tracking() {
   useEffect(() => {
     listAlerts()
       .then(async (all) => {
-        const sorted = [...all].sort((a, b) => b.gap_seconds / b.median_seconds - a.gap_seconds / a.median_seconds);
+        // O mapa mostra intervalos; conexões ficam na tela do caso.
+        const sorted = all.filter(isHeadway).sort((a, b) => b.gap_seconds / b.median_seconds - a.gap_seconds / a.median_seconds);
         setAlerts(sorted);
         const pairs = await Promise.all(sorted.map(async (a) => [a.id, await alertGeo(a.id)] as const));
         setGeos(Object.fromEntries(pairs.filter(([, g]) => g)) as Record<string, Geo>);
@@ -321,6 +322,7 @@ export function Tracking() {
         <section className="track-list" aria-label="Casos">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "6px 2px 2px" }}>
             <h1 style={{ margin: 0 }}>Casos no mapa</h1>
+            <Link className="btn" to="/mapa/frota">Frota ao vivo</Link>
             {sel ? <button className="btn" onClick={() => setSel(null)}>Ver todos</button> : null}
           </div>
           {error ? <p className="empty">Não foi possível carregar. {error}</p> : null}

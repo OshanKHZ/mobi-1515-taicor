@@ -1,0 +1,97 @@
+{
+  "id": "plus-jakarta-sans",
+  "family": "Plus Jakarta Sans",
+  "category": "sans-serif",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "type": "google",
+  "source": "https://github.com/google/fonts",
+  "axes": {
+    "ital": {
+      "default": "0",
+      "min": "0",
+      "max": "1",
+      "step": "1"
+    },
+    "wght": {
+      "default": "400",
+      "min": "200",
+      "max": "800",
+      "step": "1"
+    }
+  },
+  "subsets": [
+    "latin"
+  ],
+  "weights": [
+    400,
+    700
+  ],
+  "styles": [
+    "normal"
+  ],
+  "files": [
+    {
+      "file": "plus-jakarta-sans-latin-400-normal.ttf",
+      "weight": 400,
+      "style": "normal",
+      "subset": "latin",
+      "format": "ttf",
+      "variable": false,
+      "url": "https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@5.3.0/latin-400-normal.ttf",
+      "sha256": "e6c9add36a54351c1d35e32296523512895fe2e470aa4646ccc40153015c8b6a",
+      "bytes": 29704,
+      "renamed": true
+    },
+    {
+      "file": "plus-jakarta-sans-latin-400-normal.woff2",
+      "weight": 400,
+      "style": "normal",
+      "subset": "latin",
+      "format": "woff2",
+      "variable": false,
+      "url": "https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@5.3.0/latin-400-normal.woff2",
+      "sha256": "221a4135d06a4b33abbd535e9a0da4e565d19545ddd9267c4e678a916d54d9b6",
+      "bytes": 11816
+    },
+    {
+      "file": "plus-jakarta-sans-latin-700-normal.ttf",
+      "weight": 700,
+      "style": "normal",
+      "subset": "latin",
+      "format": "ttf",
+      "variable": false,
+      "url": "https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@5.3.0/latin-700-normal.ttf",
+      "sha256": "0e64e5b1eb931d6feaf8fa75ec16a20d46de2093fcce40a248a304937db5f919",
+      "bytes": 29740,
+      "renamed": true
+    },
+    {
+      "file": "plus-jakarta-sans-latin-700-normal.woff2",
+      "weight": 700,
+      "style": "normal",
+      "subset": "latin",
+      "format": "woff2",
+      "variable": false,
+      "url": "https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@5.3.0/latin-700-normal.woff2",
+      "sha256": "2050755bf475817c96ac7d914c7f07cc3c2d11ff4b3fb4747b8d41de584aad17",
+      "bytes": 12244
+    },
+    {
+      "file": "plus-jakarta-sans-latin-wght-normal.woff2",
+      "weight": [
+        200,
+        800
+      ],
+      "style": "normal",
+      "subset": "latin",
+      "format": "woff2",
+      "variable": true,
+      "url": "https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans:vf@5.3.0/latin-wght-normal.woff2",
+      "sha256": "153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79",
+      "bytes": 27348
+    }
+  ],
+  "names_fixed": 1,
+  "installed": "2026-11-28T16:40:29"
+}
