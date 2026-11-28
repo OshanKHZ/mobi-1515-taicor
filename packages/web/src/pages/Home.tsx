@@ -5,6 +5,7 @@ import type { Alert } from "../api/types";
 import { Composer } from "../components/Composer";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
+import symbol from "../assets/urca-symbol.svg";
 
 export function Home() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -16,7 +17,7 @@ export function Home() {
     <Shell title="Central" pending={pending.length}>
       <div className="home">
         <div className="col home-inner">
-          <div className="mascot"><Icon name="bus" size={30} /></div>
+          <div className="mascot"><img src={symbol} alt="" /></div>
           <h1>O que você quer conferir agora?</h1>
           <Composer
             placeholder="Digite o número de uma linha para abrir o caso dela"

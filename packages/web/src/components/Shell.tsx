@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { USING_MOCK } from "../api/client";
 import type { AgentName } from "../api/types";
 import { setTheme, useTheme } from "../theme";
+import symbol from "../assets/urca-symbol.svg";
 import { Icon } from "./Icon";
 
 const AGENTS: { id: AgentName; label: string }[] = [
@@ -21,8 +22,7 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
       <nav className="side" aria-label="Navegação">
         <div className="side-top">
           <Link to="/" className="brand" title="Página de apresentação">
-            <span className="brand-mark"><Icon name="pulse" size={10} stroke={3.2} /></span>
-            Central de Mobilidade
+            <img src={symbol} alt="" /><span>urca</span>
           </Link>
           <label className="search">
             <Icon name="search" size={13} stroke={2.2} />
