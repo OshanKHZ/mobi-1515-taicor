@@ -51,6 +51,18 @@ Abra a [API local](http://127.0.0.1:8765/docs). Em `GET /api/alerts`, use o valo
 
 Se esta máquina já estiver usando o PostgreSQL nativo em `.local/pgdata`, use essa instância no lugar do Compose. Para retomá-la depois de parar o banco, rode `pg_ctl -D .local/pgdata -l .local/postgres.log -o "-p 55432 -h 127.0.0.1" -w start`.
 
+### Neon e revisão
+
+Em produção a API usa o PostgreSQL do **Neon** pela mesma variável `DATABASE_URL` (veja `.env.example`; use a connection string *pooled* com `sslmode=require`). Para aplicar as migrations e a seed no Neon, rode `DATABASE_URL='<url do Neon>' .venv/bin/python packages/server/storage/init_db.py` (é idempotente). Na Vercel, configure `DATABASE_URL` e `REVIEW_TOKEN` como variáveis do projeto, de preferência pela integração Neon do Marketplace.
+
+Fluxo de revisão (cabeçalho `x-review-token`):
+
+- `POST /api/reviews` com `occurrence_id` e `decision`: `approve` ou `adjust` (com `final_text`) gravam a decisão e publicam o aviso; `reject` e `needs_verification` só registram a decisão.
+- `GET /api/stops/{stop_id}/alerts` e `GET /api/connections/{connection_id}/alerts` são públicos e mostram os avisos publicados, em qualquer navegador.
+- `POST`/`GET /api/occurrences/{id}/trail` guardam as evidências consultadas na investigação.
+
+Os testes do fluxo com banco rodam com `TEST_DATABASE_URL` apontando para um banco descartável já migrado (o teste apaga avisos e decisões dele).
+
 ## Como usar
 
 Roteiro previsto para a demo em replay.
