@@ -554,11 +554,9 @@ table.grid tbody tr:hover { background: #fafafa; }
 .blog { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .blog-item { display: flex; flex-direction: column; gap: 16px; }
 .blog-capa { aspect-ratio: 260 / 243; border-radius: 20px; display: grid; place-items: center; padding: 20px; text-align: center; color: #fff; font: 500 19px/1.2 "Plus Jakarta Sans", sans-serif; transition: transform 0.2s; }
+.blog-capa { position: relative; overflow: hidden; background-size: cover; background-position: center; background-color: #1f2733; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35); }
+.blog-capa > span { position: relative; z-index: 1; }
 .blog-item:hover .blog-capa { transform: scale(0.985); }
-.blog-capa.a { background: radial-gradient(80% 70% at 30% 20%, #6eafff 0%, #0e7aff 55%, #0b5fd0 100%); }
-.blog-capa.b { background: radial-gradient(80% 70% at 70% 80%, #2585ff 0%, #384b66 60%, #1f2733 100%); }
-.blog-capa.c { background: radial-gradient(80% 70% at 30% 70%, #8fc1ff 0%, #5d6b80 60%, #3b4352 100%); }
-.blog-capa.d { background: radial-gradient(80% 70% at 60% 30%, #a3a8b0 0%, #6f747c 60%, #4a4e55 100%); }
 .blog-item b { font-weight: 500; font-size: 16px; line-height: 1.35; }
 
 .rodape { padding: 40px 32px; border-top: 1px solid var(--cinza-50); color: var(--tx3); font-size: 13px; }

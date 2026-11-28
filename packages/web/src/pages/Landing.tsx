@@ -5,6 +5,10 @@ import logo from "../assets/urca-logo.svg";
 import symbol from "../assets/urca-symbol.svg";
 import logoAzul from "../assets/urca-logo-azul.svg";
 import { Icon } from "../components/Icon";
+import capaA from "../assets/capas/intervalo-371.webp";
+import capaB from "../assets/capas/conexao-898-809.webp";
+import capaC from "../assets/capas/mapa-operacao.webp";
+import capaD from "../assets/capas/consulta-passageiro.webp";
 
 // Página de apresentação. Segue a estrutura e o ritmo visual do salte.app
 // (hero que vira cartão ao rolar, faixa de módulos, cartões com meio-tom,
@@ -83,10 +87,10 @@ const FAQ = [
 ];
 
 const CASOS = [
-  { t: "Intervalo na 371", d: "Malafaia ficou 12 minutos sem ônibus, contra 5 de normal.", to: "/caso/371-malafaia", c: "a" },
-  { t: "Conexão 898 → 809", d: "Quem vem da 898 perde a 809 por 1min25s em Santa Cruz.", to: "/casos", c: "b" },
-  { t: "Mapa da operação", d: "O trecho sem ônibus, o próximo a chegar e o último que passou.", to: "/mapa", c: "c" },
-  { t: "Consulta do passageiro", d: "A página do ponto com o aviso aprovado pela equipe.", to: "/ponto/3053O00008C0", c: "d" },
+  { t: "Intervalo na 371", d: "Malafaia ficou 12 minutos sem ônibus, contra 5 de normal.", to: "/caso/371-malafaia", c: "a", img: capaA },
+  { t: "Conexão 898 → 809", d: "Quem vem da 898 perde a 809 por 1min25s em Santa Cruz.", to: "/casos", c: "b", img: capaB },
+  { t: "Mapa da operação", d: "O trecho sem ônibus, o próximo a chegar e o último que passou.", to: "/mapa", c: "c", img: capaC },
+  { t: "Consulta do passageiro", d: "A página do ponto com o aviso aprovado pela equipe.", to: "/ponto/3053O00008C0", c: "d", img: capaD },
 ];
 
 function Forma({ src, kind }: { src?: string; kind?: "chave" }) {
@@ -264,7 +268,7 @@ export function Landing() {
             <div className="blog">
               {CASOS.map((c) => (
                 <Link key={c.t} to={c.to} className="blog-item">
-                  <span className={"blog-capa " + c.c}><span>{c.t}</span></span>
+                  <span className={"blog-capa " + c.c} style={{ backgroundImage: `url(${c.img})` }}><span>{c.t}</span></span>
                   <b>{c.d}</b>
                 </Link>
               ))}
