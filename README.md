@@ -1,99 +1,88 @@
 # Central de Mobilidade
 
-Um ponto no mapa mostra onde o ônibus estava. Para quem espera na parada, a informação que muda a viagem é **quando vale continuar esperando e o que fazer se a conexão ficar em risco**. Para a equipe da central, publicar essa informação exige juntar posição, sentido, histórico de passagens e qualidade do sinal. Uma lacuna no GPS, por exemplo, pode esconder um ônibus que já está chegando.
+Quando uma linha demora a passar, a equipe de operação precisa decidir se já pode avisar quem espera no ponto. Para tomar essa decisão, precisa saber quanto tempo passou desde o último ônibus, qual intervalo é habitual naquele sentido e se o GPS continua atualizado.
 
-A **Central de Mobilidade** reúne essas evidências em um fluxo de trabalho. O motor estima chegadas e sinaliza ocorrências. Um agente consulta os dados que faltam para sustentar uma recomendação. A equipe revisa a proposta e o aviso aprovado aparece na consulta do ponto ou da conexão afetada.
-
-## Funcionalidades
-
-- **Prever chegadas.** Estimar a próxima passagem e mostrar quando o GPS foi atualizado.
-- **Detectar ocorrências.** Sinalizar um intervalo fora do habitual ou uma conexão em risco, com ponto, sentido e horário.
-- **Investigar evidências.** Consultar passagens, posição e trajetos para decidir se já há base para propor um aviso ou se o caso pede verificação.
-- **Revisar e publicar.** Registrar a decisão humana e exibir o aviso aprovado na consulta do ponto ou da conexão.
-- **Comparar alternativas.** Verificar se outro trajeto atende ao destino e simular o efeito de esperar antes de liberar uma saída.
+A **Central de Mobilidade** cruza essas evidências para detectar ocorrências na rede de ônibus do Rio. Um agente investiga cada alerta e encaminha à equipe um aviso para revisão ou uma dúvida concreta para verificar. O passageiro consulta os avisos aprovados para o seu ponto.
 
 ## Índice
 
 - [Funcionalidades](#funcionalidades)
 - [Arquitetura](#arquitetura)
+- [Estrutura do projeto](#estrutura-do-projeto)
 - [Quickstart](#quickstart)
 - [Como usar](#como-usar)
-- [Fluxo de execução](#fluxo-de-execução)
-- [Dados e previsões](#dados-e-previsões)
+- [Dados e resultados](#dados-e-resultados)
 - [Time e entrega](#time-e-entrega)
 - [O que veio pronto](#o-que-veio-pronto)
 
+## Funcionalidades
+
+- **Prever chegadas.** Estimar, por veículo, o horário de passagem nos próximos pontos com base no GPS e no tempo de viagem entre paradas.
+- **Detectar intervalos fora do habitual.** Comparar o tempo desde a última passagem com os intervalos observados no mesmo ponto e sentido.
+- **Investigar ocorrências.** O agente consulta o histórico do ponto e a atualização do GPS. Quando faltam evidências, registra o que precisa ser verificado.
+- **Revisar e publicar avisos.** A equipe pode aprovar o texto sugerido, editá-lo antes da aprovação ou rejeitá-lo. A consulta pública exibe o texto aprovado.
+- **Rastrear decisões.** O histórico da ocorrência reúne as evidências e as decisões registradas. O ID da requisição permite localizar a operação nos logs da API.
+
 ## Arquitetura
 
-| Pacote | Stack prevista | Responsabilidade |
-| --- | --- | --- |
-| `packages/engine` | Python | Preparação dos dados, previsão, detecção, simulação e geração dos CSVs em lote. |
-| `packages/server` | FastAPI e Pydantic | API, ferramentas do agente, investigação, revisão e publicação. |
-| `packages/web` | React, Vite e TypeScript | Central de ocorrências e consulta do passageiro. |
+O **engine** transforma observações da frota em previsões e sinais de intervalo. O **server** recebe esses sinais, coordena as consultas do agente e registra a revisão humana no **PostgreSQL**. Quando um aviso é aprovado, o passageiro pode consultá-lo pela API do ponto.
 
-A aplicação será publicada na **Vercel**, com a interface e a API no mesmo domínio. O **PostgreSQL no Neon** guarda decisões e avisos publicados, que precisam aparecer em navegadores diferentes. A API recebe a conexão do banco pela variável `DATABASE_URL`. Os recortes de GPS e de trajetos são preparados em lote para o replay.
+Hoje o fluxo funciona pela interface interativa da API. A aplicação web está prevista em React e TypeScript, com duas vistas: a fila de ocorrências da central e a consulta pública do passageiro.
+
+## Estrutura do projeto
+
+| Diretório | Responsabilidade |
+| --- | --- |
+| `packages/engine/` | Cálculo de previsões, detecção de intervalos e regras de revisão. |
+| `packages/server/` | API FastAPI, triagem com ferramentas, persistência e auditoria. As migrations e a seed de desenvolvimento ficam neste pacote. |
+| `packages/web/` | Espaço reservado para a interface da central e do passageiro. |
+| `infra/` | Infraestrutura local com Docker Compose. |
+| `scripts/` | Preparação do ambiente de desenvolvimento. |
+| `tools/` | Utilitários para reproduzir dados do desafio e exportar previsões. |
+| `scenarios/` | Casos de validação do hackathon, com as entradas e os resultados esperados. |
 
 ## Quickstart
 
-Use Python 3.11, Docker Compose e [just](https://just.systems/). Quem usa uv pode instalar o just com `uv tool install rust-just`. Na raiz do repositório, rode:
+Este roteiro sobe a API com a ocorrência da 371 já carregada. Você precisa de Python 3.11, Docker com Compose, [just](https://just.systems/) e uma [chave da Groq](https://console.groq.com/keys) para a investigação.
 
-```sh
-just setup
-just db up
-just db migrate
-just dev
-```
+1. Na raiz do repositório, prepare o ambiente:
 
-Se já estiver usando o Postgres nativo na porta 55432, pule `just db up`. Use `just dev` para iniciar a API, `just db logs` para acompanhar o Compose e `just db down` para pará-lo. Para recomeçar a demo, `just db reset` pede confirmação, recria as tabelas da aplicação no banco local e restaura a seed. Rode `just` para listar os comandos.
+   ```sh
+   just setup
+   ```
 
-Abra a [API local](http://127.0.0.1:8765/docs). Em `GET /api/alerts`, use o valor local de `REVIEW_TOKEN` do arquivo `.env` no cabeçalho `x-review-token`. Revise `371-malafaia` e consulte o resultado em `GET /api/stops/3053O00008C0/notices`. A carga inicial pode ser repetida e preserva decisões anteriores.
+2. No arquivo `.env` criado pelo setup, adicione `GROQ_API_KEY` com a sua chave. O setup já gera a senha do banco e o `REVIEW_TOKEN` da central.
 
-Se esta máquina já estiver usando o PostgreSQL nativo em `.local/pgdata`, use essa instância no lugar do Compose. Para retomá-la depois de parar o banco, rode `pg_ctl -D .local/pgdata -l .local/postgres.log -o "-p 55432 -h 127.0.0.1" -w start`.
+3. Inicie o banco, carregue a ocorrência e suba a API:
+
+   ```sh
+   just db up
+   just db seed
+   just dev
+   ```
+
+Abra a [API local](http://127.0.0.1:8765/docs). Em `GET /api/alerts`, clique em **Try it out**, informe o `REVIEW_TOKEN` no campo `x-review-token` e execute. A resposta deve incluir `371-malafaia`.
 
 ## Como usar
 
-Roteiro previsto para a demo em replay.
+A seed inclui um caso real da linha **371 no Malafaia**, sentido Praça da República. Às 10h56, haviam passado **12min05s** desde a última passagem registrada. A mediana dos intervalos anteriores era **4min56s**. Para decidir se cabe um aviso, use o mesmo token nas operações da central.
 
-1. Na **Central**, abra a ocorrência da **371 no Malafaia** e clique em **Investigar**. Revise a sugestão e aprove um aviso.
-2. Na **Consulta do Passageiro**, selecione o mesmo ponto e sentido e confira o aviso publicado.
-3. Em **Santa Cruz**, abra a conexão **898 → 809** e confira a alternativa de continuar na **898** até Antônio Gomide.
+| Ação | O que observar |
+| --- | --- |
+| **Investigar** · `POST /api/alerts/{alert_id}/investigate` | Use `371-malafaia`. A resposta mostra as consultas do agente e a proposta de aviso ou o motivo para pedir verificação. |
+| **Revisar** · `POST /api/alerts/{alert_id}/review` | Envie a decisão e o `proposal_version` exibido pela central. Exemplo para a versão 2: `{"decision":"approved","proposal_version":2}`. Use `message` para editar ou `rejected` para rejeitar. Em caso de `409`, recarregue e confira a proposta novamente. |
+| **Consultar como passageiro** · `GET /api/stops/{stop_id}/notices` | Use `3053O00008C0`, o ponto Malafaia. Após a aprovação, o texto publicado aparece na resposta pública. |
+| **Conferir a decisão** · `GET /api/alerts/{alert_id}/history` | A central vê a sequência de eventos da ocorrência. O ID da requisição permite localizar a operação no log da API. |
 
-## Fluxo de execução
+## Dados e resultados
 
-```mermaid
-flowchart LR
-    A["GPS, GTFS e histórico"] --> B["Motor de previsão e detecção"]
-    B --> C["Caso para investigar"]
-    C --> D["Agente consulta evidências"]
-    D --> E["Pessoa revisa a proposta"]
-    E -- "Aprova ou ajusta" --> F["Aviso na consulta do passageiro"]
-    E -- "Pede verificação ou rejeita" --> G["Decisão registrada"]
-    F --> G
-```
+O projeto usa GPS da frota, trajetos e pontos em GTFS e passagens históricas da **SMTR, Prefeitura do Rio de Janeiro**. O replay considera apenas registros observados e recebidos antes do horário simulado. [Dados e regras do Builders Day](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade)
 
-O **motor** calcula. O **agente** escolhe o que investigar. A **pessoa responsável** toma a decisão. Por exemplo, se o sentido do veículo estiver em dúvida, o agente consulta a sequência de posições antes de sugerir um aviso. O histórico guarda quais evidências foram consultadas e qual foi a decisão humana.
+**Previsão de chegada.** Nos cinco exemplos com gabarito, **2.946 de 4.193 previsões (70,3%)** ficaram a até dois minutos da passagem observada, com erro mediano de **1min07s**. A referência da organização acertou **40,3%** na mesma amostra. O dia avaliado ficou fora do treino.
 
-No replay, cada previsão usa apenas GPS **registrado e recebido antes do instante simulado**. As passagens reconstruídas a partir do GPS servem para conferir o que aconteceu depois. Elas não medem embarques nem a demanda de baldeação.
+**Conexões em estudo.** Em Santa Cruz, a 898 passou **1min25s** depois da 809. A próxima 809 levou **18min16s** para passar. Ambas atendem ao ponto Antônio Gomide. O caso ilustra uma possível investigação de conexão; os registros disponíveis não informam quantas pessoas fariam a troca.
 
-## Dados e previsões
-
-Os casos usam GPS, GTFS e passagens históricas fornecidos pela **SMTR, Prefeitura do Rio de Janeiro**, no [pacote de dados do Builders Day](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade).
-
-- **Previsão de chegada.** Em um teste exploratório com **4.193 pedidos rotulados** de cinco exemplos, o baseline de referência acertou **40,3%** dentro de dois minutos. O método com histórico por trecho e ajuste pelo GPS do primeiro ponto chegou a **78,2%** nessa amostra. A pontuação nos casos oficiais depende do gabarito da banca.
-
-### 371 no Malafaia
-
-Com o pacote oficial em `.references/builders-day-rio/mobilidade`, rode `just replay` após o setup e as migrations. O engine usa a reconstrução de passagens da organização e sinaliza um intervalo de pelo menos duas vezes a mediana dos intervalos anteriores, com pelo menos três passagens. Esse limiar é uma escolha para o piloto. A API preserva decisões anteriores ao repetir o replay.
-
-- **Entrada:** `caso-adicional/gps.jsonl.gz`, linha **371**, ponto **Malafaia**, sentido **Praça da República**, replay às **10h56**.
-- **Evidência conferida:** **12min05s sem passagem registrada**, frente a uma mediana recente de **4min56s** no mesmo ponto e sentido. A varredura usou os registros disponíveis naquele instante.
-
-### 898 → 809 em Santa Cruz
-
-- **Entrada:** `historico/chegadas-observadas-2026-11-21.csv.gz` e o GTFS fornecido. A conexão é na **Estação Santa Cruz — Norte**, com destino **Antônio Gomide**.
-- **Evidência conferida:** a **898** passou **1min25s** depois da primeira **809**. A próxima passagem registrada da 809 veio **18min16s** depois da chegada da 898. O GTFS confirma que a própria **898** atende ao ponto Antônio Gomide.
-
-A saída da 809 é uma **referência explícita da simulação**, pois o GTFS informa frequência. No cenário retrospectivo de três minutos, uma baldeação bem-sucedida economizaria **16min41s**, o suficiente para compensar o atraso de cerca de **5,6 pessoas afetadas na 809**. A base registra passagens de veículos. A quantidade de pessoas que faria a troca permanece desconhecida.
+Para reproduzir os resultados do desafio, disponibilize o pacote oficial em `.references/builders-day-rio/mobilidade`. Use `just demo-setup` e `just replay` para reconstruir o caso da 371. Use `just forecasts` para gerar `previsoes-caso-principal.csv` e `previsoes-caso-adicional.csv` em `.local/forecasts`.
 
 ## Time e entrega
 
@@ -104,10 +93,6 @@ A saída da 809 é uma **referência explícita da simulação**, pois o GTFS in
 | Integrantes | [em aberto] |
 | Deploy público | [em aberto] |
 
-Os dois arquivos de previsão da entrega são `previsoes-caso-principal.csv` e `previsoes-caso-adicional.csv`.
-
 ## O que veio pronto
 
-- **Dados, formatos de entrega e scripts de referência** fornecidos pela organização do Builders Day.
-- **Python, FastAPI, Pydantic, React, Vite e TypeScript** como ferramentas de desenvolvimento. **Vercel e Neon** como infraestrutura prevista.
-- **IA no desenvolvimento:** apoio à análise da base, aos testes exploratórios, ao desenho do fluxo e à documentação. No produto, o agente atua na investigação e a equipe revisa a decisão de publicação.
+A organização forneceu os dados, os formatos de entrega, o cálculo de referência para chegadas e o script de reconstrução das passagens. O projeto acrescenta previsão por trecho, detecção de intervalos, investigação com ferramentas e revisão humana. A equipe também usou IA na análise dos dados, nos testes e na documentação.
