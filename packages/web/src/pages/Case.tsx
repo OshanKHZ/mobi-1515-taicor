@@ -69,6 +69,9 @@ export function Case() {
         abort.current = ctl;
         setRunning(true);
         investigate(id, (e) => alive && apply(e), ctl.signal)
+          .then((version) => {
+            if (alive && typeof version === "number") setAlert((current) => current && ({ ...current, proposal_version: version }));
+          })
           .catch((e) => alive && !ctl.signal.aborted && setError(String(e.message ?? e)))
           .finally(() => alive && setRunning(false));
       })
@@ -84,7 +87,7 @@ export function Case() {
     if (!alert) return;
     setSaving(true); setError("");
     try {
-      const updated = await reviewAlert(alert.id, decision, message.trim() || undefined);
+      const updated = await reviewAlert(alert.id, decision, message.trim() || undefined, alert.proposal_version);
       setAlert(updated); setOpen(false); setEditing(false); setAsking(false);
       setPending((n) => Math.max(0, n - 1));
     } catch (e) {

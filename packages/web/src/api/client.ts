@@ -12,6 +12,7 @@ function headers(): HeadersInit {
 }
 
 async function json<T>(res: Response): Promise<T> {
+  if (res.status === 409) throw new Error("A ocorrência mudou. Recarregue o caso antes de decidir.");
   if (!res.ok) throw new Error(`Erro ${res.status} ao falar com a API`);
   return res.json() as Promise<T>;
 }
@@ -21,13 +22,13 @@ export async function listAlerts(): Promise<Alert[]> {
   return json(await fetch(`${BASE}/api/alerts`, { headers: headers() }));
 }
 
-export async function reviewAlert(id: string, decision: "approved" | "rejected", message?: string): Promise<Alert> {
+export async function reviewAlert(id: string, decision: "approved" | "rejected", message?: string, version?: number): Promise<Alert> {
   if (USING_MOCK) return mock.reviewAlert(id, decision, message);
   return json(
     await fetch(`${BASE}/api/alerts/${encodeURIComponent(id)}/review`, {
       method: "POST",
       headers: headers(),
-      body: JSON.stringify({ decision, message: decision === "approved" ? message : undefined }),
+      body: JSON.stringify({ decision, proposal_version: version, message: decision === "approved" ? message : undefined }),
     }),
   );
 }
@@ -69,23 +70,32 @@ export async function alertReplay(id: string): Promise<Replay | null> {
   return res.ok ? (res.json() as Promise<Replay>) : null;
 }
 
-// Lê a investigação em fluxo: uma linha JSON por evento (NDJSON).
-export async function investigate(id: string, onEvent: (e: InvestigationEvent) => void, signal?: AbortSignal) {
-  if (USING_MOCK) return mock.investigate(id, onEvent, signal);
-  const res = await fetch(`${BASE}/api/alerts/${encodeURIComponent(id)}/investigate`, { method: "POST", headers: headers(), signal });
-  if (!res.ok || !res.body) throw new Error(`Erro ${res.status} ao iniciar a investigação`);
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
-    for (const line of lines) if (line.trim()) onEvent(JSON.parse(line) as InvestigationEvent);
+interface InvestigationResult {
+  recommendation: "publish_alert" | "needs_verification" | "no_action";
+  proposal_version: number | null;
+  rationale: string;
+  alert_draft: { title: string; body: string };
+  evidence_used: { tool: string; summary: string }[];
+}
+
+export async function investigate(id: string, onEvent: (event: InvestigationEvent) => void, signal?: AbortSignal) {
+  if (USING_MOCK) {
+    await mock.investigate(id, onEvent, signal);
+    return;
   }
-  if (buffer.trim()) onEvent(JSON.parse(buffer) as InvestigationEvent);
+  const result = await json<InvestigationResult>(await fetch(`${BASE}/api/investigations`, {
+    method: "POST", headers: headers(), signal, body: JSON.stringify({ occurrence_id: id }),
+  }));
+  onEvent({ type: "text", agent: "investigador", text: result.rationale });
+  if (result.recommendation === "publish_alert" && result.proposal_version != null) {
+    onEvent({ type: "draft", draft: {
+      title: result.alert_draft.title, message: result.alert_draft.body,
+      rows: result.evidence_used.map(({ tool, summary }) => ({ label: tool, value: summary })),
+      steps: result.evidence_used.map(({ tool }) => tool),
+    } });
+  }
+  onEvent({ type: "done" });
+  return result.proposal_version;
 }
 
 // Volta a demonstração ao começo: casos pendentes, sem pedidos, QR e acessos.

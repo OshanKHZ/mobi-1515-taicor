@@ -29,7 +29,7 @@ def client(monkeypatch):
 
 
 def review(client, occurrence_id, decision, **extra):
-    return client.post("/api/reviews", headers=AUTH, json={"occurrence_id": occurrence_id, "decision": decision, **extra})
+    return client.post("/api/reviews", headers=AUTH, json={"occurrence_id": occurrence_id, "proposal_version": 1, "decision": decision, **extra})
 
 
 def test_approve_publishes_alert_readable_by_passengers(client):
@@ -42,7 +42,7 @@ def test_approve_publishes_alert_readable_by_passengers(client):
 
 
 def test_adjust_publishes_edited_text_on_connection(client):
-    text = "Continue na 898 até Antônio Gomide; a próxima 809 demora 18 minutos."
+    text = "Continue na 898 atÃ© AntÃ´nio Gomide; a prÃ³xima 809 demora 18 minutos."
     assert review(client, "898-809-santa-cruz", "adjust", final_text=text).status_code == 201
     assert client.get("/api/connections/898-809-santa-cruz/alerts").json()[0]["message"] == text
     assert review(client, "371-malafaia", "adjust").status_code == 422
@@ -57,7 +57,7 @@ def test_non_publishing_decisions_are_recorded_without_alert(client, decision, s
 
 
 def test_review_requires_token_and_known_alert(client):
-    assert client.post("/api/reviews", json={"occurrence_id": "371-malafaia", "decision": "approve"}).status_code == 401
+    assert client.post("/api/reviews", json={"occurrence_id": "371-malafaia", "decision": "approve", "proposal_version": 1}).status_code == 401
     assert review(client, "nope", "approve").status_code == 404
 
 
@@ -76,3 +76,55 @@ def test_investigation_records_trail_and_never_publishes(client, monkeypatch):
     trail = client.get("/api/occurrences/898-809-santa-cruz/trail", headers=AUTH).json()
     assert {t["investigation_id"] for t in trail} == {body["investigation_id"]} and len(trail) == 3
     assert client.get("/api/connections/898-809-santa-cruz/alerts").json() == []
+
+
+def test_identity_cutover_enforces_roles_and_records_subject(client, monkeypatch):
+    from time import time
+    from types import SimpleNamespace
+
+    import jwt
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from access import permissions
+
+    private = Ed25519PrivateKey.generate()
+    monkeypatch.setenv("AUTH_ISSUER", "https://issuer.example")
+    monkeypatch.setenv("AUTH_AUDIENCE", "urca-api")
+    monkeypatch.setenv("AUTH_JWKS_URL", "https://issuer.example/api/auth/jwks")
+    monkeypatch.setattr(permissions, "key_store", lambda _: SimpleNamespace(
+        get_signing_key_from_jwt=lambda _: SimpleNamespace(key=private.public_key())
+    ))
+
+    def bearer(subject, **overrides):
+        claims = {"sub": subject, "iss": "https://issuer.example", "aud": "urca-api",
+                  "iat": int(time()), "exp": int(time()) + 60, **overrides}
+        return {"Authorization": "Bearer " + jwt.encode(claims, private, algorithm="EdDSA")}
+
+    with psycopg.connect(URL) as db:
+        db.execute("INSERT INTO access.subject_roles VALUES ('test-analyst', 'analyst'), "
+                   "('test-reviewer', 'reviewer') ON CONFLICT DO NOTHING")
+    assert client.get("/api/alerts", headers=AUTH).status_code == 401
+    for claims in [{"aud": "wrong"}, {"iss": "wrong"}, {"exp": 1}]:
+        assert client.get("/api/alerts", headers=bearer("test-reviewer", **claims)).status_code == 401
+    assert client.get("/api/alerts", headers=bearer("unassigned")).status_code == 403
+    assert client.get("/api/alerts", headers=bearer("test-analyst")).status_code == 200
+    body = {"occurrence_id": "371-malafaia", "decision": "approve", "proposal_version": 1}
+    assert client.post("/api/reviews", headers=bearer("test-analyst"), json=body).status_code == 403
+    legacy_path = "/api/alerts/371-malafaia/review"
+    assert client.post(legacy_path, headers=bearer("test-analyst"), json={"decision": "approved", "proposal_version": 1}).status_code == 403
+    reviewed = client.post("/api/reviews", headers=bearer("test-reviewer"), json=body)
+    assert reviewed.status_code == 201
+    assert reviewed.json()["review"]["reviewed_by"] == "test-reviewer"
+    assert reviewed.json()["alert"]["reviewed_by"] == "test-reviewer"
+    assert client.get("/api/stops/3053O00008C0/notices").status_code == 200
+
+def test_new_investigation_invalidates_prior_review(client, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    result = client.post("/api/investigations", headers=AUTH, json={"occurrence_id": "371-malafaia"})
+    assert result.status_code == 201
+    version = result.json()["proposal_version"]
+    assert version == 2
+    assert review(client, "371-malafaia", "approve").status_code == 409
+    published = review(client, "371-malafaia", "approve", proposal_version=version)
+    assert published.status_code == 201
+    assert published.json()["review"]["request_id"] == published.headers["X-Request-ID"]

@@ -1,0 +1,111 @@
+tables:
+  public.alerts:
+    description: Alertas operacionais encaminhados para investigação e revisão humana.
+    grain: Uma linha por alerta.
+    columns:
+      id:
+        description: Identificador estável do alerta.
+      line:
+        description: Linha de ônibus observada.
+      direction:
+        description: Sentido da viagem.
+      stop_id:
+        description: Identificador do ponto afetado.
+      stop_name:
+        description: Nome do ponto afetado exibido ao público.
+      gap_seconds:
+        description: Tempo em segundos desde a última passagem registrada no ponto.
+      median_seconds:
+        description: Mediana dos intervalos entre passagens usados como referência,
+          em segundos.
+      proposal:
+        description: Texto do aviso proposto para revisão.
+      status:
+        description: Situação do alerta na revisão.
+      message:
+        description: Texto do aviso público após a aprovação.
+      reviewed_by:
+        description: Identificador da pessoa que decidiu a revisão, quando registrado.
+      reviewed_at:
+        description: Data e hora em que a pessoa responsável registrou a decisão.
+      proposal_version:
+        description: Versão da proposta que a pessoa responsável deve informar ao
+          registrar a decisão.
+      replay_time:
+        description: Horário da observação no cenário reproduzido.
+      scope:
+        description: Abrangência do aviso.
+      connection_id:
+        description: Identificador da conexão afetada.
+      review_id:
+        description: Revisão associada ao aviso.
+      published_at:
+        description: Momento da publicação.
+      recommendation:
+        description: Ação recomendada após a investigação.
+  public.schema_migrations:
+    description: Versões das migrações já aplicadas ao banco de dados.
+    grain: Uma linha por versão de migração aplicada.
+    columns:
+      version:
+        description: Prefixo numérico do arquivo SQL da migração aplicada.
+  access.subject_roles:
+    description: Papéis atribuídos às identidades da central.
+    grain: Uma linha por identidade e papel.
+    columns:
+      subject:
+        description: Identificador individual emitido pelo provedor.
+      role:
+        description: Papel concedido à pessoa.
+  access.role_permissions:
+    description: Ações permitidas para cada papel.
+    grain: Uma linha por papel e permissão.
+    columns:
+      role:
+        description: Papel da equipe da central.
+      permission:
+        description: Ação autorizada para esse papel.
+  public.reviews:
+    description: Decisões humanas sobre propostas de aviso.
+    grain: Uma linha por decisão.
+    columns:
+      occurrence_id:
+        description: Identificador da ocorrência.
+      request_id:
+        description: Identificador da requisição de origem.
+      id:
+        description: Identificador da revisão.
+      decision:
+        description: Decisão tomada.
+      reviewer_note:
+        description: Observação de quem revisou.
+      proposed_text:
+        description: Mensagem proposta para revisão.
+      final_text:
+        description: Texto aprovado para publicação.
+      created_at:
+        description: Momento da decisão.
+      reviewed_by:
+        description: Pessoa responsável pela revisão.
+      proposal_version:
+        description: Versão avaliada.
+  public.evidence_trail:
+    description: Consultas realizadas durante as investigações.
+    grain: Uma linha por consulta.
+    columns:
+      occurrence_id:
+        description: Identificador da ocorrência.
+      request_id:
+        description: Identificador da requisição de origem.
+      id:
+        description: Identificador da consulta.
+      investigation_id:
+        description: Identificador da investigação.
+      tool_name:
+        description: Ferramenta consultada.
+      params:
+        description: Parâmetros da consulta.
+      summary:
+        description: Resumo do resultado.
+      consulted_at:
+        description: Momento da consulta.

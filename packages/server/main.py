@@ -1,14 +1,16 @@
 import json
 import os
-import secrets
 import sys
 import uuid
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import psycopg
-from fastapi import Depends, FastAPI, Header, HTTPException
-from psycopg.rows import dict_row
+from fastapi.middleware.cors import CORSMiddleware
+from telemetry import trace_request, request_id
+from fastapi import Depends, FastAPI, HTTPException
+from access.permissions import require
+from storage.connection import connect
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -19,6 +21,15 @@ from engine.simulate import wait_vs_transfer  # noqa: E402
 from agent import Toolbox, investigate  # noqa: E402
 
 app = FastAPI(title="Central de Mobilidade")
+
+app.middleware("http")(trace_request)
+origins = [item.strip() for item in os.getenv("WEB_ORIGINS", "").split(",") if item.strip()]
+if "*" in origins:
+    raise ValueError("WEB_ORIGINS requires explicit origins")
+if origins:
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
+                       allow_headers=["Authorization", "Content-Type", "X-Review-Token"],
+                       expose_headers=["X-Request-ID"])
 
 # Cases are computed offline by packages/engine and served read-only.
 CASES = {c["id"]: c for c in map(json.loads, (p.read_text(encoding="utf-8") for p in sorted((ENGINE / "cases").glob("caso-*.json"))))}
@@ -32,17 +43,8 @@ EVIDENCE_FIELDS = {
 }
 
 
-def connect():
-    return psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=5)
-
-
-def require_reviewer(x_review_token: Annotated[str | None, Header()] = None):
-    token = os.environ.get("REVIEW_TOKEN")
-    if not token or not secrets.compare_digest((x_review_token or "").encode(), token.encode()):
-        raise HTTPException(401, "Review token required")
-
-
 class Review(BaseModel):
+    proposal_version: int = Field(gt=0, strict=True)
     decision: Literal["approved", "rejected"]
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)] | None = None
 
@@ -54,25 +56,19 @@ def health():
     return {"status": "ok"}
 
 
-@app.get("/api/alerts", dependencies=[Depends(require_reviewer)])
+@app.get("/api/alerts", dependencies=[Depends(require("alerts.read"))])
 def list_alerts():
     with connect() as db:
         return db.execute("SELECT * FROM alerts ORDER BY id").fetchall()
 
 
-@app.post("/api/alerts/{alert_id}/review", dependencies=[Depends(require_reviewer)])
-def review_alert(alert_id: str, review: Review):
-    with connect() as db:
-        row = db.execute("SELECT * FROM alerts WHERE id = %s FOR UPDATE", (alert_id,)).fetchone()
-        if row is None:
-            raise HTTPException(404, "Alert not found")
-        if row["status"] != "pending":
-            raise HTTPException(409, "Alert already reviewed")
-        message = (review.message or row["proposal"]) if review.decision == "approved" else None
-        return db.execute(
-            "UPDATE alerts SET status = %s, message = %s, reviewed_at = now() WHERE id = %s RETURNING *",
-            (review.decision, message, alert_id),
-        ).fetchone()
+@app.post("/api/alerts/{alert_id}/review")
+def review_alert(alert_id: str, review: Review, subject: Annotated[str, Depends(require("alerts.review"))]):
+    decision = "reject" if review.decision == "rejected" else ("adjust" if review.message else "approve")
+    result = create_review(ReviewIn(occurrence_id=alert_id, decision=decision,
+                                    proposal_version=review.proposal_version, final_text=review.message), subject)
+    return result["alert"]
+
 
 
 @app.get("/api/stops/{stop_id}/notices")
@@ -149,6 +145,7 @@ PUBLIC_ALERT = "id, scope, line, direction, stop_id, stop_name, connection_id, r
 
 
 class ReviewIn(BaseModel):
+    proposal_version: int = Field(gt=0, strict=True)
     occurrence_id: str
     decision: Literal["approve", "adjust", "reject", "needs_verification"]
     reviewer_note: Text | None = None
@@ -162,8 +159,8 @@ class EvidenceIn(BaseModel):
     summary: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
 
-@app.post("/api/reviews", status_code=201, dependencies=[Depends(require_reviewer)])
-def create_review(body: ReviewIn):
+@app.post("/api/reviews", status_code=201)
+def create_review(body: ReviewIn, subject: Annotated[str, Depends(require("alerts.review"))]):
     if body.decision == "adjust" and body.final_text is None:
         raise HTTPException(422, "Adjust needs final_text")
     with connect() as db:
@@ -172,22 +169,26 @@ def create_review(body: ReviewIn):
             raise HTTPException(404, "Alert not found")
         if alert["status"] != "pending":
             raise HTTPException(409, "Alert already reviewed")
+        if alert["proposal_version"] != body.proposal_version:
+            raise HTTPException(409, "Proposal changed. Reload before reviewing")
+        if body.decision in PUBLISHING and alert["recommendation"] in ("needs_verification", "no_action"):
+            raise HTTPException(409, "Investigation did not recommend publication")
         final = (body.final_text or alert["proposal"]) if body.decision in PUBLISHING else None
         review = db.execute(
-            "INSERT INTO reviews (occurrence_id, decision, reviewer_note, proposed_text, final_text) "
-            "VALUES (%s, %s, %s, %s, %s) RETURNING *",
-            (body.occurrence_id, body.decision, body.reviewer_note, alert["proposal"], final),
+            "INSERT INTO reviews (occurrence_id, decision, reviewer_note, proposed_text, final_text, reviewed_by, proposal_version, request_id) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING *",
+            (body.occurrence_id, body.decision, body.reviewer_note, alert["proposal"], final, subject, body.proposal_version, request_id.get()),
         ).fetchone()
         if body.decision in PUBLISHING:
             alert = db.execute(
                 "UPDATE alerts SET status = 'approved', message = %s, review_id = %s, reviewed_at = now(), "
-                "published_at = now() WHERE id = %s RETURNING *",
-                (final, review["id"], alert["id"]),
+                "published_at = now(), reviewed_by = %s WHERE id = %s RETURNING *",
+                (final, review["id"], subject, alert["id"]),
             ).fetchone()
         elif body.decision == "reject":
             alert = db.execute(
-                "UPDATE alerts SET status = 'rejected', review_id = %s, reviewed_at = now() WHERE id = %s RETURNING *",
-                (review["id"], alert["id"]),
+                "UPDATE alerts SET status = 'rejected', review_id = %s, reviewed_at = now(), reviewed_by = %s WHERE id = %s RETURNING *",
+                (review["id"], subject, alert["id"]),
             ).fetchone()
         # needs_verification: decision recorded, alert stays pending for a later review.
         return {"review": review, "alert": alert}
@@ -211,18 +212,18 @@ def connection_alerts(connection_id: str):
         ).fetchall()
 
 
-@app.post("/api/occurrences/{occurrence_id}/trail", status_code=201, dependencies=[Depends(require_reviewer)])
+@app.post("/api/occurrences/{occurrence_id}/trail", status_code=201, dependencies=[Depends(require("alerts.investigate"))])
 def add_evidence(occurrence_id: str, body: EvidenceIn):
     case_or_404(occurrence_id)
     with connect() as db:
         return db.execute(
-            "INSERT INTO evidence_trail (occurrence_id, investigation_id, tool_name, params, summary) "
-            "VALUES (%s, %s, %s, %s, %s) RETURNING *",
-            (occurrence_id, body.investigation_id, body.tool_name, Jsonb(body.params), body.summary),
+            "INSERT INTO evidence_trail (occurrence_id, investigation_id, tool_name, params, summary, request_id) "
+            "VALUES (%s, %s, %s, %s, %s, %s) RETURNING *",
+            (occurrence_id, body.investigation_id, body.tool_name, Jsonb(body.params), body.summary, request_id.get()),
         ).fetchone()
 
 
-@app.get("/api/occurrences/{occurrence_id}/trail", dependencies=[Depends(require_reviewer)])
+@app.get("/api/occurrences/{occurrence_id}/trail", dependencies=[Depends(require("alerts.read"))])
 def list_evidence(occurrence_id: str):
     with connect() as db:
         return db.execute(
@@ -234,24 +235,44 @@ class InvestigationIn(BaseModel):
     occurrence_id: str
 
 
-@app.post("/api/investigations", status_code=201, dependencies=[Depends(require_reviewer)])
+@app.post("/api/investigations", status_code=201, dependencies=[Depends(require("alerts.investigate"))])
 def create_investigation(body: InvestigationIn):
     """Run the agent on an occurrence. It only proposes; publishing stays in POST /api/reviews."""
     case = case_or_404(body.occurrence_id)
     tools = Toolbox(CASES, ARRIVALS, ROUTES)
+    initial_version = None
+    if os.getenv("DATABASE_URL"):
+        with connect() as db:
+            row = db.execute("SELECT proposal_version, status FROM alerts WHERE id = %s", (case["id"],)).fetchone()
+            if row:
+                if row["status"] != "pending":
+                    raise HTTPException(409, "Alert already reviewed")
+                initial_version = row["proposal_version"]
     result = investigate({**case, "title": title(case)}, tools)
     investigation_id = str(uuid.uuid4())
+    version = None
     trail_saved = False
     if os.environ.get("DATABASE_URL"):
         try:
             with connect() as db:
+                if initial_version is not None:
+                    updated = db.execute(
+                        "UPDATE alerts SET proposal = %s, recommendation = %s, proposal_version = proposal_version + 1 "
+                        "WHERE id = %s AND status = 'pending' AND proposal_version = %s RETURNING proposal_version",
+                        (result["alert_draft"]["body"], result["recommendation"], case["id"], initial_version),
+                    ).fetchone()
+                    if not updated:
+                        raise HTTPException(409, "Alert changed during investigation")
+                    version = updated["proposal_version"]
                 for call in tools.calls:
                     db.execute(
-                        "INSERT INTO evidence_trail (occurrence_id, investigation_id, tool_name, params, summary) "
-                        "VALUES (%s, %s, %s, %s, %s)",
-                        (case["id"], investigation_id, call["tool_name"], Jsonb(call["params"]), call["summary"]),
+                        "INSERT INTO evidence_trail (occurrence_id, investigation_id, tool_name, params, summary, request_id) "
+                        "VALUES (%s, %s, %s, %s, %s, %s)",
+                        (case["id"], investigation_id, call["tool_name"], Jsonb(call["params"]), call["summary"], request_id.get()),
                     )
             trail_saved = True
         except psycopg.Error:
-            pass  # the proposal is still useful; trail_saved=false tells the Central it was not recorded
-    return {"investigation_id": investigation_id, **result, "trail": tools.calls, "trail_saved": trail_saved}
+            if initial_version is not None:
+                raise HTTPException(503, "Could not save investigation")
+            version = None
+    return {"investigation_id": investigation_id, **result, "trail": tools.calls, "trail_saved": trail_saved, "proposal_version": version}

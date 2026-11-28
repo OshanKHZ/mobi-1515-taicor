@@ -10,18 +10,21 @@ import os
 from datetime import datetime
 from typing import Any, Callable
 
+from pathlib import Path
+
 import anthropic
+import yaml
+
+from inference.groq import AgentConfig, groq_proposal, ModelUnavailable
 
 from engine.simulate import wait_vs_transfer
 
 MODEL = "claude-opus-5-5"
 MAX_TURNS = 8
-SYSTEM = """Você investiga ocorrências de ônibus para a Central de Mobilidade do Rio, em replay (o horário simulado é o `as_of` da ocorrência).
-Use as ferramentas para conferir a evidência antes de propor qualquer coisa. Você nunca publica avisos: só propõe, e uma pessoa da central decide.
-Recomende `needs_verification` quando a evidência for fraca ou o GPS indicar lacuna (o ônibus pode estar mais perto do que o último registro mostra), e `no_action` quando não houver problema para o passageiro.
-O aviso é para quem está no ponto: português simples, até 2 frases, com linha, ponto e sentido, o que fazer, sem prometer horário exato.
-Passagens são cruzamentos de veículos reconstruídos do GPS; não dizem quantas pessoas foram afetadas.
-Termine chamando `submit_proposal` uma única vez."""
+AGENT_DIR = Path(__file__).parent / "agents" / "triage"
+CONFIG = AgentConfig.model_validate(yaml.safe_load((AGENT_DIR / "agent.yaml").read_text(encoding="utf8")))
+SYSTEM = (AGENT_DIR / "system.md").read_text(encoding="utf8")
+
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -279,11 +282,18 @@ def deterministic(case: dict, tools: Toolbox) -> dict:
 
 def investigate(case: dict, tools: Toolbox, client: anthropic.Anthropic | None = None) -> dict:
     reason = None
+    if client is None and os.getenv("GROQ_API_KEY") and CONFIG.model.provider == "groq":
+        try:
+            result = groq_proposal(CONFIG, SYSTEM, brief(case), TOOLS, tools.run)
+            return {"occurrence_id": case["id"], **result, "model": CONFIG.model.id,
+                    "mode": "agent", "fallback_reason": None}
+        except ModelUnavailable as exc:
+            reason = str(exc)
     if client is None and os.environ.get("ANTHROPIC_API_KEY"):
         client = anthropic.Anthropic(timeout=60, max_retries=1)
     proposal = None
     if client is None:
-        reason = "ANTHROPIC_API_KEY not configured"
+        reason = reason or "No inference provider configured"
     else:
         try:
             proposal = with_claude(case, tools, client)
