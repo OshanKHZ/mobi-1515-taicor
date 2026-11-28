@@ -86,6 +86,8 @@ export function Tracking() {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(30);
   const [affected, setAffected] = useState(0);
+  const [info, setInfo] = useState({ nextKm: -1, hasLast: false });
+  const [showReplay, setShowReplay] = useState(false);
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const pins = useRef<mapboxgl.Marker[]>([]);
@@ -136,7 +138,7 @@ export function Tracking() {
 
   // Ao trocar de caso: carrega o replay e posiciona o relógio no fim (o "agora" do caso).
   useEffect(() => {
-    setReplay(null); setPlaying(false); setT(0); tRef.current = 0;
+    setReplay(null); setPlaying(false); setT(0); tRef.current = 0; setShowReplay(false);
     if (!sel) return;
     let alive = true;
     alertReplay(sel).then((r) => { if (alive && r) { setReplay(r); tRef.current = r.end - r.start; setT(r.end - r.start); } });
@@ -150,6 +152,16 @@ export function Tracking() {
     const idx = pos.map((v) => nearest(v.lat, v.lon));
     const coming = idx.filter((i) => i < cut);
     const next = coming.length ? Math.max(...coming) : 0;
+    const gone = idx.filter((i) => i > cut);
+    const last = gone.length ? Math.min(...gone) : -1;
+    // distância pelo traçado entre o próximo ônibus e o ponto
+    let meters = 0;
+    for (let i = next; i < cut; i++) {
+      const [a1, o1] = g.shape[i], [a2, o2] = g.shape[i + 1];
+      meters += Math.hypot((a2 - a1) * 111320, (o2 - o1) * 111320 * Math.cos((a1 * Math.PI) / 180));
+    }
+    const km = coming.length ? Math.round(meters / 100) / 10 : -1;
+    setInfo((v) => (v.nextKm === km && v.hasLast === last >= 0 ? v : { nextKm: km, hasLast: last >= 0 }));
     const src = (id: string) => m.getSource(id) as mapboxgl.GeoJSONSource | undefined;
     const line = (id: string, pts: [number, number][]) =>
       src(id)?.setData(pts.length > 1 ? { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: pts.map(([la, lo]) => [lo, la]) } } : EMPTY);
@@ -174,19 +186,23 @@ export function Tracking() {
     pos.forEach((v, i) => {
       seen.add(v.id);
       const isNext = idx[i] === next && coming.length > 0;
-      const cls = "bus" + (isNext ? " next" : idx[i] > cut ? " past" : "");
+      const isLast = !isNext && idx[i] === last;
+      const cls = "bus" + (isNext ? " next" : isLast ? " last" : " other");
       let b = buses.current.get(v.id);
       if (!b) {
-        const h = holder(cls, `<i></i><b>${BUS}</b><span>próximo a chegar</span>`);
+        const h = holder(cls, `<i></i><b>${BUS}</b><span></span>`);
         h.outer.style.cursor = "pointer";
         const marker = new mapboxgl.Marker({ element: h.outer }).setLngLat([v.lon, v.lat]).setPopup(new mapboxgl.Popup({ offset: 18, closeButton: false })).addTo(m);
         b = { marker, inner: h.inner };
         buses.current.set(v.id, b);
       } else b.marker.setLngLat([v.lon, v.lat]);
       if (b.inner.className !== cls) b.inner.className = cls;
-      b.marker.getElement().style.zIndex = isNext ? "2" : "1";
+      b.marker.getElement().style.zIndex = isNext || isLast ? "2" : "1";
+      const tag = b.inner.lastElementChild as HTMLElement;
+      const text = isNext ? "próximo a chegar" : isLast ? "último que passou" : "";
+      if (tag.textContent !== text) tag.textContent = text;
       (b.inner.firstElementChild as HTMLElement).style.transform = `rotate(${bearing(idx[i]).toFixed(0)}deg)`;
-      const where = isNext ? "É o próximo a chegar ao ponto." : idx[i] > cut ? "Já passou do ponto." : "Ainda vai passar pelo ponto.";
+      const where = isNext ? "É o próximo a chegar ao ponto." : isLast ? "Foi o último a passar pelo ponto." : idx[i] > cut ? "Já passou do ponto." : "Ainda vai passar pelo ponto.";
       b.marker.getPopup()?.setText(`Ônibus ${v.id}${v.age != null ? ` · sinal há ${v.age} s` : ""}. ${where}`);
     });
     buses.current.forEach((b, id) => { if (!seen.has(id)) { b.marker.remove(); buses.current.delete(id); } });
@@ -293,6 +309,12 @@ export function Tracking() {
   };
 
   const pending = list.filter((a) => a.status === "pending").length;
+  // horário da última passagem: instante do caso menos o tempo sem passar
+  const lastPass = cur ? (() => {
+    const [h, mi, se = 0] = cur.replay_time.split(":").map(Number);
+    const x = ((h * 3600 + mi * 60 + se - cur.gap_seconds) % 86400 + 86400) % 86400;
+    return [Math.floor(x / 3600), Math.floor((x % 3600) / 60), x % 60].map((n) => String(n).padStart(2, "0")).join(":");
+  })() : "";
   return (
     <Shell title="Mapa" pending={pending}>
       <div className="track">
@@ -320,7 +342,7 @@ export function Tracking() {
           {!token ? <p className="map-msg">Defina VITE_MAPBOX_TOKEN para carregar o mapa.</p> : !rev ? <div className="map-load skel" role="status" aria-label="Carregando o mapa" /> : null}
           <div className="legend">
             {cur ? (
-              <><span><i className="lg-bus" />Ônibus (seta = sentido)</span><span><i className="lg-gap" />Trecho sem ônibus</span><span><i className="lg-dot on" />Ponto no trecho</span><span><i className="lg-dot" />Outros pontos</span></>
+              <><span><i className="lg-bus" />Próximo a chegar</span><span><i className="lg-bus last" />Último que passou</span><span><i className="lg-bus other" />Outros ônibus</span><span><i className="lg-gap" />Trecho sem ônibus</span><span><i className="lg-dot on" />Ponto esperando</span></>
             ) : (
               <span><i className="lg-stop" />Cada alfinete é um caso aberto. Clique para ver a linha.</span>
             )}
@@ -329,9 +351,10 @@ export function Tracking() {
             <div className="cam">
               <button className="btn" onClick={flyToStop}><Icon name="camera" size={12} /> Voar até o ponto</button>
               <button className="btn" onClick={fitLine}><Icon name="route" size={12} /> Linha inteira</button>
+              {replay ? <button className="btn" onClick={() => setShowReplay((v) => !v)} aria-expanded={showReplay} aria-label="Rever os 20 minutos antes do caso" title="Rever os 20 minutos antes do caso"><Icon name="play" size={12} /></button> : null}
             </div>
           ) : null}
-          {cur && replay ? (
+          {cur && replay && showReplay ? (
             <div className="replay">
               <button className="replay-play" onClick={toggle} aria-label={playing ? "Pausar o replay" : "Reproduzir os 20 minutos antes do caso"}><Icon name={playing ? "pause" : "play"} size={13} /></button>
               <span className="replay-clock">{clock(replay.start + t)}</span>
@@ -341,6 +364,7 @@ export function Tracking() {
               <div className="replay-speed" role="group" aria-label="Velocidade">
                 {SPEEDS.map((s) => <button key={s} className={s === speed ? "on" : ""} onClick={() => setSpeed(s)} aria-pressed={s === speed}>{s}×</button>)}
               </div>
+              <button className="icon-btn" style={{ border: 0, background: "transparent" }} aria-label="Fechar o replay" onClick={() => { setPlaying(false); tRef.current = span; setT(span); setShowReplay(false); }}>✕</button>
             </div>
           ) : null}
           {cur && panel ? (
@@ -350,9 +374,12 @@ export function Tracking() {
                   <span className="badge">{cur.line}</span>
                   <div><strong style={{ fontWeight: 500 }}>{cur.stop_name}</strong><div style={{ color: "var(--muted)", fontSize: 12 }}>Sentido {cur.direction}</div></div>
                 </div>
-                <div className="float-row"><Icon name="warn" size={12} />{minutes(cur.gap_seconds)} sem passar</div>
-                <div className="float-row"><Icon name="pin" size={12} />{geo ? `${affected} pontos no trecho sem ônibus` : "Carregando…"}</div>
-                <div className="float-row"><Icon name="bus" size={12} />{geo ? `${geo.vehicles.length} ônibus da linha com sinal` : "Carregando…"}</div>
+                <ol className="story">
+                  <li className="gone"><b>Último ônibus passou às {lastPass}</b><span>Há {minutes(cur.gap_seconds)}. {info.hasLast ? "No mapa: cinza, já adiante do ponto." : "Ele já saiu deste trecho do mapa."}</span></li>
+                  <li className="wait"><b>{affected} {affected === 1 ? "ponto esperando" : "pontos esperando"}</b><span>O trecho laranja está sem nenhum ônibus. O normal aqui é um a cada {minutes(cur.median_seconds)}.</span></li>
+                  <li className="come"><b>{info.nextKm >= 0 ? `Próximo ônibus a ${String(info.nextKm).replace(".", ",")} km` : "Nenhum ônibus a caminho"}</b><span>{info.nextKm >= 0 ? "No mapa: azul, pulsando. É ele que fecha o intervalo." : "Não há ônibus da linha com sinal antes do ponto."}</span></li>
+                </ol>
+                <div style={{ color: "var(--faint)", fontSize: 11.5 }}>{geo ? `${geo.vehicles.length} ônibus da linha com sinal no total` : "Carregando…"}</div>
               </div>
               <div className="float-card">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>

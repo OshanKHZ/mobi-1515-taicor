@@ -233,8 +233,12 @@ table.grid tbody tr:hover { background: #fafafa; }
 .bus b { position: absolute; inset: 0; border-radius: 7px; background: #1d4ed8; color: #fff; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
 .bus i { position: absolute; inset: -7px; }
 .bus i::before { content: ""; position: absolute; left: 50%; top: 0; margin-left: -5px; border: 5px solid transparent; border-bottom: 7px solid #1d4ed8; border-top: 0; }
-.bus.past b { background: #9fb4e6; }
-.bus.past i::before { border-bottom-color: #9fb4e6; }
+.bus.other { width: 11px; height: 11px; }
+.bus.other b { border-radius: 50%; border-width: 1.5px; background: #8fa9e6; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+.bus.other b svg, .bus.other i { display: none; }
+.bus.last b { background: #475569; }
+.bus.last i::before { border-bottom-color: #475569; }
+.bus.last span { display: block; position: absolute; left: 50%; top: -26px; transform: translateX(-50%); white-space: nowrap; padding: 2px 7px; border-radius: 6px; background: #475569; color: #fff; font: 500 11px Inter, sans-serif; }
 .bus.next { width: 28px; height: 28px; }
 .bus.next b { border-radius: 9px; animation: halo 1.8s ease-out infinite; }
 .bus span { display: none; }
@@ -248,6 +252,8 @@ table.grid tbody tr:hover { background: #fafafa; }
 .legend { position: absolute; left: 12px; top: 12px; display: flex; gap: 14px; padding: 7px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); font-size: 12px; color: var(--text-2); z-index: 2; }
 .legend span { display: flex; align-items: center; gap: 6px; }
 .lg-bus { width: 11px; height: 11px; border-radius: 3px; background: #1d4ed8; }
+.lg-bus.last { background: #475569; }
+.lg-bus.other { width: 8px; height: 8px; border-radius: 50%; background: #8fa9e6; }
 .lg-gap { width: 16px; height: 0; border-top: 3px dotted #e8672c; }
 .lg-stop { width: 10px; height: 10px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #e8672c; }
 .lg-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 1.5px solid #7a7a80; box-sizing: border-box; }
@@ -322,3 +328,16 @@ table.grid tbody tr:hover { background: #fafafa; }
 [data-theme="dark"] .mapboxgl-ctrl-group { background: #17191d; }
 [data-theme="dark"] .mapboxgl-ctrl-group button + button { border-top-color: #2c2f36; }
 [data-theme="dark"] .mapboxgl-ctrl button .mapboxgl-ctrl-icon { filter: invert(1); }
+
+/* explicação do caso no painel do mapa */
+.story { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.story li { position: relative; padding-left: 18px; display: flex; flex-direction: column; }
+.story li::before { content: ""; position: absolute; left: 0; top: 5px; width: 9px; height: 9px; border-radius: 3px; }
+.story .gone::before { background: #475569; }
+.story .wait::before { background: #e8672c; border-radius: 50%; }
+.story .come::before { background: #1d4ed8; }
+.story b { font-weight: 500; }
+.story span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.float { width: 270px; }
+[data-theme="dark"] .bus.last b, [data-theme="dark"] .bus.last span, [data-theme="dark"] .lg-bus.last, [data-theme="dark"] .story .gone::before { background: #94a3b8; color: #0e0f12; }
+[data-theme="dark"] .bus.last i::before { border-bottom-color: #94a3b8; }
