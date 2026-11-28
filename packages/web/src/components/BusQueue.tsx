@@ -3,6 +3,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { alertGeo, alertReplay, listAlerts, USING_MOCK } from "../api/client";
 import { Icon } from "./Icon";
+import { MODO_LABEL, type Modo } from "../modo";
 import { headingAt, prepare, queue, type Approaching, type Prepared } from "../eta";
 
 // Maquete do bairro em volta do ponto, vista de cima e inclinada, com os ônibus
@@ -72,14 +73,30 @@ function shelter(c: [number, number], hd: number, uu: number): Part[] {
   ];
 }
 
-function bus(c: [number, number], hd: number, u: number, first: boolean): Part[] {
-  const body = first ? "#0e7aff" : "#64748b";
-  return [
-    { ring: box(c, hd, 30 * u, 9 * u), color: body, base: 0.8 * u, top: 5.5 * u },
-    { ring: box(c, hd, 29 * u, 8.6 * u), color: "#cfe7ff", base: 5.5 * u, top: 8.6 * u }, // janelas
-    { ring: box(c, hd, 30 * u, 9 * u), color: first ? "#0b5fd0" : "#475569", base: 8.6 * u, top: 9.6 * u }, // teto
-    { ring: box(c, hd, 2 * u, 7 * u, 14.6 * u), color: "#fff6c8", base: 1.6 * u, top: 3 * u }, // farol
+// Modelos por tipo de veículo. Só o selecionado ganha cor; os outros ficam cinza.
+const CINZA = { body: "#9aa3af", glass: "#d5dae1", roof: "#7b8491" };
+function vehicle(c: [number, number], hd: number, u: number, sel: boolean, modo: Modo): Part[] {
+  const cor = sel
+    ? modo === "vlt" ? { body: "#f1f5f9", glass: "#0b5fd0", roof: "#0e7aff" }
+    : modo === "brt" ? { body: "#0e7aff", glass: "#cfe7ff", roof: "#0b5fd0" }
+    : { body: "#0e7aff", glass: "#cfe7ff", roof: "#0b5fd0" }
+    : CINZA;
+  const car = (len: number, dx: number, low = 0.8): Part[] => [
+    { ring: box(c, hd, len, 9 * u, dx), color: cor.body, base: low * u, top: 5.5 * u },
+    { ring: box(c, hd, len - 1, 8.6 * u, dx), color: cor.glass, base: 5.5 * u, top: 8.6 * u },
+    { ring: box(c, hd, len, 9 * u, dx), color: cor.roof, base: 8.6 * u, top: 9.6 * u },
   ];
+  const farol = (dx: number): Part => ({ ring: box(c, hd, 2 * u, 7 * u, dx), color: sel ? "#fff6c8" : "#c9ced6", base: 1.6 * u, top: 3 * u });
+  if (modo === "brt") {
+    // Articulado: dois módulos com a sanfona no meio.
+    return [...car(22 * u, 12.5 * u), { ring: box(c, hd, 3 * u, 8 * u, 0), color: "#334155", base: 1 * u, top: 8.4 * u }, ...car(22 * u, -12.5 * u), farol(23.6 * u)];
+  }
+  if (modo === "vlt") {
+    // Composição de três carros, mais baixa, com pantógrafo no teto.
+    return [...car(17 * u, 18.5 * u, 0.4), ...car(17 * u, 0, 0.4), ...car(17 * u, -18.5 * u, 0.4),
+      { ring: box(c, hd, 4 * u, 1 * u, 0), color: "#475569", base: 9.6 * u, top: 12 * u }, farol(27 * u)];
+  }
+  return [...car(30 * u, 0), farol(14.6 * u)];
 }
 
 function Diorama({ lines, buses, hour, selected, onSelect }: { lines: Prepared[]; buses: Approaching[]; hour: number; selected: string | null; onSelect: (id: string) => void }) {
@@ -137,7 +154,7 @@ function Diorama({ lines, buses, hour, selected, onSelect }: { lines: Prepared[]
     }
     const draw = () => {
       const u = mpp(m);
-      const parts = [...shelter(L.stop, headingAt(L.shape, L.stopIdx), u), ...buses.flatMap((b) => bus(b.pos, b.heading, u, b.id === first?.id))];
+      const parts = [...shelter(L.stop, headingAt(L.shape, L.stopIdx), u), ...buses.flatMap((b) => vehicle(b.pos, b.heading, u, b.id === first?.id, b.modo))];
       (m.getSource("models") as mapboxgl.GeoJSONSource | undefined)?.setData(fc(parts));
       const sc = shelterCenter(L.stop, headingAt(L.shape, L.stopIdx), u);
       pinRef.current?.setLngLat([sc[1], sc[0]]);
@@ -152,7 +169,7 @@ function Diorama({ lines, buses, hour, selected, onSelect }: { lines: Prepared[]
         const holder = document.createElement("div");
         const inner = document.createElement("div");
         inner.className = "dio-bus";
-        inner.innerHTML = `<b>${b.line}</b><span></span>`;
+        inner.innerHTML = `<b>${b.modo === "onibus" ? "" : MODO_LABEL[b.modo] + " "}${b.line}</b><span></span>`;
         holder.appendChild(inner);
         inner.onclick = () => onSelect(b.id);
         mk = { m: new mapboxgl.Marker({ element: holder, anchor: "bottom", offset: [0, -26] }).setLngLat([b.pos[1], b.pos[0]]).addTo(m), tag: inner };
@@ -241,7 +258,7 @@ export function BusQueue({ stopId, onQueue }: { stopId: string; onQueue?: (q: Ap
             <button onClick={() => setSel(b.id)} aria-pressed={sel ? b.id === sel : i === 0} aria-label={`Ver no mapa o ${b.line} que chega em ${eta(b.seconds)}`}>
               <span className="q3d-n">{i + 1}º</span>
               <span className="badge">{b.line}</span>
-              <span className="q3d-dir">sentido {b.direction}<small>a {km(b.meters)}</small></span>
+              <span className="q3d-dir">sentido {b.direction}<small>{MODO_LABEL[b.modo]} · a {km(b.meters)}</small></span>
               <b>{eta(b.seconds)}</b>
             </button>
           </li>

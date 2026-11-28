@@ -749,3 +749,5 @@ table.grid tbody tr:hover { background: #fafafa; }
 .q3d-list li > button:hover { background: var(--hover); }
 .q3d-list li.first > button:hover { background: transparent; }
 .dio-bus { cursor: pointer; }
+.dio-bus:not(.first) { opacity: 0.75; color: #6b7280; }
+.dio-bus:not(.first) b { background: #9aa3af; }
