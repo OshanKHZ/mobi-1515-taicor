@@ -1,7 +1,7 @@
 // Dados de demonstração para montar a interface antes de a API estar ligada.
 // Nada daqui pode ir para a entrega como se fosse resultado ao vivo.
 import demo from "../data/demo.json";
-import type { Alert, Geo, InvestigationEvent, Notice } from "./types";
+import type { Alert, Geo, InvestigationEvent, Notice, Replay } from "./types";
 
 // Casos e geometria gerados a partir dos dados da SMTR fornecidos pela
 // organização (GPS, GTFS e passagens históricas). O caso 371 usa o replay das
@@ -11,6 +11,12 @@ const alerts: Alert[] = (demo as { alerts: Alert[] }).alerts.map((a) => ({ ...a 
 export async function alertGeo(id: string): Promise<Geo | null> {
   await wait(100);
   return (demo as unknown as { geo: Record<string, Geo> }).geo[id] ?? null;
+}
+
+// Carregado sob demanda: só quem abre o replay baixa as posições.
+export async function alertReplay(id: string): Promise<Replay | null> {
+  const all = (await import("../data/replay.json")).default as unknown as Record<string, Replay>;
+  return all[id] ?? null;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

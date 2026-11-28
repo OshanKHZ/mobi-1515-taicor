@@ -60,3 +60,11 @@ export interface Geo {
   stops?: { id: string; name: string; lat: number; lon: number }[]; // pontos da linha, na ordem do trajeto
   vehicles: { id: string; lat: number; lon: number; age: number }[];
 }
+
+// Posições dos ônibus ao longo do tempo, para o replay animado.
+// `p` é uma lista de [segundos desde start, lat, lon].
+export interface Replay {
+  start: number; // epoch em segundos
+  end: number;
+  vehicles: { id: string; p: [number, number, number][] }[];
+}

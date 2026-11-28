@@ -15,6 +15,7 @@ export function Decisions() {
         <h1 className="h1">Decisões</h1>
         <p className="sub">O que a equipe sugeriu e o que você decidiu.</p>
         {error ? <p className="empty">Não foi possível carregar. {error}</p> : null}
+        {!alerts && !error ? [0, 1].map((i) => <div key={i} className="skel skel-row" aria-hidden="true" />) : null}
         {alerts && !done.length && !error ? <p className="empty">Nenhuma decisão registrada ainda.</p> : null}
         {done.length ? (
           <div className="table-wrap"><table>

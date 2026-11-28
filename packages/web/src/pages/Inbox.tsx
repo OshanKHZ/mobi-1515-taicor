@@ -17,6 +17,7 @@ export function Inbox() {
         <h1 className="h1">Para decidir</h1>
         <p className="sub">Casos abertos pelo Vigia, do mais grave para o menos grave.</p>
         {error ? <p className="empty">Não foi possível carregar. {error}</p> : null}
+        {!alerts && !error ? [0, 1, 2].map((i) => <div key={i} className="skel skel-row" aria-hidden="true" />) : null}
         {alerts && !pending.length && !error ? <p className="empty">Nenhum caso esperando decisão.</p> : null}
         {pending.map((a) => (
           <Link key={a.id} to={`/caso/${a.id}`} className="row">

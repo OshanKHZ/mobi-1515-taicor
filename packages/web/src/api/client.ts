@@ -1,7 +1,7 @@
 // Ponto único de acesso aos dados. Enquanto a API não estiver ligada, usa os
 // dados de demonstração. Para ligar a API real: VITE_USE_MOCK=false.
 import * as mock from "./mock";
-import type { Alert, Geo, InvestigationEvent, Notice } from "./types";
+import type { Alert, Geo, InvestigationEvent, Notice, Replay } from "./types";
 
 export const USING_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
 const BASE = import.meta.env.VITE_API_URL ?? "";
@@ -41,6 +41,13 @@ export async function alertGeo(id: string): Promise<Geo | null> {
   if (USING_MOCK) return mock.alertGeo(id);
   const res = await fetch(`${BASE}/api/alerts/${encodeURIComponent(id)}/geo`, { headers: headers() });
   return res.ok ? (res.json() as Promise<Geo>) : null;
+}
+
+// Rota GET /api/alerts/{id}/replay ainda não existe no servidor.
+export async function alertReplay(id: string): Promise<Replay | null> {
+  if (USING_MOCK) return mock.alertReplay(id);
+  const res = await fetch(`${BASE}/api/alerts/${encodeURIComponent(id)}/replay`, { headers: headers() });
+  return res.ok ? (res.json() as Promise<Replay>) : null;
 }
 
 // Lê a investigação em fluxo: uma linha JSON por evento (NDJSON).

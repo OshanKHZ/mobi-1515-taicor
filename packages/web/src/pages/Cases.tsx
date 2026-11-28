@@ -47,6 +47,7 @@ export function Cases() {
           <span className="chip">Mais grave primeiro</span>
         </div>
         {error ? <p className="empty">Não foi possível carregar. {error}</p> : null}
+        {!alerts && !error ? [0, 1, 2, 3].map((i) => <div key={i} className="skel skel-row" aria-hidden="true" />) : null}
         {alerts && !rows.length && !error ? <p className="empty">Nenhum caso com esse filtro.</p> : null}
         {rows.length ? (
           <div className="table-wrap"><table className="grid">

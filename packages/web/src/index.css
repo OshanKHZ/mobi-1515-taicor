@@ -217,7 +217,8 @@ table.grid tbody tr:hover { background: #fafafa; }
 .tcard-ends span:last-child { text-align: right; color: var(--muted); }
 .tcard-foot { padding-top: 10px; border-top: 1px solid #efefef; font-size: 12px; color: var(--muted); }
 .track-map { flex: 1; min-width: 0; position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
-.leaf { position: absolute; inset: 0; background: #eef0f2; }
+/* seletor mais forte que .mapboxgl-map, que define position: relative */
+.track-map > .leaf { position: absolute; inset: 0; background: #eef0f2; }
 .float { position: absolute; top: 12px; right: 12px; width: 250px; display: flex; flex-direction: column; gap: 10px; z-index: 500; }
 .float-card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); display: flex; flex-direction: column; gap: 10px; }
 .float-row { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 7px; font-size: 12.5px; align-self: flex-start; }
@@ -236,7 +237,8 @@ table.grid tbody tr:hover { background: #fafafa; }
 .bus.past i::before { border-bottom-color: #9fb4e6; }
 .bus.next { width: 28px; height: 28px; }
 .bus.next b { border-radius: 9px; animation: halo 1.8s ease-out infinite; }
-.bus.next span { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); white-space: nowrap; padding: 2px 7px; border-radius: 6px; background: #1d4ed8; color: #fff; font: 500 11px Inter, sans-serif; }
+.bus span { display: none; }
+.bus.next span { display: block; position: absolute; left: 50%; top: -30px; transform: translateX(-50%); white-space: nowrap; padding: 2px 7px; border-radius: 6px; background: #1d4ed8; color: #fff; font: 500 11px Inter, sans-serif; }
 .stop-pin { display: flex; flex-direction: column; align-items: center; white-space: nowrap; font-family: Inter, sans-serif; }
 .stop-pin > div { display: flex; flex-direction: column; align-items: center; padding: 4px 10px 5px; margin-bottom: 6px; border-radius: 9px; background: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18); }
 .stop-pin b { font-weight: 600; font-size: 12.5px; color: var(--text); }
@@ -260,3 +262,63 @@ table.grid tbody tr:hover { background: #fafafa; }
 .mapboxgl-ctrl-bottom-right { z-index: 2; }
 @keyframes halo { 0% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3); } 100% { box-shadow: 0 0 0 16px rgba(29, 78, 216, 0), 0 1px 3px rgba(0, 0, 0, 0.3); } }
 @media (max-width: 900px) { .track { flex-direction: column; height: auto; } .track-list { flex: none; max-height: 300px; } .track-map { min-height: 420px; } .float { position: static; width: auto; padding: 12px; } }
+
+/* carregamento */
+.skel { position: relative; overflow: hidden; background: #f1f1f2; border-color: transparent !important; box-shadow: none !important; }
+.skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent); animation: shimmer 1.3s infinite; }
+.skel-row { height: 44px; border-radius: 8px; margin: 6px 0; }
+.map-load { position: absolute; inset: 0; z-index: 1; }
+.page > .col, .home-inner { animation: rise 0.28s ease-out both; }
+.tcard, .row, .btn, .nav, .opt, .rec, .tab { transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s, color 0.15s; }
+.tcard:active, .btn:active { transform: scale(0.985); }
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* controles do mapa */
+.cam { position: absolute; left: 12px; top: 52px; display: flex; gap: 6px; z-index: 2; }
+.cam .btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.replay { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(620px, calc(100% - 120px)); display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 14px; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12); z-index: 2; }
+.replay-play { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--primary); color: #fff; display: grid; place-items: center; padding: 0; }
+.replay-clock { font-family: var(--mono); font-size: 13px; font-weight: 500; min-width: 62px; }
+.replay-end { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.replay input[type="range"] { flex: 1; min-width: 0; accent-color: #1d4ed8; }
+.replay-speed { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #f1f1f2; }
+.replay-speed button { height: 22px; padding: 0 7px; border: 0; border-radius: 6px; background: transparent; font-size: 11.5px; color: var(--muted); }
+.replay-speed button.on { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+@media (max-width: 900px) { .replay { position: static; transform: none; width: auto; margin: 0 12px 12px; } .cam { top: 96px; } }
+
+/* tema escuro */
+[data-theme="dark"] { --bg: #0e0f12; --panel: #131418; --line: #23252b; --line-strong: #2c2f36; --hover: #1b1d22; --selected: #23262d; --text: #f2f2f4; --text-2: #cfd0d6; --muted: #9a9ba3; --faint: #74757d; --primary: #f2f2f4; --ring: #4c7fd6; --warn-bg: #3a2a10; --warn-text: #ffc266; --shadow: 0 1px 2px rgba(0, 0, 0, 0.4); color-scheme: dark; }
+[data-theme="dark"] :is(.btn, .icon-btn, .composer, .opener, .card, .ask, .opt, .field, .chip, .tcard, .float-card, .kbd, .float-row) { background: #17191d; border-color: var(--line-strong); color: var(--text); }
+[data-theme="dark"] .btn:hover, [data-theme="dark"] .opt:hover { background: #20232a; }
+[data-theme="dark"] :is(.btn.primary, .chip.dark, .stop, .replay-play, .badge, .brand-mark, .send.ready) { background: #f2f2f4; border-color: #f2f2f4; color: #0e0f12; }
+[data-theme="dark"] .btn.primary:hover { background: #ffffff; }
+[data-theme="dark"] .stop i { background: #0e0f12; }
+[data-theme="dark"] :is(.search, .send, .pill, .replay-speed, table.grid th, .skel) { background: #1b1d22; border-color: var(--line-strong); }
+[data-theme="dark"] .skel::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent); }
+[data-theme="dark"] :is(.card-sec, .card-actions, .tcard-foot, .row, td) { border-color: var(--line); }
+[data-theme="dark"] table.grid tbody tr:hover { background: #15171b; }
+[data-theme="dark"] .promo { background: linear-gradient(180deg, #141a24, #111a2b); }
+[data-theme="dark"] .mascot { background: linear-gradient(160deg, #1c2a44, #2a4673); color: #cfe0fb; }
+[data-theme="dark"] .dock { background: linear-gradient(180deg, rgba(14, 15, 18, 0), #0e0f12 30%); }
+[data-theme="dark"] :is(.legend, .replay) { background: rgba(23, 25, 29, 0.92); color: var(--text-2); }
+[data-theme="dark"] .replay-speed button.on { background: #2c2f36; color: var(--text); }
+[data-theme="dark"] .stop-pin > div, [data-theme="dark"] .mapboxgl-popup-content { background: #17191d; color: var(--text); }
+[data-theme="dark"] .stop-pin small { color: #ff9a66; }
+[data-theme="dark"] .mapboxgl-popup-tip { border-top-color: #17191d; border-bottom-color: #17191d; }
+[data-theme="dark"] .step > b { background: #23262d; color: #74757d; }
+[data-theme="dark"] .step.on > b { background: #f2f2f4; color: #0e0f12; }
+[data-theme="dark"] .step > i { background: #2c2f36; }
+[data-theme="dark"] .step > i.on { background: #f2f2f4; }
+[data-theme="dark"] .pill-s.amber { background: #3a2a10; color: #ffc266; }
+[data-theme="dark"] .pill-s.blue { background: #16233f; color: #8fb4ff; }
+[data-theme="dark"] .pill-s.green { background: #11301f; color: #6fd9a0; }
+[data-theme="dark"] .pill-s.red { background: #3a1613; color: #ff9a8a; }
+[data-theme="dark"] .tag.blue { background: #16233f; border-color: #26407a; color: #8fb4ff; }
+[data-theme="dark"] .tag.red { background: #3a1613; border-color: #6b2a23; color: #ff9a8a; }
+[data-theme="dark"] .notice p { color: #ffe2b8; }
+[data-theme="dark"] .notice small { color: #d9b27a; }
+[data-theme="dark"] .tline .bar { background: #2c2f36; }
+[data-theme="dark"] .track-map > .leaf { background: #15171b; }
+[data-theme="dark"] .mapboxgl-ctrl-group { background: #17191d; }
+[data-theme="dark"] .mapboxgl-ctrl-group button + button { border-top-color: #2c2f36; }
+[data-theme="dark"] .mapboxgl-ctrl button .mapboxgl-ctrl-icon { filter: invert(1); }
