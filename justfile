@@ -19,3 +19,7 @@ dev:
 # Reconstruct the 371 signal and import it into the review queue
 replay:
     "{{venv_python}}" packages/server/storage/import_signal.py --replay
+
+# Export both challenge prediction files
+forecasts:
+    {{venv_python}} -m tools.forecasts
