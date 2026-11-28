@@ -1,17 +1,31 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { USING_MOCK } from "../api/client";
-import type { AgentName } from "../api/types";
+import { listAlerts, USING_MOCK } from "../api/client";
+import type { AgentName, Alert } from "../api/types";
+import { investigatedCount } from "../state";
 import { setTheme, useTheme } from "../theme";
 import symbol from "../assets/urca-symbol-azul.svg";
 import { Icon } from "./Icon";
 
-const AGENTS: { id: AgentName; label: string }[] = [
-  { id: "vigia", label: "Vigia" },
-  { id: "investigador", label: "Investigador" },
-  { id: "revisor", label: "Revisor" },
-  { id: "supervisor", label: "Supervisor" },
+const AGENTS: { id: AgentName; label: string; role: string; to: string }[] = [
+  { id: "vigia", label: "Vigia", role: "Confere as linhas a cada ciclo e abre um caso quando o intervalo foge do normal", to: "/decidir" },
+  { id: "investigador", label: "Investigador", role: "Consulta os dados para separar ônibus que faltou de falha de GPS", to: "/casos" },
+  { id: "revisor", label: "Revisor", role: "Outro modelo relê as provas e escreve o aviso", to: "/casos" },
+  { id: "supervisor", label: "Supervisor", role: "Decide se o caso vai para você ou é arquivado como falso alarme", to: "/decisoes" },
 ];
+
+// Linha de status de cada agente, com os números da sessão.
+function agentStatus(id: AgentName, busy: AgentName | null | undefined, alerts: Alert[]): { text: string; state: "busy" | "on" | "idle" } {
+  if (busy === id) return { text: "trabalhando", state: "busy" };
+  const open = alerts.filter((a) => a.status === "pending").length;
+  const done = investigatedCount();
+  const n = (k: number, um: string, varios: string) => `${k} ${k === 1 ? um : varios}`;
+  if (id === "vigia") return { text: n(open, "aberto", "abertos"), state: "on" };
+  if (!done) return { text: "livre", state: "idle" };
+  if (id === "investigador") return { text: n(done, "investigado", "investigados"), state: "on" };
+  if (id === "revisor") return { text: n(done, "revisado", "revisados"), state: "on" };
+  return { text: n(done, "enviado a você", "enviados a você"), state: "on" };
+}
 
 // O ícone do título segue o item do menu da rota atual.
 function crumbIcon(path: string) {
@@ -26,6 +40,8 @@ function crumbIcon(path: string) {
 export function Shell({ title, pending, busy, children }: { title: string; pending?: number; busy?: AgentName | null; children: ReactNode }) {
   const item = ({ isActive }: { isActive: boolean }) => "nav" + (isActive ? " active" : "");
   const theme = useTheme();
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  useEffect(() => { listAlerts().then(setAlerts).catch(() => setAlerts([])); }, [busy, pending]);
   const path = useLocation().pathname;
   const inCase = path.startsWith("/caso/");
   return (
@@ -49,12 +65,16 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
           <NavLink to="/decisoes" className={item}><Icon name="check" />Decisões</NavLink>
           <NavLink to="/ponto/3053O00008C0" className={item}><Icon name="pin" />Consulta do passageiro</NavLink>
           <div className="side-label">Agentes</div>
-          {AGENTS.map((a) => (
-            <div className="agent" key={a.id}>
-              <span className={"dot" + (busy === a.id ? " busy" : a.id === "vigia" ? " on" : "")} />
-              {a.label}
-            </div>
-          ))}
+          {AGENTS.map((a) => {
+            const st = agentStatus(a.id, busy, alerts);
+            return (
+              <Link to={a.to} className={"agent " + st.state} key={a.id} title={a.role}>
+                <span className={"dot" + (st.state === "busy" ? " busy" : st.state === "on" ? " on" : "")} />
+                {a.label}
+                <small>{st.text}</small>
+              </Link>
+            );
+          })}
         </div>
         <div className="side-bottom">
           <div className="nav"><Icon name="usage" />Uso</div>
