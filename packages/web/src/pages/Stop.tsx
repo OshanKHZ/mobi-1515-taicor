@@ -1,13 +1,38 @@
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { stopNotices } from "../api/client";
 import type { Notice } from "../api/types";
 import logo from "../assets/urca-logo-azul.svg";
+import symbol from "../assets/urca-symbol-azul.svg";
 import { BusQueue } from "../components/BusQueue";
 import { StopChat } from "../components/StopChat";
 import type { Approaching } from "../eta";
 import { Icon } from "../components/Icon";
 import { recordScan, STOPS } from "../qr";
+import { useConfig } from "../conta";
+
+// Busca de ponto por nome, código ou linha (entrada "Sou passageiro" e ponto inválido).
+function BuscaPonto({ invalido }: { invalido?: string }) {
+  const [q, setQ] = useState("");
+  const t = q.trim().toLowerCase();
+  const lista = STOPS.filter((s) => !t || `${s.name} ${s.id} ${s.lines.join(" ")}`.toLowerCase().includes(t)).slice(0, 12);
+  return (
+    <div className="stop-page">
+      <img src={logo} alt="Urca" style={{ height: 22, width: "auto", alignSelf: "flex-start" }} />
+      <div>
+        <h1>{invalido ? "Ponto não encontrado" : "Qual é o seu ponto?"}</h1>
+        <p style={{ color: "var(--muted)", marginTop: 6 }}>{invalido ? `Não achamos o ponto "${invalido}". Busque pelo nome, código ou linha.` : "Busque pelo nome do ponto, o código da placa ou a linha. Ou aponte a câmera para o QR do abrigo."}</p>
+      </div>
+      <label className="field" style={{ minWidth: 0, height: 44 }}><Icon name="search" size={14} stroke={2.2} />
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ex.: Malafaia, 371, 3053O00008C0" style={{ fontSize: 15 }} /></label>
+      <ul className="busca-lista">
+        {lista.map((s) => <li key={s.id}><Link to={`/ponto/${s.id}`}><Icon name="pin" size={14} /><span><b>{s.name}</b><small>{s.id} · linhas {s.lines.join(", ")}</small></span></Link></li>)}
+        {!lista.length ? <li className="empty">Nenhum ponto com esse nome.</li> : null}
+      </ul>
+      <p className="q3d-note">Pontos das linhas monitoradas na demonstração, do GTFS da SMTR.</p>
+    </div>
+  );
+}
 
 // Página pública do ponto, aberta pelo QR code. Sem login.
 export function Stop() {
@@ -15,6 +40,8 @@ export function Stop() {
   const [notices, setNotices] = useState<Notice[] | null>(null);
   const [error, setError] = useState("");
   const [queue, setQueue] = useState<Approaching[]>([]);
+  const [chat, setChat] = useState(false);
+  const chatNoPonto = useConfig().chatNoPonto !== false;
   const [params] = useSearchParams();
   const qr = params.get("qr");
   // Conta um acesso por abertura quando a página veio de um QR code.
@@ -32,6 +59,8 @@ export function Stop() {
     return () => { alive = false; clearInterval(t); };
   }, [stopId]);
   const name = notices?.[0]?.stop_name ?? STOPS.find((s) => s.id === stopId)?.name;
+  if (!stopId) return <BuscaPonto />;
+  if (notices && !notices.length && !STOPS.some((x) => x.id === stopId)) return <BuscaPonto invalido={stopId} />;
   return (
     <div className="stop-page">
       <img src={logo} alt="Urca" style={{ height: 22, width: "auto", alignSelf: "flex-start" }} />
@@ -44,12 +73,22 @@ export function Stop() {
         <section className="notice" key={i}>
           <b><Icon name="warn" />Aviso da Prefeitura · linha {n.line}</b>
           <p>{n.message}</p>
-          <small>Sentido {n.direction} · replay {n.replay_time.slice(0, 5)}</small>
+          <small>Sentido {n.direction} · desde {n.replay_time.slice(0, 5)}</small>
         </section>
       ))}
       {notices && !notices.length && !error ? <p style={{ color: "var(--muted)" }}>Nenhum aviso para este ponto agora.</p> : null}
       <BusQueue stopId={stopId} onQueue={setQueue} />
-      <StopChat stopId={stopId} stopName={name ?? stopId} queue={queue} notices={notices ?? []} />
+      {chatNoPonto ? <button className="chat-fab" onClick={() => setChat(true)} aria-label="Abrir Pergunte à Urca">
+        <img src={symbol} alt="" /><span>Perguntar</span>
+      </button> : null}
+      {chat ? (
+        <div className="chat-sheet" role="dialog" aria-modal="true" aria-label="Pergunte à Urca" onClick={() => setChat(false)}>
+          <div className="chat-sheet-box" onClick={(e) => e.stopPropagation()}>
+            <button className="chat-close" onClick={() => setChat(false)} aria-label="Fechar">×</button>
+            <StopChat stopId={stopId} stopName={name ?? stopId} queue={queue} notices={notices ?? []} />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

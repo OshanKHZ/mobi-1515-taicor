@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { USING_MOCK } from "../api/client";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
-import { KIND_LABEL, norm, usePedidos, type Kind, type Pedido } from "../pedidos";
+import { KIND_LABEL, marcarTratado, norm, usePedidos, type Kind, type Pedido } from "../pedidos";
 
 // O que os passageiros perguntam e reportam nas páginas dos pontos.
 const hhmm = (iso: string) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -20,7 +20,7 @@ export function Pedidos() {
     nome: ps[ps.length - 1].text!, n: ps.length, atendido: ps.some((p) => p.served), pontos: [...new Set(ps.map((p) => p.stopName))],
   })), [all]);
   const naoPassou = useMemo(() => group(all.filter((p) => p.kind === "nao-passou"), (p) => `${p.line ?? "?"}|${p.stopId}`, (_, ps) => ({
-    line: ps[0].line ?? "?", ponto: ps[0].stopName, stopId: ps[0].stopId, n: ps.length, ultimo: ps[ps.length - 1].at,
+    line: ps[0].line ?? "?", ponto: ps[0].stopName, stopId: ps[0].stopId, n: ps.length, ultimo: ps[ps.length - 1].at, abertos: ps.filter((p) => !p.tratado).length,
   })), [all]);
   const tipos = useMemo(() => (Object.keys(KIND_LABEL) as Kind[]).map((k) => ({ k, n: all.filter((p) => p.kind === k).length })), [all]);
   const max = Math.max(1, ...tipos.map((t) => t.n));
@@ -48,8 +48,13 @@ export function Pedidos() {
             <section className="ped-card">
               <h2>Ônibus que não passaram</h2>
               {naoPassou.length ? (
-                <div className="table-wrap"><table className="grid"><thead><tr><th>Linha</th><th>Ponto</th><th>Reportes</th><th>Último</th></tr></thead>
-                  <tbody>{naoPassou.map((r) => <tr key={r.line + r.stopId}><td><strong>{r.line}</strong></td><td>{r.ponto}</td><td><strong>{r.n}</strong></td><td style={{ color: "var(--muted)" }}>{hhmm(r.ultimo)}</td></tr>)}</tbody></table></div>
+                <div className="table-wrap"><table className="grid"><thead><tr><th>Linha</th><th>Ponto</th><th>Reportes</th><th>Último</th><th><span className="sr">Ações</span></th></tr></thead>
+                  <tbody>{naoPassou.map((r) => <tr key={r.line + r.stopId}><td><strong>{r.line}</strong></td><td>{r.ponto}</td><td><strong>{r.n}</strong></td><td style={{ color: "var(--muted)" }}>{hhmm(r.ultimo)}</td>
+                    <td><span className="ped-acoes">
+                      <Link className="btn" to={`/ponto/${r.stopId}`} target="_blank">Abrir ponto</Link>
+                      <Link className="btn" to="/casos">Casos da {r.line}</Link>
+                      {r.abertos ? <button className="btn" onClick={() => marcarTratado(r.line, r.stopId)}>Marcar como tratado</button> : <span className="pill-s green"><i />Tratado</span>}
+                    </span></td></tr>)}</tbody></table></div>
               ) : <p className="empty">Nenhum reporte.</p>}
             </section>
             <section className="ped-card">

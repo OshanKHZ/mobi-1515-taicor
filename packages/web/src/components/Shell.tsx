@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { listAlerts, USING_MOCK } from "../api/client";
+import { Link, Navigate, NavLink, useLocation } from "react-router-dom";
+import { listAlerts, resetDemo, USING_MOCK } from "../api/client";
 import type { AgentName, Alert } from "../api/types";
 import { investigatedCount } from "../state";
+import { iniciais, PAPEIS, sair, useSessao } from "../conta";
 import { setTheme, useTheme } from "../theme";
 import symbol from "../assets/urca-symbol-azul.svg";
 import { Icon } from "./Icon";
@@ -36,6 +37,9 @@ function crumbIcon(path: string) {
   if (path.startsWith("/ponto")) return "pin";
   if (path.startsWith("/qrcodes")) return "qr";
   if (path.startsWith("/pedidos")) return "chat";
+  if (path.startsWith("/uso")) return "usage";
+  if (path.startsWith("/configuracoes")) return "settings";
+  if (path.startsWith("/equipe")) return "user";
   return "chat";
 }
 
@@ -46,6 +50,9 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
   useEffect(() => { listAlerts().then(setAlerts).catch(() => setAlerts([])); }, [busy, pending]);
   const path = useLocation().pathname;
   const inCase = path.startsWith("/caso/");
+  const eu = useSessao();
+  const [fontes, setFontes] = useState(false);
+  if (!eu) return <Navigate to={`/login?next=${encodeURIComponent(path)}`} replace />;
   return (
     <div className="app">
       <nav className="side" aria-label="Navegação">
@@ -81,13 +88,14 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
           })}
         </div>
         <div className="side-bottom">
-          <div className="nav"><Icon name="usage" />Uso</div>
-          <div className="nav"><Icon name="settings" />Configurações</div>
-        </div>
-        <div className="fontes" aria-label="Fontes de dados">
-          <div className="fontes-topo"><span>Fontes de dados</span><span>SMTR</span></div>
-          <div className="fonte"><i className={USING_MOCK ? "em-replay" : "vivo"} /><span>GPS dos ônibus</span><small>{USING_MOCK ? "Replay" : "Ao vivo"}</small></div>
-          <div className="fonte"><i className="vivo" /><span>GTFS planejado</span><small>Carregado</small></div>
+          <NavLink to="/equipe" className={item}><Icon name="user" />Equipe</NavLink>
+          <NavLink to="/uso" className={item}><Icon name="usage" />Uso</NavLink>
+          <NavLink to="/configuracoes" className={item}><Icon name="settings" />Configurações</NavLink>
+          <div className="eu">
+            <i>{iniciais(eu.nome)}</i>
+            <span><b>{eu.nome}</b><small>{PAPEIS.find((p) => p.id === eu.papel)?.label}</small></span>
+            <button onClick={sair} title="Sair">Sair</button>
+          </div>
         </div>
       </nav>
       <div className="main">
@@ -95,7 +103,17 @@ export function Shell({ title, pending, busy, children }: { title: string; pendi
           <div className="crumb"><Icon name={crumbIcon(path)} size={13} />{title}</div>
           <div className="top-actions">
             {USING_MOCK ? <span className="demo" title="A interface está usando dados de demonstração, sem a API">Dados de demonstração</span> : null}
-            <span className="status"><i />Replay</span>
+            {USING_MOCK ? <button className="btn" onClick={resetDemo} title="Volta os casos para pendente e apaga pedidos, QR e acessos desta demonstração">Reiniciar demo</button> : null}
+            <div className="fontes-top">
+              <button className="status" onClick={() => setFontes((v) => !v)} aria-expanded={fontes} aria-label="Fontes de dados"><i className={USING_MOCK ? "em-replay" : ""} />Dados SMTR<Icon name="down" size={10} stroke={2.4} /></button>
+              {fontes ? (
+                <div className="fontes-pop" role="dialog" aria-label="Fontes de dados">
+                  <div className="fonte"><i className={USING_MOCK ? "em-replay" : "vivo"} /><span>GPS dos ônibus</span><small>{USING_MOCK ? "Replay" : "Ao vivo"}</small></div>
+                  <div className="fonte"><i className="vivo" /><span>GTFS planejado</span><small>Carregado</small></div>
+                  <p>Prefeitura do Rio · SMTR</p>
+                </div>
+              ) : null}
+            </div>
             <button className="icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}><Icon name={theme === "dark" ? "sun" : "moon"} size={12} /></button>
             <Link to="/central" className="btn" style={{ display: "inline-flex", alignItems: "center" }}>+ Novo caso</Link>
           </div>

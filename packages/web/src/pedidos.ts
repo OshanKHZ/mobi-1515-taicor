@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 export type Kind = "proximo" | "destino" | "nao-passou" | "aviso" | "outro";
-export interface Pedido { at: string; stopId: string; stopName: string; kind: Kind; text?: string; line?: string; served?: boolean }
+export interface Pedido { at: string; stopId: string; stopName: string; kind: Kind; text?: string; line?: string; served?: boolean; tratado?: boolean }
 
 const KEY = "urca.pedidos.v1";
 const EVT = "urca-pedidos";
@@ -41,3 +41,10 @@ export const KIND_LABEL: Record<Kind, string> = {
 
 // Normaliza o destino digitado para agrupar ("Méier", "meier " → "meier").
 export const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
+
+// A Central marca como tratados os reportes de uma linha num ponto.
+export function marcarTratado(line: string, stopId: string) {
+  cache = read().map((p) => (p.kind === "nao-passou" && p.line === line && p.stopId === stopId ? { ...p, tratado: true } : p));
+  try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch { /* sem armazenamento */ }
+  window.dispatchEvent(new Event(EVT));
+}

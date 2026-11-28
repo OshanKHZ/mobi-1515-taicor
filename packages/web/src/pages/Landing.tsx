@@ -88,7 +88,7 @@ const FAQ = [
 
 const CASOS = [
   { t: "Intervalo na 371", d: "Malafaia ficou 12 minutos sem ônibus, contra 5 de normal.", to: "/caso/371-malafaia", c: "a", img: capaA },
-  { t: "Conexão 898 → 809", d: "Quem vem da 898 perde a 809 por 1min25s em Santa Cruz.", to: "/casos", c: "b", img: capaB },
+  { t: "Conexão 898 → 809", d: "Quem vem da 898 perde a 809 por 1min25s em Santa Cruz.", to: "/caso/898-809-santa-cruz", c: "b", img: capaB },
   { t: "Mapa da operação", d: "O trecho sem ônibus, o próximo a chegar e o último que passou.", to: "/mapa", c: "c", img: capaC },
   { t: "Consulta do passageiro", d: "A página do ponto com o aviso aprovado pela equipe.", to: "/ponto/3053O00008C0", c: "d", img: capaD },
 ];
@@ -113,7 +113,7 @@ export function Landing() {
           <header className="hero-nav">
             <a href="#topo" className="hero-logo" aria-label="Urca, início"><img src={logo} alt="Urca" /></a>
             <nav aria-label="Seções"><a href="#agentes"><Icon name="map" size={14} /> Urca OS <Icon name="down" size={11} /></a><a href="#plataforma">Plataforma</a><a href="#perguntas">Perguntas</a></nav>
-            <div className="hero-acoes"><Link to="/ponto/3053O00008C0">Sou passageiro</Link><Link to="/central" className="bt branco">Abrir a Central</Link></div>
+            <div className="hero-acoes"><Link to="/ponto">Sou passageiro</Link><Link to="/central" className="bt branco">Abrir a Central</Link></div>
           </header>
           <div className="hero-corpo" id="topo">
             <h1>A operação dos <Forma src={IMG.pillA} /> ônibus<br />do Rio <Forma src={IMG.pillB} /> no piloto<br /><Forma kind="chave" /> automático.</h1>
