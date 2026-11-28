@@ -213,10 +213,13 @@ def create_review(body: ReviewIn, subject: Annotated[str, Depends(require("alert
         if body.decision in PUBLISHING and alert["recommendation"] in ("needs_verification", "no_action"):
             raise HTTPException(409, "Investigation did not recommend publication")
         final = (body.final_text or alert["proposal"]) if body.decision in PUBLISHING else None
+        decision = body.decision
+        if decision in PUBLISHING:
+            decision = "approve" if final == alert["proposal"] else "adjust"
         review = db.execute(
             "INSERT INTO reviews (occurrence_id, decision, reviewer_note, proposed_text, final_text, reviewed_by, proposal_version, request_id) "
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING *",
-            (body.occurrence_id, body.decision, body.reviewer_note, alert["proposal"], final, subject, body.proposal_version, request_id.get()),
+            (body.occurrence_id, decision, body.reviewer_note, alert["proposal"], final, subject, body.proposal_version, request_id.get()),
         ).fetchone()
         if body.decision in PUBLISHING:
             alert = db.execute(

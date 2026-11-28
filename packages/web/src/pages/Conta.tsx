@@ -3,10 +3,11 @@ import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { listAlerts, USING_MOCK } from "../api/client";
 import type { Alert } from "../api/types";
 import logo from "../assets/urca-logo-azul.svg";
+import { Avatar } from "../components/Avatar";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import {
-  CONFIG_PADRAO, convidar, signIn, iniciais, lerConfig, mudarPapel, PAPEIS, remover, salvarConfig,
+  CONFIG_PADRAO, convidar, signIn, lerConfig, salvarPerfil, mudarPapel, PAPEIS, remover, salvarConfig,
   useEquipe, useSessao, type Config, type Papel,
 } from "../conta";
 import { usePedidos } from "../pedidos";
@@ -91,7 +92,7 @@ export function Equipe() {
           <thead><tr><th>Pessoa</th><th>Papel</th><th>Situação</th><th><span className="sr">Ações</span></th></tr></thead>
           <tbody>{lista.map((p) => (
             <tr key={p.email}>
-              <td><span className="pessoa"><i>{iniciais(p.nome)}</i><span><strong>{p.nome}{p.email === eu?.email ? " (você)" : ""}</strong><small>{p.email}</small></span></span></td>
+              <td><span className="pessoa"><Avatar nome={p.nome} foto={p.foto} /><span><strong>{p.nome}{p.email === eu?.email ? " (você)" : ""}</strong><small>{p.email}</small></span></span></td>
               <td>{podeGerir ? <select className="sel" value={p.papel} onChange={(e) => mudarPapel(p.email, e.target.value as Papel)}>{PAPEIS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select> : PAPEIS.find((x) => x.id === p.papel)?.label}</td>
               <td><span className={"pill-s " + (p.status === "ativo" ? "green" : "amber")}><i />{p.status === "ativo" ? "Ativo" : "Convite pendente"}</span></td>
               <td>{podeGerir && p.email !== eu?.email ? <button className="btn danger" onClick={() => remover(p.email)}>Remover</button> : null}</td>
@@ -153,22 +154,32 @@ export function Configuracoes() {
 
 // ---------- Uso ----------
 export function Uso() {
-  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [alerts, setAlerts] = useState<Alert[] | null>(null);
   const pedidos = usePedidos();
   const { codes, scans } = useQr();
   const equipe = useEquipe();
   useEffect(() => { listAlerts().then(setAlerts).catch(() => setAlerts([])); }, []);
+  const lista = useMemo(() => alerts ?? [], [alerts]);
   const n = useMemo(() => {
+    const alerts = lista;
     const aprov = alerts.filter((a) => a.status === "approved").length;
     const rej = alerts.filter((a) => a.status === "rejected").length;
     return { casos: alerts.length, aprov, rej, pend: alerts.length - aprov - rej, concord: aprov + rej ? Math.round((aprov / (aprov + rej)) * 100) : null };
-  }, [alerts]);
+  }, [lista]);
   const porLinha = useMemo(() => {
     const m = new Map<string, { casos: number; aprov: number; naoPassou: number }>();
-    alerts.forEach((a) => { const x = m.get(a.line) ?? { casos: 0, aprov: 0, naoPassou: 0 }; x.casos++; if (a.status === "approved") x.aprov++; m.set(a.line, x); });
+    lista.forEach((a) => { const x = m.get(a.line) ?? { casos: 0, aprov: 0, naoPassou: 0 }; x.casos++; if (a.status === "approved") x.aprov++; m.set(a.line, x); });
     pedidos.filter((p) => p.kind === "nao-passou" && p.line).forEach((p) => { const x = m.get(p.line!) ?? { casos: 0, aprov: 0, naoPassou: 0 }; x.naoPassou++; m.set(p.line!, x); });
     return [...m.entries()].sort((a, b) => b[1].casos + b[1].naoPassou - (a[1].casos + a[1].naoPassou));
-  }, [alerts, pedidos]);
+  }, [lista, pedidos]);
+  if (!alerts) return (
+    <Shell title="Uso"><div className="page"><div className="col wide">
+      <h1 className="h1">Uso</h1>
+      <div className="qr-kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: 70 }} aria-hidden="true" />)}</div>
+      <div className="qr-kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: 70 }} aria-hidden="true" />)}</div>
+      {[0, 1, 2].map((i) => <div key={i} className="skel skel-row" aria-hidden="true" />)}
+    </div></div></Shell>
+  );
   return (
     <Shell title="Uso">
       <div className="page"><div className="col wide">
@@ -191,6 +202,58 @@ export function Uso() {
           <thead><tr><th>Linha</th><th>Casos</th><th>Avisos publicados</th><th>Reportes "não passou"</th></tr></thead>
           <tbody>{porLinha.map(([l, x]) => <tr key={l}><td><strong>{l}</strong></td><td>{x.casos}</td><td>{x.aprov}</td><td>{x.naoPassou}</td></tr>)}</tbody>
         </table></div>
+      </div></div>
+    </Shell>
+  );
+}
+
+// ---------- Meu perfil ----------
+// Reduz a foto no navegador (quadrado de 192 px) antes de guardar.
+function reduzir(file: File): Promise<string> {
+  return new Promise((ok, erro) => {
+    const img = new Image();
+    img.onload = () => {
+      const lado = Math.min(img.width, img.height), c = document.createElement("canvas");
+      c.width = c.height = 192;
+      c.getContext("2d")!.drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 192, 192);
+      URL.revokeObjectURL(img.src);
+      ok(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => erro(new Error("Não foi possível ler a imagem."));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+export function Perfil() {
+  const eu = useSessao();
+  const [nome, setNome] = useState(eu?.nome ?? "");
+  const [foto, setFoto] = useState<string | undefined>(eu?.foto);
+  const [msg, setMsg] = useState("");
+  if (!eu) return <Shell title="Meu perfil"><div /></Shell>;
+  const mudou = nome.trim() !== eu.nome || foto !== eu.foto;
+  return (
+    <Shell title="Meu perfil">
+      <div className="page"><div className="col">
+        <h1 className="h1">Meu perfil</h1>
+        <section className="perfil-card">
+          <h2>Dados pessoais</h2>
+          <div className="perfil-foto">
+            <Avatar nome={nome || eu.nome} foto={foto} size={72} />
+            <div>
+              <label className="btn">Trocar foto<input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; try { setFoto(await reduzir(f)); setMsg(""); } catch (err) { setMsg((err as Error).message); } }} /></label>
+              {foto ? <button className="btn" onClick={() => setFoto(undefined)}>Remover</button> : null}
+              <small>JPG ou PNG. A imagem é recortada em quadrado.</small>
+            </div>
+          </div>
+          <label className="perfil-campo"><span>Nome</span><input value={nome} onChange={(e) => { setNome(e.target.value); setMsg(""); }} /></label>
+          <label className="perfil-campo"><span>Usuário</span><input value={eu.email} disabled /></label>
+          <label className="perfil-campo"><span>Papel</span><input value={PAPEIS.find((p) => p.id === eu.papel)?.label ?? ""} disabled /><small>Definido pelo supervisor em Equipe.</small></label>
+          <div className="perfil-acoes">
+            <button className="btn primary" disabled={!mudou || nome.trim().length < 2} onClick={() => { salvarPerfil(eu.email, nome.trim(), foto); setMsg("Perfil salvo."); }}>Salvar</button>
+            {msg ? <small>{msg}</small> : null}
+          </div>
+        </section>
+
       </div></div>
     </Shell>
   );

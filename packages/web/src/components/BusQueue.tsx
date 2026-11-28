@@ -29,8 +29,8 @@ function bearing(a: [number, number], b: [number, number]) {
 
 // Retângulo orientado no chão: centro, rumo, comprimento e largura em metros,
 // com deslocamento opcional ao longo (dx) e de lado (dy) em relação ao rumo.
-type Part = { ring: number[][]; color: string; base: number; top: number };
-function box(c: [number, number], heading: number, len: number, wid: number, dx = 0, dy = 0): number[][] {
+export type Part = { ring: number[][]; color: string; base: number; top: number };
+export function box(c: [number, number], heading: number, len: number, wid: number, dx = 0, dy = 0): number[][] {
   const h = (heading * Math.PI) / 180;
   const mLat = 111320, mLon = 111320 * Math.cos((c[0] * Math.PI) / 180);
   const pt = (a: number, b: number) => {
@@ -40,10 +40,10 @@ function box(c: [number, number], heading: number, len: number, wid: number, dx 
   const [a0, a1, b0, b1] = [dx - len / 2, dx + len / 2, dy - wid / 2, dy + wid / 2];
   return [pt(a0, b0), pt(a1, b0), pt(a1, b1), pt(a0, b1), pt(a0, b0)];
 }
-const fc = (parts: Part[]) => ({ type: "FeatureCollection" as const, features: parts.map((p) => ({ type: "Feature" as const, properties: { color: p.color, base: p.base, top: p.top }, geometry: { type: "Polygon" as const, coordinates: [p.ring] } })) });
+export const fc = (parts: Part[]) => ({ type: "FeatureCollection" as const, features: parts.map((p) => ({ type: "Feature" as const, properties: { color: p.color, base: p.base, top: p.top }, geometry: { type: "Polygon" as const, coordinates: [p.ring] } })) });
 
 // Tamanho constante na tela: u = metros por pixel no zoom atual.
-const mpp = (m: mapboxgl.Map) => (156543.03 * Math.cos((m.getCenter().lat * Math.PI) / 180)) / 2 ** m.getZoom();
+export const mpp = (m: mapboxgl.Map) => (156543.03 * Math.cos((m.getCenter().lat * Math.PI) / 180)) / 2 ** m.getZoom();
 
 // Centro do abrigo (na calçada, ao lado da rua), para prender o "Você está aqui" no telhado.
 function shelterCenter(c: [number, number], hd: number, uu: number): [number, number] {
@@ -61,7 +61,7 @@ const LUZES: { id: Luz; label: string; icon: string }[] = [
 // Iluminação pelo horário: amanhecer 5h-7h, dia 7h-17h, entardecer 17h-19h, noite depois.
 const luzDaHora = (h: number): Luz => (h >= 5 && h < 7 ? "dawn" : h >= 7 && h < 17 ? "day" : h >= 17 && h < 19 ? "dusk" : "night");
 
-function shelter(c: [number, number], hd: number, uu: number): Part[] {
+export function shelter(c: [number, number], hd: number, uu: number): Part[] {
   const u = uu * 0.62; // abrigo menor que o ônibus
   const side = 9 * u; // o abrigo fica na calçada, ao lado da rua
   return [
@@ -75,7 +75,7 @@ function shelter(c: [number, number], hd: number, uu: number): Part[] {
 
 // Modelos por tipo de veículo. Só o selecionado ganha cor; os outros ficam cinza.
 const CINZA = { body: "#9aa3af", glass: "#d5dae1", roof: "#7b8491" };
-function vehicle(c: [number, number], hd: number, u: number, sel: boolean, modo: Modo): Part[] {
+export function vehicle(c: [number, number], hd: number, u: number, sel: boolean, modo: Modo): Part[] {
   const cor = sel
     ? modo === "vlt" ? { body: "#f1f5f9", glass: "#0b5fd0", roof: "#0e7aff" }
     : modo === "brt" ? { body: "#0e7aff", glass: "#cfe7ff", roof: "#0b5fd0" }

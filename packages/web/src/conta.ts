@@ -32,7 +32,7 @@ export const PAPEIS: { id: Papel; label: string; desc: string }[] = [
   { id: "operador", label: "Operador", desc: "Investiga casos e aprova ou rejeita avisos" },
   { id: "leitura", label: "Leitura", desc: "Acompanha casos e números, sem decidir" },
 ];
-export interface Pessoa { nome: string; email: string; papel: Papel; status: "ativo" | "convidado"; desde: string }
+export interface Pessoa { nome: string; email: string; papel: Papel; status: "ativo" | "convidado"; desde: string; foto?: string }
 
 const equipe = createStore<Pessoa[]>("urca.equipe.v1", () => []);
 export const useEquipe = equipe.use;
@@ -56,9 +56,15 @@ function subscribe(listener: () => void) {
   return () => { if (timer) clearTimeout(timer); window.removeEventListener(sessionKey, listener); };
 }
 
+const profiles = createStore<Record<string, { nome: string; foto?: string }>>("urca.perfis.v1", () => ({}));
+export function salvarPerfil(username: string, nome: string, foto?: string) {
+  profiles.write({ ...profiles.read(), [username]: { nome, foto } });
+}
+
 export function useSessao(): Pessoa | null {
   const username = useSyncExternalStore(subscribe, () => session()?.username ?? null);
-  return username ? { nome: username, email: username, papel: "operador", status: "ativo", desde: "" } : null;
+  const profile = profiles.use()[username ?? ""];
+  return username ? { nome: profile?.nome ?? username, foto: profile?.foto, email: username, papel: "operador", status: "ativo", desde: "" } : null;
 }
 
 export async function signIn(username: string, password: string) {

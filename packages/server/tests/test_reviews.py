@@ -172,3 +172,15 @@ def test_demo_login_attributes_review_and_revokes_session(client, monkeypatch):
     for _ in range(5):
         assert client.post("/api/auth/login", json={"username": "demo", "password": "invalid"}).status_code == 401
     assert client.post("/api/auth/login", json={"username": "demo", "password": password}).status_code == 429
+
+
+@pytest.mark.parametrize("edited", [False, True])
+def test_web_review_records_actual_edit(client, edited):
+    alert = next(a for a in client.get("/api/alerts", headers=AUTH).json() if a["id"] == "371-malafaia")
+    message = "Updated notice" if edited else alert["proposal"]
+    response = client.post("/api/alerts/371-malafaia/review", headers=AUTH,
+                           json={"decision": "approved", "message": message, "proposal_version": alert["proposal_version"]})
+    assert response.status_code == 200
+    with psycopg.connect(URL) as db:
+        assert db.execute("SELECT decision, final_text FROM reviews WHERE occurrence_id = %s",
+                          (alert["id"],)).fetchone() == ("adjust" if edited else "approve", message)
