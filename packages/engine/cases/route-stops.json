@@ -1,0 +1,1518 @@
+{
+ "898": [
+  {
+   "shape_id": "7d078f19-2746-4344-9b3c-e020f6a3183f",
+   "direction_id": "1",
+   "headsign": "Sepetiba",
+   "stops": [
+    {
+     "stop_id": "5144O00433C0",
+     "stop_name": "Ponto Final: Campo Grande :: Rua Gianerini"
+    },
+    {
+     "stop_id": "5144O00408C0",
+     "stop_name": "Alfredo de Moraes"
+    },
+    {
+     "stop_id": "5144O00409C9",
+     "stop_name": "Jaguaruna"
+    },
+    {
+     "stop_id": "5144O00226C9",
+     "stop_name": "Vitor Alves"
+    },
+    {
+     "stop_id": "5144O00039C9",
+     "stop_name": "Campo Grande"
+    },
+    {
+     "stop_id": "5144O00227C9",
+     "stop_name": "Laudelino Vieira de Campos"
+    },
+    {
+     "stop_id": "5144O00228C0",
+     "stop_name": "Serralheiros"
+    },
+    {
+     "stop_id": "5144O00229C0",
+     "stop_name": "Ana Barcelos"
+    },
+    {
+     "stop_id": "5144O00230C0",
+     "stop_name": "Luís de Sousa"
+    },
+    {
+     "stop_id": "5144O00232C0",
+     "stop_name": "Residencial Bela Vida"
+    },
+    {
+     "stop_id": "5144O00233C0",
+     "stop_name": "Homero Fortuna Carneiro"
+    },
+    {
+     "stop_id": "5144O00234C0",
+     "stop_name": "Guaraciaba"
+    },
+    {
+     "stop_id": "5144O00235C0",
+     "stop_name": "São Magno"
+    },
+    {
+     "stop_id": "5144O00236C0",
+     "stop_name": "Horácio Alves Barbosa"
+    },
+    {
+     "stop_id": "5144O00237C0",
+     "stop_name": "José Pedro Maduro"
+    },
+    {
+     "stop_id": "5144O00245C0",
+     "stop_name": "Trovador"
+    },
+    {
+     "stop_id": "5146O00043C0",
+     "stop_name": "Soldado Manasses Barros"
+    },
+    {
+     "stop_id": "5144O00241C0",
+     "stop_name": "Soldado Sebastião Viana"
+    },
+    {
+     "stop_id": "5144O00242C0",
+     "stop_name": "Itaúnas"
+    },
+    {
+     "stop_id": "5144O00243C0",
+     "stop_name": "Recanto da Esperança"
+    },
+    {
+     "stop_id": "5144O00244C0",
+     "stop_name": "Pocinhos"
+    },
+    {
+     "stop_id": "5144O00261C0",
+     "stop_name": "Jambuacu"
+    },
+    {
+     "stop_id": "5144O00262C0",
+     "stop_name": "João Comenio"
+    },
+    {
+     "stop_id": "5144O00263C0",
+     "stop_name": "Botucarai"
+    },
+    {
+     "stop_id": "5144O00264C0",
+     "stop_name": "Bacaxá"
+    },
+    {
+     "stop_id": "5144O00478C0",
+     "stop_name": "Divinolândia"
+    },
+    {
+     "stop_id": "5144O00265C0",
+     "stop_name": "Cipotânea"
+    },
+    {
+     "stop_id": "5144O00479C0",
+     "stop_name": "Conjunto Campinho"
+    },
+    {
+     "stop_id": "5144O00266C0",
+     "stop_name": "Furado"
+    },
+    {
+     "stop_id": "5144O00267C0",
+     "stop_name": "Danizio Semeraro"
+    },
+    {
+     "stop_id": "5144O00268C9",
+     "stop_name": "Condomínio Parque Riviera Tropical"
+    },
+    {
+     "stop_id": "5144O00269C0",
+     "stop_name": "Paciência"
+    },
+    {
+     "stop_id": "5144O00270C0",
+     "stop_name": "Park Imperial"
+    },
+    {
+     "stop_id": "5148O00005C9",
+     "stop_name": "Palmares"
+    },
+    {
+     "stop_id": "5148O00006C9",
+     "stop_name": "Clínica da Família Jamil Haddad"
+    },
+    {
+     "stop_id": "5148O00007C9",
+     "stop_name": "Agaí"
+    },
+    {
+     "stop_id": "5149O00225C9",
+     "stop_name": "Aterrado do Leme"
+    },
+    {
+     "stop_id": "5149O00001C9",
+     "stop_name": "Vila Alexandrino"
+    },
+    {
+     "stop_id": "5149O00002C0",
+     "stop_name": "Antônio Gomide"
+    },
+    {
+     "stop_id": "5149O00178C9",
+     "stop_name": "Padre Guilherme Decaminada"
+    },
+    {
+     "stop_id": "5149O00265C9",
+     "stop_name": "Sales"
+    },
+    {
+     "stop_id": "5149O00003C9",
+     "stop_name": "Loteamento Jardim Santa Cruz"
+    },
+    {
+     "stop_id": "5149O00005C9",
+     "stop_name": "Condomínio São Bento"
+    },
+    {
+     "stop_id": "5149O00006C9",
+     "stop_name": "Loteamento Morro do Ar"
+    },
+    {
+     "stop_id": "5149O00007C9",
+     "stop_name": "Horto Florestal"
+    },
+    {
+     "stop_id": "5149O00008C9",
+     "stop_name": "Praça do Gado"
+    },
+    {
+     "stop_id": "5149O00009C9",
+     "stop_name": "Império"
+    },
+    {
+     "stop_id": "5149O00228C9",
+     "stop_name": "Martim Francisco"
+    },
+    {
+     "stop_id": "5149O00043C0",
+     "stop_name": "Lincoln de Freitas Filho"
+    },
+    {
+     "stop_id": "5149O00044C9",
+     "stop_name": "Marquesa Ferreira"
+    },
+    {
+     "stop_id": "g2tn",
+     "stop_name": "Escola Municipal Prefeito João Carlos Vital"
+    },
+    {
+     "stop_id": "5149O00045C9",
+     "stop_name": "Largo do Bodegão"
+    },
+    {
+     "stop_id": "5149O00046C0",
+     "stop_name": "Praça Bosque do Bodegão"
+    },
+    {
+     "stop_id": "5149O00286C9",
+     "stop_name": "Sapucaí"
+    },
+    {
+     "stop_id": "5149O00047C9",
+     "stop_name": "Nestor"
+    },
+    {
+     "stop_id": "5149O00048C9",
+     "stop_name": "Moisés de Oliveira"
+    },
+    {
+     "stop_id": "5149O00049C9",
+     "stop_name": "São Benedito"
+    },
+    {
+     "stop_id": "5149O00050C9",
+     "stop_name": "Montreal"
+    },
+    {
+     "stop_id": "5149O00051C9",
+     "stop_name": "José de Menezes"
+    },
+    {
+     "stop_id": "5149O00052C9",
+     "stop_name": "Cincinato de Freitas"
+    },
+    {
+     "stop_id": "5149O00053C9",
+     "stop_name": "Largo do Aarão"
+    },
+    {
+     "stop_id": "5150O00001C9",
+     "stop_name": "São Domingos Sávio"
+    },
+    {
+     "stop_id": "5150O00002C9",
+     "stop_name": "Constança"
+    },
+    {
+     "stop_id": "5150O00003C0",
+     "stop_name": "Nova Sepetiba I"
+    },
+    {
+     "stop_id": "5150O00034C9",
+     "stop_name": "Dois"
+    },
+    {
+     "stop_id": "5150O00004C9",
+     "stop_name": "Quatro"
+    },
+    {
+     "stop_id": "5150O00005C9",
+     "stop_name": "Nova Sepetiba II"
+    },
+    {
+     "stop_id": "5150O00006C9",
+     "stop_name": "Paulo Humberto Pizziali"
+    },
+    {
+     "stop_id": "5150O00007C9",
+     "stop_name": "Laura Lopes"
+    },
+    {
+     "stop_id": "5150O00008C0",
+     "stop_name": "Igreja"
+    },
+    {
+     "stop_id": "5150O00009C9",
+     "stop_name": "Balneário Globo"
+    },
+    {
+     "stop_id": "5150O00085C9",
+     "stop_name": "Castorina Assis Pessoa"
+    },
+    {
+     "stop_id": "5150O00010C9",
+     "stop_name": "Carmélia Duarte"
+    },
+    {
+     "stop_id": "5150O00086C9",
+     "stop_name": "Guilherme Lopes de Gusmão"
+    },
+    {
+     "stop_id": "5150O00105C9",
+     "stop_name": "Pescadores"
+    },
+    {
+     "stop_id": "5150O00106C9",
+     "stop_name": "Pedro Leitão"
+    },
+    {
+     "stop_id": "5150O00107C9",
+     "stop_name": "Doutor Ari Chagas"
+    },
+    {
+     "stop_id": "5150O00108C9",
+     "stop_name": "Oscar Rossim"
+    },
+    {
+     "stop_id": "5150O00109C9",
+     "stop_name": "Júlio Nicolau"
+    },
+    {
+     "stop_id": "5150O00110C9",
+     "stop_name": "Antônio Aparecido"
+    },
+    {
+     "stop_id": "5150O00111C9",
+     "stop_name": "Ernani de Brito"
+    },
+    {
+     "stop_id": "5150O00112C9",
+     "stop_name": "Camargo Rieger"
+    },
+    {
+     "stop_id": "5150O00099C0",
+     "stop_name": "Doutor Rafael Jambeiro"
+    },
+    {
+     "stop_id": "5150O00115C9",
+     "stop_name": "Paranabi"
+    },
+    {
+     "stop_id": "5150O00053C9",
+     "stop_name": "Capitão Pouman"
+    },
+    {
+     "stop_id": "5150O00054C0",
+     "stop_name": "Francisco de Oliveira"
+    },
+    {
+     "stop_id": "5150O00017C9",
+     "stop_name": "Santo Antônio"
+    },
+    {
+     "stop_id": "5150O00018C9",
+     "stop_name": "Doutor José Waltze"
+    },
+    {
+     "stop_id": "5150O00019C9",
+     "stop_name": "Antônio Gomes de Oliveira"
+    },
+    {
+     "stop_id": "5150O00118C1",
+     "stop_name": "Nicolau Pierre"
+    },
+    {
+     "stop_id": "5150O00120C2",
+     "stop_name": "Major Soledade Neves"
+    },
+    {
+     "stop_id": "5150O00052C0",
+     "stop_name": "General Américo Braga"
+    },
+    {
+     "stop_id": "5150O00074C0",
+     "stop_name": "Ponto Final: Sepetiba :: Linhas 757 e 898"
+    }
+   ]
+  },
+  {
+   "shape_id": "f4a56dcd-12b5-4aff-a189-b76f7c59694e",
+   "direction_id": "0",
+   "headsign": "Campo Grande",
+   "stops": [
+    {
+     "stop_id": "5150O00074C0",
+     "stop_name": "Ponto Final: Sepetiba :: Linhas 757 e 898"
+    },
+    {
+     "stop_id": "5150O00098C0",
+     "stop_name": "Olé"
+    },
+    {
+     "stop_id": "5150O00021C9",
+     "stop_name": "Antônio Gomes de Oliveira"
+    },
+    {
+     "stop_id": "5150O00022C9",
+     "stop_name": "Doutor José Waltze"
+    },
+    {
+     "stop_id": "5150O00023C9",
+     "stop_name": "Santo Antônio"
+    },
+    {
+     "stop_id": "5150O00037C0",
+     "stop_name": "Francisco de Oliveira"
+    },
+    {
+     "stop_id": "5150O00038C0",
+     "stop_name": "Capitão Pouman"
+    },
+    {
+     "stop_id": "5150O00039C0",
+     "stop_name": "Antonio Braga Filho"
+    },
+    {
+     "stop_id": "5150O00040C0",
+     "stop_name": "Bom Nome"
+    },
+    {
+     "stop_id": "5150O00041C9",
+     "stop_name": "Atílio Pifer"
+    },
+    {
+     "stop_id": "5150O00042C9",
+     "stop_name": "Maria Fernandes"
+    },
+    {
+     "stop_id": "5150O00043C9",
+     "stop_name": "Tenente Haroldo"
+    },
+    {
+     "stop_id": "5150O00044C9",
+     "stop_name": "Iate"
+    },
+    {
+     "stop_id": "5150O00045C0",
+     "stop_name": "Engenheiro Corrêa Nunes"
+    },
+    {
+     "stop_id": "5150O00046C9",
+     "stop_name": "Doutor Ari Chagas"
+    },
+    {
+     "stop_id": "5150O00047C9",
+     "stop_name": "Antônio Sales"
+    },
+    {
+     "stop_id": "5150O00048C0",
+     "stop_name": "Pescadores"
+    },
+    {
+     "stop_id": "5150O00049C9",
+     "stop_name": "Guilherme Lopes de Gusmão"
+    },
+    {
+     "stop_id": "5150O00050C9",
+     "stop_name": "Carmélia Duarte"
+    },
+    {
+     "stop_id": "5150O00028C9",
+     "stop_name": "Castorina Assis Pessoa"
+    },
+    {
+     "stop_id": "5150O00029C9",
+     "stop_name": "Landri Sales"
+    },
+    {
+     "stop_id": "5150O00030C9",
+     "stop_name": "Balneário Globo"
+    },
+    {
+     "stop_id": "5150O00087C9",
+     "stop_name": "Vicente Martuceli"
+    },
+    {
+     "stop_id": "5150O00088C9",
+     "stop_name": "Igreja"
+    },
+    {
+     "stop_id": "5150O00031C9",
+     "stop_name": "Laura Lopes"
+    },
+    {
+     "stop_id": "5150O00032C9",
+     "stop_name": "Olímpio Francisco Cardoso"
+    },
+    {
+     "stop_id": "5150O00089C9",
+     "stop_name": "Paulo Humberto Pizziali"
+    },
+    {
+     "stop_id": "5150O00033C9",
+     "stop_name": "Nova Sepetiba II"
+    },
+    {
+     "stop_id": "5150O00090C9",
+     "stop_name": "Dois"
+    },
+    {
+     "stop_id": "5150O00103C0",
+     "stop_name": "Nova Sepetiba I"
+    },
+    {
+     "stop_id": "5149O00280C9",
+     "stop_name": "Ipês"
+    },
+    {
+     "stop_id": "5149O00281C9",
+     "stop_name": "Constança"
+    },
+    {
+     "stop_id": "5149O00282C9",
+     "stop_name": "São Domingos Sávio"
+    },
+    {
+     "stop_id": "5149O00054C9",
+     "stop_name": "Largo do Aarão"
+    },
+    {
+     "stop_id": "5149O00055C9",
+     "stop_name": "Cincinato de Freitas"
+    },
+    {
+     "stop_id": "5149O00056C9",
+     "stop_name": "Sítio Duros na Queda"
+    },
+    {
+     "stop_id": "5149O00057C9",
+     "stop_name": "São Benedito"
+    },
+    {
+     "stop_id": "5149O00058C9",
+     "stop_name": "Atílio Ciraudo"
+    },
+    {
+     "stop_id": "5149O00059C9",
+     "stop_name": "Maria Passos"
+    },
+    {
+     "stop_id": "5149O00060C9",
+     "stop_name": "Nestor"
+    },
+    {
+     "stop_id": "5149O00284C9",
+     "stop_name": "Sapucaí"
+    },
+    {
+     "stop_id": "5149O00285C9",
+     "stop_name": "Largo do Bodegão"
+    },
+    {
+     "stop_id": "5149O00063C9",
+     "stop_name": "Barão de Lorêto"
+    },
+    {
+     "stop_id": "5149O00064C9",
+     "stop_name": "Visconde de Araguaia"
+    },
+    {
+     "stop_id": "5149O00065C9",
+     "stop_name": "Fernanda"
+    },
+    {
+     "stop_id": "5149O00273C9",
+     "stop_name": "Santa Cruz Shopping"
+    },
+    {
+     "stop_id": "5149O00221C9",
+     "stop_name": "Lemos"
+    },
+    {
+     "stop_id": "5149O00222C9",
+     "stop_name": "Isabel"
+    },
+    {
+     "stop_id": "5149O00223C9",
+     "stop_name": "Esporte Clube Guanabara"
+    },
+    {
+     "stop_id": "5149O00030C9",
+     "stop_name": "Álvaro Alberto"
+    },
+    {
+     "stop_id": "5149O00203C9",
+     "stop_name": "Estação Santa Cruz :: Sul"
+    },
+    {
+     "stop_id": "5149O00193C9",
+     "stop_name": "Estação Santa Cruz :: Norte"
+    },
+    {
+     "stop_id": "5149O00077C9",
+     "stop_name": "João XXIII"
+    },
+    {
+     "stop_id": "5149O00078C9",
+     "stop_name": "Pedro Sabino dos Santos"
+    },
+    {
+     "stop_id": "5149O00079C9",
+     "stop_name": "Loteamento Morro do Ar"
+    },
+    {
+     "stop_id": "5149O00080C9",
+     "stop_name": "Condomínio São Bento"
+    },
+    {
+     "stop_id": "5149O00224C9",
+     "stop_name": "Loteamento Jardim Santa Cruz"
+    },
+    {
+     "stop_id": "5149O00081C9",
+     "stop_name": "Sales"
+    },
+    {
+     "stop_id": "5149O00082C9",
+     "stop_name": "Padre Guilherme Decaminada"
+    },
+    {
+     "stop_id": "5149O00083C0",
+     "stop_name": "Antônio Gomide"
+    },
+    {
+     "stop_id": "5149O00084C9",
+     "stop_name": "Vila Alexandrino"
+    },
+    {
+     "stop_id": "5148O00135C9",
+     "stop_name": "Aterrado do Leme"
+    },
+    {
+     "stop_id": "5148O00032C9",
+     "stop_name": "Agaí"
+    },
+    {
+     "stop_id": "5148O00033C9",
+     "stop_name": "Clínica da Família Jamil Haddad"
+    },
+    {
+     "stop_id": "5148O00034C9",
+     "stop_name": "Mont Blanc"
+    },
+    {
+     "stop_id": "5148O00105C0",
+     "stop_name": "Park Imperial"
+    },
+    {
+     "stop_id": "5148O00102C0",
+     "stop_name": "Vivendas das Coleirinhas"
+    },
+    {
+     "stop_id": "5148O00103C0",
+     "stop_name": "Vivenda das Cotovias"
+    },
+    {
+     "stop_id": "5148O00104C0",
+     "stop_name": "Danizio Semeraro"
+    },
+    {
+     "stop_id": "5148O00009C0",
+     "stop_name": "Furado"
+    },
+    {
+     "stop_id": "5147O00002C0",
+     "stop_name": "Paverama"
+    },
+    {
+     "stop_id": "5147O00084C0",
+     "stop_name": "Barcarena"
+    },
+    {
+     "stop_id": "5147O00003C9",
+     "stop_name": "Moirabá"
+    },
+    {
+     "stop_id": "5147O00036C0",
+     "stop_name": "Pocinhos"
+    },
+    {
+     "stop_id": "5147O00037C0",
+     "stop_name": "Pirauá"
+    },
+    {
+     "stop_id": "5147O00038C0",
+     "stop_name": "Mauriti"
+    },
+    {
+     "stop_id": "5146O00018C0",
+     "stop_name": "Soldado José Barbosa Filho"
+    },
+    {
+     "stop_id": "5146O00019C0",
+     "stop_name": "Soldado Antônio de Oliveira"
+    },
+    {
+     "stop_id": "5144O00100C0",
+     "stop_name": "Francisco Rebelo"
+    },
+    {
+     "stop_id": "5144O00101C0",
+     "stop_name": "Roberto Santiago"
+    },
+    {
+     "stop_id": "5144O00102C0",
+     "stop_name": "Trovador"
+    },
+    {
+     "stop_id": "5144OY0451C9",
+     "stop_name": "José Pedro Maduro"
+    },
+    {
+     "stop_id": "5144O00103C0",
+     "stop_name": "Horácio Alves Barbosa"
+    },
+    {
+     "stop_id": "5144O00104C0",
+     "stop_name": "Abio"
+    },
+    {
+     "stop_id": "5144O00105C0",
+     "stop_name": "Mogi das Cruzes"
+    },
+    {
+     "stop_id": "5144O00147C0",
+     "stop_name": "Brejo"
+    },
+    {
+     "stop_id": "5144O00469C0",
+     "stop_name": "Residencial Bela Vida"
+    },
+    {
+     "stop_id": "5144O00148C9",
+     "stop_name": "Luís de Sousa"
+    },
+    {
+     "stop_id": "5144O00464C0",
+     "stop_name": "Ana Barcelos"
+    },
+    {
+     "stop_id": "5144O00465C0",
+     "stop_name": "Serralheiros"
+    },
+    {
+     "stop_id": "5144O00152C9",
+     "stop_name": "Praça dos Estudantes"
+    },
+    {
+     "stop_id": "5144O00433C0",
+     "stop_name": "Ponto Final: Campo Grande :: Rua Gianerini"
+    }
+   ]
+  }
+ ],
+ "809": [
+  {
+   "shape_id": "O0809AAA0AIDU01",
+   "direction_id": "0",
+   "headsign": "Santa Cruz",
+   "stops": [
+    {
+     "stop_id": "5149O00207C0",
+     "stop_name": "Aterrado do Leme :: Linha 809"
+    },
+    {
+     "stop_id": "5149O00231C0",
+     "stop_name": "Condomínio Leme II"
+    },
+    {
+     "stop_id": "5149O00308C9",
+     "stop_name": "Cortume"
+    },
+    {
+     "stop_id": "5149O00161C9",
+     "stop_name": "Bandeirantes"
+    },
+    {
+     "stop_id": "5149O00265C9",
+     "stop_name": "Sales"
+    },
+    {
+     "stop_id": "5149O00003C9",
+     "stop_name": "Loteamento Jardim Santa Cruz"
+    },
+    {
+     "stop_id": "5149O00005C9",
+     "stop_name": "Condomínio São Bento"
+    },
+    {
+     "stop_id": "5149O00006C9",
+     "stop_name": "Loteamento Morro do Ar"
+    },
+    {
+     "stop_id": "5149O00007C9",
+     "stop_name": "Horto Florestal"
+    },
+    {
+     "stop_id": "5149O00008C9",
+     "stop_name": "Praça do Gado"
+    },
+    {
+     "stop_id": "5149O00009C9",
+     "stop_name": "Império"
+    },
+    {
+     "stop_id": "5149O00193C9",
+     "stop_name": "Estação Santa Cruz :: Norte"
+    }
+   ]
+  },
+  {
+   "shape_id": "O0809AAA0AVDU01",
+   "direction_id": "1",
+   "headsign": "Sagrado Coração",
+   "stops": [
+    {
+     "stop_id": "5149O00193C9",
+     "stop_name": "Estação Santa Cruz :: Norte"
+    },
+    {
+     "stop_id": "5149O00077C9",
+     "stop_name": "João XXIII"
+    },
+    {
+     "stop_id": "5149O00078C9",
+     "stop_name": "Pedro Sabino dos Santos"
+    },
+    {
+     "stop_id": "5149O00079C9",
+     "stop_name": "Loteamento Morro do Ar"
+    },
+    {
+     "stop_id": "5149O00080C9",
+     "stop_name": "Condomínio São Bento"
+    },
+    {
+     "stop_id": "5149O00224C9",
+     "stop_name": "Loteamento Jardim Santa Cruz"
+    },
+    {
+     "stop_id": "5149O00081C9",
+     "stop_name": "Sales"
+    },
+    {
+     "stop_id": "5149O00082C9",
+     "stop_name": "Padre Guilherme Decaminada"
+    },
+    {
+     "stop_id": "5149O00083C0",
+     "stop_name": "Antônio Gomide"
+    },
+    {
+     "stop_id": "5149O00002C0",
+     "stop_name": "Antônio Gomide"
+    },
+    {
+     "stop_id": "5149O00179C9",
+     "stop_name": "José Pedro Alves"
+    },
+    {
+     "stop_id": "5149O00180C9",
+     "stop_name": "Joana D'Arc"
+    },
+    {
+     "stop_id": "5149O00181C9",
+     "stop_name": "Bandeirantes"
+    },
+    {
+     "stop_id": "5149O00319C0",
+     "stop_name": "CMS Aloysio Amancio da Silva"
+    },
+    {
+     "stop_id": "5149O00231C0",
+     "stop_name": "Condomínio Leme II"
+    },
+    {
+     "stop_id": "5149O00207C0",
+     "stop_name": "Aterrado do Leme :: Linha 809"
+    }
+   ]
+  }
+ ],
+ "371": [
+  {
+   "shape_id": "n2a4",
+   "direction_id": "0",
+   "headsign": "Praça da República",
+   "stops": [
+    {
+     "stop_id": "4124O00046C0",
+     "stop_name": "Ponto Final: Praça Seca :: Marangá"
+    },
+    {
+     "stop_id": "4124O00031C0",
+     "stop_name": "Barão"
+    },
+    {
+     "stop_id": "4124O00058C0",
+     "stop_name": "Japurá"
+    },
+    {
+     "stop_id": "4124O00033C0",
+     "stop_name": "Cândido Benício"
+    },
+    {
+     "stop_id": "4124O00004C0",
+     "stop_name": "Praça Seca"
+    },
+    {
+     "stop_id": "4124O00006C0",
+     "stop_name": "Pedro Teles"
+    },
+    {
+     "stop_id": "4124O00008C0",
+     "stop_name": "Doutor Bernardino"
+    },
+    {
+     "stop_id": "4124O00016C0",
+     "stop_name": "Capitão Machado"
+    },
+    {
+     "stop_id": "4124O00017C0",
+     "stop_name": "Capitão Menezes"
+    },
+    {
+     "stop_id": "4124O00050C0",
+     "stop_name": "CIEP Carlos Drummond de Andrade"
+    },
+    {
+     "stop_id": "3078O00007C0",
+     "stop_name": "Ana Teles"
+    },
+    {
+     "stop_id": "3078O00008C0",
+     "stop_name": "Parque Quatorze de Setembro"
+    },
+    {
+     "stop_id": "3078O00009C0",
+     "stop_name": "Comendador Pinto"
+    },
+    {
+     "stop_id": "3082O00002C0",
+     "stop_name": "Bauru"
+    },
+    {
+     "stop_id": "3082O00018C0",
+     "stop_name": "Padre Manso"
+    },
+    {
+     "stop_id": "3082O00051C0",
+     "stop_name": "Mendes de Aguiar :: Sentido Vd. de Cascadura / R. Ângelo Dantas"
+    },
+    {
+     "stop_id": "3082O00019C0",
+     "stop_name": "Angelo Dantas"
+    },
+    {
+     "stop_id": "3082O00004C1",
+     "stop_name": "Pedreira"
+    },
+    {
+     "stop_id": "3082O00005C2",
+     "stop_name": "Silverio"
+    },
+    {
+     "stop_id": "3079O00001C2",
+     "stop_name": "Palatinado"
+    },
+    {
+     "stop_id": "3079O00002C2",
+     "stop_name": "Amália"
+    },
+    {
+     "stop_id": "3079O00041C2",
+     "stop_name": "Guaramiranga"
+    },
+    {
+     "stop_id": "3079O00040C2",
+     "stop_name": "Manuel Murtinho"
+    },
+    {
+     "stop_id": "3079O00042C2",
+     "stop_name": "Lima Barreto"
+    },
+    {
+     "stop_id": "3069O00057C2",
+     "stop_name": "Souza Cerqueira"
+    },
+    {
+     "stop_id": "3069O00058C2",
+     "stop_name": "Bernardino de Campos"
+    },
+    {
+     "stop_id": "3069O00003C2",
+     "stop_name": "Engenheiro Nazareth"
+    },
+    {
+     "stop_id": "3070O00001C2",
+     "stop_name": "Carlos de Oliveira"
+    },
+    {
+     "stop_id": "3071O00033C2",
+     "stop_name": "Abolição"
+    },
+    {
+     "stop_id": "3071O00004C2",
+     "stop_name": "Francisca Vidal"
+    },
+    {
+     "stop_id": "3071O00005C2",
+     "stop_name": "João Ribeiro"
+    },
+    {
+     "stop_id": "3071O00006C2",
+     "stop_name": "Mário Carpenter"
+    },
+    {
+     "stop_id": "3066O00003C2",
+     "stop_name": "Henrique de Holanda Amado"
+    },
+    {
+     "stop_id": "3064O00002C0",
+     "stop_name": "Gonzaga de Campos"
+    },
+    {
+     "stop_id": "3065O00001C0",
+     "stop_name": "José Bonifácio"
+    },
+    {
+     "stop_id": "3065O00003C0",
+     "stop_name": "Silva Mourão"
+    },
+    {
+     "stop_id": "3065O00004C0",
+     "stop_name": "Estevão Silva"
+    },
+    {
+     "stop_id": "3065O00005C0",
+     "stop_name": "Itamaracá"
+    },
+    {
+     "stop_id": "3053O00006C0",
+     "stop_name": "Cezanne"
+    },
+    {
+     "stop_id": "3053O00007C0",
+     "stop_name": "Bamboré"
+    },
+    {
+     "stop_id": "3053O00008C0",
+     "stop_name": "Malafaia"
+    },
+    {
+     "stop_id": "3052O00001C0",
+     "stop_name": "Domingos de Barros"
+    },
+    {
+     "stop_id": "3052O00002C1",
+     "stop_name": "Félix Ferreira"
+    },
+    {
+     "stop_id": "3052O00003C0",
+     "stop_name": "Silva Rosa"
+    },
+    {
+     "stop_id": "3155O00001C0",
+     "stop_name": "GRES Unidos do Jacarezinho"
+    },
+    {
+     "stop_id": "3155O00002C0",
+     "stop_name": "Santo Antônio"
+    },
+    {
+     "stop_id": "3155O00003C0",
+     "stop_name": "Colégio Estadual Compositor Luiz Carlos da Vila"
+    },
+    {
+     "stop_id": "1012O00011C0",
+     "stop_name": "Leopoldo Bulhões"
+    },
+    {
+     "stop_id": "1012O00012C0",
+     "stop_name": "Aloysio Amancio"
+    },
+    {
+     "stop_id": "1012O00013C0",
+     "stop_name": "Francisco Manuel"
+    },
+    {
+     "stop_id": "1012O00027C0",
+     "stop_name": "Hospital Central do Exército"
+    },
+    {
+     "stop_id": "vphs",
+     "stop_name": "Senador Bernardo Monteiro"
+    },
+    {
+     "stop_id": "1011O00001C0",
+     "stop_name": "Museu do Samba"
+    },
+    {
+     "stop_id": "3057O00006C0",
+     "stop_name": "Agenor de Oliveira"
+    },
+    {
+     "stop_id": "1011O00002C0",
+     "stop_name": "Estação Mangueira / Jamelão"
+    },
+    {
+     "stop_id": "2035O00042C0",
+     "stop_name": "Residencial Mangueira I e II"
+    },
+    {
+     "stop_id": "1010O00038C0",
+     "stop_name": "Escola Municipal Marechal Trompowsky"
+    },
+    {
+     "stop_id": "1010O00077C0",
+     "stop_name": "Praça Professora Alice Brasil"
+    },
+    {
+     "stop_id": "1010O00103C0",
+     "stop_name": "Estação São Cristóvão :: Norte"
+    },
+    {
+     "stop_id": "1010O00040C0",
+     "stop_name": "Quinta D'Or"
+    },
+    {
+     "stop_id": "1010O00107C0",
+     "stop_name": "Praça Virgilio de Melo Franco"
+    },
+    {
+     "stop_id": "1010O00079C0",
+     "stop_name": "Figueira de Melo"
+    },
+    {
+     "stop_id": "1010O00080C0",
+     "stop_name": "Gotemburgo"
+    },
+    {
+     "stop_id": "1010O00081C0",
+     "stop_name": "Francisco Bicalho"
+    },
+    {
+     "stop_id": "2032O00028C0",
+     "stop_name": "Estação Barão de Mauá :: Pista Central"
+    },
+    {
+     "stop_id": "1008O00022S0",
+     "stop_name": "BRS 1,2,3,4,5,I: Cidade Nova"
+    },
+    {
+     "stop_id": "1008O00005S0",
+     "stop_name": "BRS 4,5: Praça Onze"
+    },
+    {
+     "stop_id": "1005O00060C0",
+     "stop_name": "BRS 1,2,4,5: General Caldwell"
+    },
+    {
+     "stop_id": "1005O00359S0",
+     "stop_name": "BRS 5,I: Praça da República"
+    },
+    {
+     "stop_id": "1005O00375S2",
+     "stop_name": "BRS 2,3,5,I: Passos"
+    },
+    {
+     "stop_id": "1005O00197C0",
+     "stop_name": "BRS 2,3,5,I: Luis de Camões"
+    },
+    {
+     "stop_id": "1005O00020S0",
+     "stop_name": "BRS 1,4,5,I: Praça Tiradentes"
+    },
+    {
+     "stop_id": "1005O00232S0",
+     "stop_name": "BRS 1,2,5: Praça da República II"
+    },
+    {
+     "stop_id": "1005O00234C0",
+     "stop_name": "Ponto Final: Praça da República :: Linhas 371, 383, SN624 e SV391"
+    }
+   ]
+  },
+  {
+   "shape_id": "qyd7",
+   "direction_id": "1",
+   "headsign": "Praça Seca",
+   "stops": [
+    {
+     "stop_id": "1005O00234C0",
+     "stop_name": "Ponto Final: Praça da República :: Linhas 371, 383, SN624 e SV391"
+    },
+    {
+     "stop_id": "1005O00012S0",
+     "stop_name": "BRS 1,3,5: Central"
+    },
+    {
+     "stop_id": "1008O00026S0",
+     "stop_name": "BRS 3,5: Praça Onze"
+    },
+    {
+     "stop_id": "1008O00030S0",
+     "stop_name": "BRS 1,3,5: Cidade Nova"
+    },
+    {
+     "stop_id": "1003O00026C0",
+     "stop_name": "Geógrafo Milton Santos :: Linhas Municipais e via São Cristóvão"
+    },
+    {
+     "stop_id": "1010O00096C0",
+     "stop_name": "Estádio Figueira de Melo"
+    },
+    {
+     "stop_id": "1010O00072C0",
+     "stop_name": "Pedro II"
+    },
+    {
+     "stop_id": "1010O00083C0",
+     "stop_name": "Figueira de Melo"
+    },
+    {
+     "stop_id": "1010O00100C0",
+     "stop_name": "Praça Virgilio de Melo Franco"
+    },
+    {
+     "stop_id": "1010O00105C0",
+     "stop_name": "Quinta D'Or"
+    },
+    {
+     "stop_id": "wpvn",
+     "stop_name": "Escola Técnica Estadual Adolpho Bloch"
+    },
+    {
+     "stop_id": "ln65",
+     "stop_name": "Escola Municipal Marechal Trompowsky"
+    },
+    {
+     "stop_id": "1011O00003C0",
+     "stop_name": "Condomínio Mangueira II"
+    },
+    {
+     "stop_id": "1011O00006C0",
+     "stop_name": "Residencial Mangueira I e II"
+    },
+    {
+     "stop_id": "1011O00007C0",
+     "stop_name": "Estação Mangueira / Jamelão"
+    },
+    {
+     "stop_id": "1011O00008C0",
+     "stop_name": "Poteri"
+    },
+    {
+     "stop_id": "1011O00009C0",
+     "stop_name": "Agenor de Oliveira"
+    },
+    {
+     "stop_id": "1011O00004C0",
+     "stop_name": "GRES Estação Primeira de Mangueira"
+    },
+    {
+     "stop_id": "1011O00013C0",
+     "stop_name": "Hospital Municipal Barata Ribeiro"
+    },
+    {
+     "stop_id": "1012O00035C9",
+     "stop_name": "Abdon Milanez"
+    },
+    {
+     "stop_id": "1012O00036C9",
+     "stop_name": "Largo do Pedregulho"
+    },
+    {
+     "stop_id": "1012O00032C0",
+     "stop_name": "General Gustavo Cordeiro de Farias"
+    },
+    {
+     "stop_id": "1012O00033C0",
+     "stop_name": "Marechal Aguiar"
+    },
+    {
+     "stop_id": "1012O00034C0",
+     "stop_name": "Pereira Lopes"
+    },
+    {
+     "stop_id": "1012O00043C0",
+     "stop_name": "Largo de Benfica"
+    },
+    {
+     "stop_id": "1012O00044C0",
+     "stop_name": "Aloysio Amancio"
+    },
+    {
+     "stop_id": "1012O00008C1",
+     "stop_name": "Colégio Estadual Compositor Luiz Carlos da Vila"
+    },
+    {
+     "stop_id": "1012O00009C1",
+     "stop_name": "Santo Antônio"
+    },
+    {
+     "stop_id": "3155O00004C1",
+     "stop_name": "Democráticos"
+    },
+    {
+     "stop_id": "3155O00005C1",
+     "stop_name": "GRES Unidos do Jacarezinho"
+    },
+    {
+     "stop_id": "3052O00004C1",
+     "stop_name": "Carneiro Ribeiro"
+    },
+    {
+     "stop_id": "3052O00005C1",
+     "stop_name": "Félix Ferreira"
+    },
+    {
+     "stop_id": "3052O00006C1",
+     "stop_name": "Tamiarana"
+    },
+    {
+     "stop_id": "3053O00009C1",
+     "stop_name": "Bispo Lacerda"
+    },
+    {
+     "stop_id": "3053O00010C1",
+     "stop_name": "Van Gogh"
+    },
+    {
+     "stop_id": "3053O00011C1",
+     "stop_name": "Gauguin"
+    },
+    {
+     "stop_id": "3053O00012C1",
+     "stop_name": "Itamaracá"
+    },
+    {
+     "stop_id": "3065O00045C1",
+     "stop_name": "Pedras Altas"
+    },
+    {
+     "stop_id": "3065O00044C1",
+     "stop_name": "Vasco da Gama"
+    },
+    {
+     "stop_id": "3065O00046C1",
+     "stop_name": "Gandavo"
+    },
+    {
+     "stop_id": "3066O00058C1",
+     "stop_name": "Piauí"
+    },
+    {
+     "stop_id": "3066O00059C1",
+     "stop_name": "Ibiraci"
+    },
+    {
+     "stop_id": "3066O00060C1",
+     "stop_name": "José dos Reis"
+    },
+    {
+     "stop_id": "3071O00036C1",
+     "stop_name": "Alfredo de Souza Marques"
+    },
+    {
+     "stop_id": "3071O00016C1",
+     "stop_name": "João Ribeiro"
+    },
+    {
+     "stop_id": "3071O00017C1",
+     "stop_name": "Francisca Vidal"
+    },
+    {
+     "stop_id": "3070O00005C1",
+     "stop_name": "Ferreira Leite"
+    },
+    {
+     "stop_id": "3070O00006C1",
+     "stop_name": "Santa Martinha"
+    },
+    {
+     "stop_id": "3069O00011C1",
+     "stop_name": "Frei Henrique"
+    },
+    {
+     "stop_id": "3069O00012C1",
+     "stop_name": "Julieta"
+    },
+    {
+     "stop_id": "3069O00013C1",
+     "stop_name": "Adelaide"
+    },
+    {
+     "stop_id": "3069O00014C1",
+     "stop_name": "Padre Manoel de Nóbrega"
+    },
+    {
+     "stop_id": "3079O00011C1",
+     "stop_name": "Emílio de Meneses"
+    },
+    {
+     "stop_id": "3079O00012C1",
+     "stop_name": "Guaramiranga"
+    },
+    {
+     "stop_id": "3079O00010C1",
+     "stop_name": "Quintão"
+    },
+    {
+     "stop_id": "3082O00013C1",
+     "stop_name": "Penalva"
+    },
+    {
+     "stop_id": "3082O00014C1",
+     "stop_name": "Pedreira"
+    },
+    {
+     "stop_id": "3082O00015C0",
+     "stop_name": "Sylvio Freitas"
+    },
+    {
+     "stop_id": "3082O00016C0",
+     "stop_name": "Coronel Magalhães"
+    },
+    {
+     "stop_id": "3082O00017C0",
+     "stop_name": "Ernani Cardoso"
+    },
+    {
+     "stop_id": "3083O00017C0",
+     "stop_name": "Estação Madureira :: Sul"
+    },
+    {
+     "stop_id": "3083O00034C0",
+     "stop_name": "João Vicente"
+    },
+    {
+     "stop_id": "3083O00035C0",
+     "stop_name": "Quaxima"
+    },
+    {
+     "stop_id": "3083O00040C0",
+     "stop_name": "Estação Campinho"
+    },
+    {
+     "stop_id": "3078O00010C0",
+     "stop_name": "Comendador Pinto"
+    },
+    {
+     "stop_id": "3078O00017C0",
+     "stop_name": "Ana Teles"
+    },
+    {
+     "stop_id": "3078O00011C0",
+     "stop_name": "Estação Pinto Teles"
+    },
+    {
+     "stop_id": "4124O00018C0",
+     "stop_name": "Dias Vieira"
+    },
+    {
+     "stop_id": "4124O00054C0",
+     "stop_name": "Estação Capitão Menezes"
+    },
+    {
+     "stop_id": "4124O00019C0",
+     "stop_name": "Doutor Bernardino"
+    },
+    {
+     "stop_id": "4124O00020C0",
+     "stop_name": "Praça Seca :: Linhas sentido Tanque"
+    },
+    {
+     "stop_id": "4124O00021C0",
+     "stop_name": "Florianópolis"
+    },
+    {
+     "stop_id": "4124O00055C0",
+     "stop_name": "Albano"
+    },
+    {
+     "stop_id": "4124O00022C0",
+     "stop_name": "Estação IPASE"
+    },
+    {
+     "stop_id": "4124O00002C0",
+     "stop_name": "Vila Olímpica Mato Alto"
+    },
+    {
+     "stop_id": "e4x2",
+     "stop_name": "Estação IPASE"
+    },
+    {
+     "stop_id": "4124O00003C0",
+     "stop_name": "Albano"
+    },
+    {
+     "stop_id": "4124O00004C0",
+     "stop_name": "Praça Seca"
+    },
+    {
+     "stop_id": "4124O00006C0",
+     "stop_name": "Pedro Teles"
+    },
+    {
+     "stop_id": "4124O00046C0",
+     "stop_name": "Ponto Final: Praça Seca :: Marangá"
+    }
+   ]
+  }
+ ]
+}

@@ -112,7 +112,21 @@ def build(day="2026-11-21", feeder="898", connecting="809", stop="5149O00193C9",
     return case
 
 
+def route_stops(lines=("371", "809", "898")) -> dict:
+    """GTFS stop order per shape for the demo lines, so the API can answer without the feed."""
+    stops, _, _, info = gtfs()
+    out = {}
+    for shape, (line, _, direction_id, headsign) in sorted(info.items()):
+        if line in lines and stop_points(shape):
+            out.setdefault(line, []).append({
+                "shape_id": shape, "direction_id": direction_id, "headsign": headsign,
+                "stops": [{"stop_id": p[1], "stop_name": p[2]} for p in stop_points(shape)],
+            })
+    return out
+
+
 def main() -> None:
+    (CASES / "route-stops.json").write_text(json.dumps(route_stops(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     case = build()
     CASES.mkdir(exist_ok=True)
     path = CASES / "caso-898-809-santa-cruz.json"

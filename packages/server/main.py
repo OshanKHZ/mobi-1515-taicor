@@ -2,6 +2,7 @@ import json
 import os
 import secrets
 import sys
+import uuid
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -15,10 +16,13 @@ ENGINE = Path(__file__).resolve().parents[1] / "engine"
 sys.path.insert(0, str(ENGINE))
 from engine.simulate import wait_vs_transfer  # noqa: E402
 
+from agent import Toolbox, investigate  # noqa: E402
+
 app = FastAPI(title="Central de Mobilidade")
 
 # Cases are computed offline by packages/engine and served read-only.
 CASES = {c["id"]: c for c in map(json.loads, (p.read_text(encoding="utf-8") for p in sorted((ENGINE / "cases").glob("caso-*.json"))))}
+ROUTES = json.loads((ENGINE / "cases/route-stops.json").read_text(encoding="utf-8"))
 ARRIVALS = {a["stop_id"]: a for a in map(json.loads, (p.read_text(encoding="utf-8") for p in (ENGINE / "cases").glob("arrivals-*.json")))}
 EVIDENCE_FIELDS = {
     "headway_gap": ["as_of", "gap_seconds", "median_seconds", "ratio", "passages", "last_passage_at",
@@ -224,3 +228,30 @@ def list_evidence(occurrence_id: str):
         return db.execute(
             "SELECT * FROM evidence_trail WHERE occurrence_id = %s ORDER BY consulted_at, id", (occurrence_id,)
         ).fetchall()
+
+
+class InvestigationIn(BaseModel):
+    occurrence_id: str
+
+
+@app.post("/api/investigations", status_code=201, dependencies=[Depends(require_reviewer)])
+def create_investigation(body: InvestigationIn):
+    """Run the agent on an occurrence. It only proposes; publishing stays in POST /api/reviews."""
+    case = case_or_404(body.occurrence_id)
+    tools = Toolbox(CASES, ARRIVALS, ROUTES)
+    result = investigate({**case, "title": title(case)}, tools)
+    investigation_id = str(uuid.uuid4())
+    trail_saved = False
+    if os.environ.get("DATABASE_URL"):
+        try:
+            with connect() as db:
+                for call in tools.calls:
+                    db.execute(
+                        "INSERT INTO evidence_trail (occurrence_id, investigation_id, tool_name, params, summary) "
+                        "VALUES (%s, %s, %s, %s, %s)",
+                        (case["id"], investigation_id, call["tool_name"], Jsonb(call["params"]), call["summary"]),
+                    )
+            trail_saved = True
+        except psycopg.Error:
+            pass  # the proposal is still useful; trail_saved=false tells the Central it was not recorded
+    return {"investigation_id": investigation_id, **result, "trail": tools.calls, "trail_saved": trail_saved}

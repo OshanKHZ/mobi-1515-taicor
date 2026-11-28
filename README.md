@@ -63,6 +63,12 @@ Fluxo de revisão (cabeçalho `x-review-token`):
 
 Os testes do fluxo com banco rodam com `TEST_DATABASE_URL` apontando para um banco descartável já migrado (o teste apaga avisos e decisões dele).
 
+### Agente de investigação
+
+`POST /api/investigations` com `{"occurrence_id": "371-malafaia"}` (cabeçalho `x-review-token`) roda o agente em `packages/server/agent.py`. Ele usa o Claude (`claude-opus-5-5`, chave em `ANTHROPIC_API_KEY`) num loop de ferramentas só de leitura: `get_recent_passages`, `get_vehicle_positions`, `get_route_serves_stop` (GTFS materializado em `packages/engine/cases/route-stops.json`) e `simulate_wait`. Ele termina com `submit_proposal` (recomendação, rascunho do aviso, confiança, evidências e justificativa). O agente nunca publica: a decisão continua em `POST /api/reviews`. Cada ferramenta consultada vai para `evidence_trail`.
+
+Sem chave, com erro da API, recusa ou sem proposta, a resposta vem com `mode: "deterministic"` e `fallback_reason`. Nesse caso, as mesmas ferramentas rodam em ordem fixa e a proposta sai das regras do detector, então a demo funciona offline.
+
 ## Como usar
 
 Roteiro previsto para a demo em replay. Escopo, Definition of Done e checklist de ensaio em [docs/demo-scope.md](docs/demo-scope.md).
