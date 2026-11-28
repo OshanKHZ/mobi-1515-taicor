@@ -11,8 +11,22 @@ import {
   CONFIG_PADRAO, convidar, entrar, lerConfig, salvarPerfil, trocarSenha, mudarPapel, PAPEIS, remover, salvarConfig,
   useEquipe, useSessao, type Config, type Papel,
 } from "../conta";
+import { TOUR_QUERY_PARAM, TOUR_QUERY_VALUE } from "../feature/onboarding-tour/constants";
+import { isTourCompleted } from "../feature/onboarding-tour/tourStore";
 import { usePedidos } from "../pedidos";
 import { useQr } from "../qr";
+
+function withTutorial(path: string): string {
+  if (isTourCompleted()) return path;
+  try {
+    const url = new URL(path, window.location.origin);
+    url.searchParams.set(TOUR_QUERY_PARAM, TOUR_QUERY_VALUE);
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    const join = path.includes("?") ? "&" : "?";
+    return `${path}${join}${TOUR_QUERY_PARAM}=${TOUR_QUERY_VALUE}`;
+  }
+}
 
 // ---------- Login ----------
 export function Login() {
@@ -26,7 +40,7 @@ export function Login() {
   const [aviso, setAviso] = useState("");
   const [entrando, setEntrando] = useState<"" | "conferindo" | "abrindo">("");
   const next = params.get("next") || "/central";
-  if (sessao && !entrando) return <Navigate to={next} replace />;
+  if (sessao && !entrando) return <Navigate to={withTutorial(next)} replace />;
   const ok = /.+@.+\..+/.test(email) && senha.length > 0;
   if (entrando === "abrindo") return (
     <div className="lg-abrindo"><img src={symbol} alt="" /><b>Abrindo a Central</b><span className="lg-barra"><i /></span></div>
@@ -45,7 +59,7 @@ export function Login() {
             await espera;
             if (!certo) { setEntrando(""); return setAviso("E-mail ou senha incorretos."); }
             setEntrando("abrindo");
-            setTimeout(() => go(next, { replace: true }), 650);
+            setTimeout(() => go(withTutorial(next), { replace: true }), 650);
           }}>
             <img src={logo} alt="Urca" className="lg-logo" />
             <h1>Bem-vindo de volta</h1>

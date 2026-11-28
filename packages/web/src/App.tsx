@@ -11,10 +11,19 @@ import { Inbox } from "./pages/Inbox";
 import { Stop } from "./pages/Stop";
 import { Cases } from "./pages/Cases";
 import { Tracking } from "./pages/Tracking";
+import { OnboardingTour } from "./feature/onboarding-tour/components/OnboardingTour";
+import { useSessao } from "./conta";
+
+function AuthedTour() {
+  const sessao = useSessao();
+  if (!sessao) return null;
+  return <OnboardingTour />;
+}
 
 export default function App() {
   return (
     <BrowserRouter>
+      <AuthedTour />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/central" element={<Home />} />
