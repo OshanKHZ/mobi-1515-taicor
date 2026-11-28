@@ -76,9 +76,19 @@ export function StopChat({ stopId, stopName, queue, notices }: { stopId: string;
     say(dest, { from: "urca", text: `Pegue o ${h.l.line} sentido ${h.l.direction} e desça em ${h.l.after[h.k]}, ${h.k + 1} ${h.k ? "pontos" : "ponto"} depois daqui.` + (next ? ` O próximo ${h.l.line} chega em ${eta(next.seconds)}.` : ` Agora não há ${h.l.line} a caminho.`) });
   }
 
+  // Antes de registrar um reporte, confirma a linha com o passageiro.
+  function confirmar(line: string | undefined, eu: string) {
+    if (!line) return naoPassou(undefined, eu);
+    say(eu, { from: "urca", text: `Você quer avisar a Central que o ${line} não passou no ponto ${stopName}?`, chips: [
+      { label: `Sim, o ${line} não passou`, act: () => naoPassou(line) },
+      { label: "Não, só quero saber quando chega", act: () => proximo("Quando chega?", line) },
+    ] });
+  }
+
   function naoPassou(line?: string, eu?: string) {
     if (!line && lines.length > 1) return say(eu ?? "O ônibus não passou", { from: "urca", text: "Qual linha você está esperando?", chips: lines.map((l) => ({ label: l.line, act: () => naoPassou(l.line) })) });
     const ln = line ?? lines[0]?.line;
+    if (!ln) return say(eu ?? "O ônibus não passou", { from: "urca", text: "Qual linha você está esperando? Escreva o número, por exemplo: o 371 não passou." });
     log("nao-passou", { line: ln });
     say(eu ?? (line ? `Linha ${line}` : "O ônibus não passou"), { from: "urca", text: `Obrigado. Registrei que o ${ln} não passou no ponto ${stopName}. A equipe da Central recebe esse aviso junto com o GPS da linha.` });
   }
@@ -94,10 +104,10 @@ export function StopChat({ stopId, stopName, queue, notices }: { stopId: string;
     setText("");
     if (mode === "destino") return destino(t);
     const n = norm(t);
-    const line = lines.find((l) => n.includes(l.line))?.line;
-    if (/(nao|n) (passou|chegou|veio)|atras|demor/.test(n)) return naoPassou(line ?? (lines.length === 1 ? lines[0].line : undefined), t);
+    const line = lines.find((l) => n.includes(l.line))?.line ?? n.match(/\b(\d{2,4}[a-z]?)\b/)?.[1]?.toUpperCase();
+    if (/(nao|n) (passou|chegou|veio|apareceu)|atrasad|furou/.test(n)) return confirmar(line ?? (lines.length === 1 ? lines[0].line : undefined), t);
     if (/(ir|chegar|vou|levar) (para|pra|ate|no|na)\s+(.+)/.test(n)) return destino(t.replace(/^.*?\b(para|pra|até|ate|no|na)\b\s+/i, ""));
-    if (line || /chega|proxim|quando|demora/.test(n)) return proximo(t, line);
+    if (line || /chega|proxim|quando|demora|quanto tempo/.test(n)) return proximo(t, line);
     if (/aviso|problema|desvio/.test(n)) return avisos();
     log("outro", { text: t });
     say(t, { from: "urca", text: "Ainda não sei responder isso. Posso dizer quando chega o próximo ônibus, qual linha pegar para um destino ou registrar que o ônibus não passou." });

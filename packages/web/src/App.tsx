@@ -22,6 +22,7 @@ export default function App() {
         <Route path="/mapa" element={<Tracking />} />
         <Route path="/casos" element={<Cases />} />
         <Route path="/decisoes" element={<Decisions />} />
+        <Route path="/ponto" element={<Stop />} />
         <Route path="/ponto/:stopId" element={<Stop />} />
         <Route path="/qrcodes" element={<QrCodes />} />
         <Route path="/pedidos" element={<Pedidos />} />

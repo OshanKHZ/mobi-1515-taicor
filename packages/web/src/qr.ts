@@ -54,11 +54,15 @@ function read(): Store {
   if (cache) return cache;
   try {
     const raw = localStorage.getItem(KEY);
-    cache = raw ? (JSON.parse(raw) as Store) : seed();
+    cache = raw ? (JSON.parse(raw) as Store) : null;
   } catch {
-    cache = seed();
+    cache = null;
   }
-  if (!cache.codes || !cache.scans) cache = seed();
+  if (!cache || !cache.codes || !cache.scans) {
+    // Gera os QR iniciais uma vez e salva: todas as abas usam os mesmos códigos.
+    cache = seed();
+    try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch { /* sem armazenamento */ }
+  }
   return cache;
 }
 function write(s: Store) {
