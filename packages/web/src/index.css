@@ -1056,3 +1056,21 @@ button.eu svg { color: var(--faint); }
 @keyframes hero-folga { to { padding: 34px 42px 26px; } }
 .hero-nav { animation: hero-folga linear both; animation-timeline: scroll(nearest block); animation-range: 0 420px; }
 @media (prefers-reduced-motion: reduce) { .hero-nav { animation: none; } }
+
+/* PWA: botão de QR, GPS e convite de instalação (passageiro) */
+.hero-scan { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-left: -16px; border: 1px solid #ffffff66; border-radius: 999px; background: #ffffff1f; color: inherit; cursor: pointer; }
+.ponto-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ponto-bt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg); color: var(--text); font: 500 14px Inter, sans-serif; cursor: pointer; }
+.ponto-bt:hover { background: var(--hover); }
+.ponto-bt:disabled { opacity: 0.6; cursor: default; }
+.ponto-erro { margin: -8px 0 0; color: var(--muted); font-size: 13px; }
+.ponto-sub { margin-bottom: 8px; color: var(--muted); font-size: 12.5px; font-weight: 500; }
+.ponto-dist { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: var(--azul-50); color: var(--azul); font-size: 12.5px; font-weight: 500; }
+[data-theme="dark"] .ponto-dist { background: #13233d; color: var(--azul-200); }
+.install-banner { position: fixed; z-index: 45; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(calc(100% - 32px), 400px); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--bg); color: var(--text); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12); }
+.install-banner img { border-radius: 9px; flex: none; }
+.install-banner p { flex: 1; margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }
+.install-banner small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.install-ok { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--primary-grad); color: #fff; font: 600 13px Inter, sans-serif; cursor: pointer; }
+.install-x { width: 30px; height: 30px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.stop-page:has(.chat-fab) .install-banner { bottom: max(84px, env(safe-area-inset-bottom)); }

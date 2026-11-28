@@ -33,7 +33,7 @@ A **Central de Mobilidade** reúne essas evidências em um fluxo de trabalho. O 
 | --- | --- | --- |
 | `packages/engine` | Python | Preparação dos dados, previsão, detecção, simulação e geração dos CSVs em lote. |
 | `packages/server` | FastAPI e Pydantic | API, ferramentas do agente, investigação, revisão e publicação. |
-| `packages/web` | React, Vite e TypeScript | Central de ocorrências e consulta do passageiro. |
+| `packages/web` | React, Vite e TypeScript | Central de ocorrências e consulta do passageiro. Instalável como PWA, com leitor de QR e ponto mais próximo pelo GPS do celular (exigem HTTPS). |
 
 A aplicação será publicada na **Vercel**, com a interface e a API no mesmo domínio. O **PostgreSQL no Neon** guarda decisões e avisos publicados, que precisam aparecer em navegadores diferentes. A API recebe a conexão do banco pela variável `DATABASE_URL`. Os recortes de GPS e de trajetos são preparados em lote para o replay.
 
