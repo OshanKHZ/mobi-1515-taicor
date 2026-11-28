@@ -6,7 +6,7 @@
 import type { Geo, Replay } from "./api/types";
 
 export interface Line { line: string; direction: string; geo: Geo; replay: Replay }
-export interface Approaching { id: string; line: string; direction: string; meters: number; seconds: number; kmh: number }
+export interface Approaching { id: string; line: string; direction: string; meters: number; seconds: number; kmh: number; pos: [number, number] }
 
 const R = 6371000;
 function dist(a: [number, number], b: [number, number]) {
@@ -16,14 +16,14 @@ function dist(a: [number, number], b: [number, number]) {
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-interface Prepared { line: string; direction: string; shape: [number, number][]; cum: number[]; stopIdx: number; replay: Replay }
+export interface Prepared { line: string; direction: string; shape: [number, number][]; cum: number[]; stopIdx: number; stop: [number, number]; replay: Replay }
 
 // Traçado com distância acumulada e o índice do ponto no traçado.
 export function prepare(l: Line, stop: { lat: number; lon: number }): Prepared {
   const shape = l.geo.shape as [number, number][];
   const cum = [0];
   for (let i = 1; i < shape.length; i++) cum.push(cum[i - 1] + dist(shape[i - 1], shape[i]));
-  return { line: l.line, direction: l.direction, shape, cum, stopIdx: nearest(shape, [stop.lat, stop.lon]).i, replay: l.replay };
+  return { line: l.line, direction: l.direction, shape, cum, stopIdx: nearest(shape, [stop.lat, stop.lon]).i, stop: [stop.lat, stop.lon], replay: l.replay };
 }
 
 function nearest(shape: [number, number][], p: [number, number]) {
@@ -68,7 +68,7 @@ export function queue(lines: Prepared[], t: number): Approaching[] {
       const f = far ? nearest(L.shape, far) : null;
       const base = f && f.d <= MAX_OFF && L.cum[f.i] <= along ? { m: along - L.cum[f.i], s: 300 } : { m: along - prev, s: 90 };
       const kmh = Math.min(28, Math.max(10, (base.m / base.s) * 3.6 || 15));
-      out.push({ id: v.id, line: L.line, direction: L.direction, meters: remaining, seconds: remaining / (kmh / 3.6), kmh });
+      out.push({ id: v.id, line: L.line, direction: L.direction, meters: remaining, seconds: remaining / (kmh / 3.6), kmh, pos: now });
     }
   }
   // Dois registros da mesma linha no mesmo lugar são o mesmo ônibus repetido no GPS.
