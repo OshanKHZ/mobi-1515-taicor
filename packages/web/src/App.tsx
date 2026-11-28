@@ -1,3 +1,5 @@
+import { QrCodes } from "./pages/QrCodes";
+import { Pedidos } from "./pages/Pedidos";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Case } from "./pages/Case";
 import { Decisions } from "./pages/Decisions";
@@ -20,6 +22,8 @@ export default function App() {
         <Route path="/casos" element={<Cases />} />
         <Route path="/decisoes" element={<Decisions />} />
         <Route path="/ponto/:stopId" element={<Stop />} />
+        <Route path="/qrcodes" element={<QrCodes />} />
+        <Route path="/pedidos" element={<Pedidos />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

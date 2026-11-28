@@ -1,15 +1,29 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { stopNotices } from "../api/client";
 import type { Notice } from "../api/types";
 import logo from "../assets/urca-logo-azul.svg";
+import { BusQueue } from "../components/BusQueue";
+import { StopChat } from "../components/StopChat";
+import type { Approaching } from "../eta";
 import { Icon } from "../components/Icon";
+import { recordScan, STOPS } from "../qr";
 
 // Página pública do ponto, aberta pelo QR code. Sem login.
 export function Stop() {
   const { stopId = "" } = useParams();
   const [notices, setNotices] = useState<Notice[] | null>(null);
   const [error, setError] = useState("");
+  const [queue, setQueue] = useState<Approaching[]>([]);
+  const [params] = useSearchParams();
+  const qr = params.get("qr");
+  // Conta um acesso por abertura quando a página veio de um QR code.
+  useEffect(() => {
+    if (!qr) return;
+    const k = `urca.qr.seen.${qr}`;
+    try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch { /* sem armazenamento: conta assim mesmo */ }
+    recordScan(qr);
+  }, [qr]);
   useEffect(() => {
     let alive = true;
     const load = () => stopNotices(stopId).then((n) => alive && setNotices(n)).catch((e) => alive && setError(String(e.message ?? e)));
@@ -17,7 +31,7 @@ export function Stop() {
     const t = setInterval(load, 5000); // atualiza sozinha quando um aviso é aprovado
     return () => { alive = false; clearInterval(t); };
   }, [stopId]);
-  const name = notices?.[0]?.stop_name;
+  const name = notices?.[0]?.stop_name ?? STOPS.find((s) => s.id === stopId)?.name;
   return (
     <div className="stop-page">
       <img src={logo} alt="Urca" style={{ height: 22, width: "auto", alignSelf: "flex-start" }} />
@@ -34,6 +48,8 @@ export function Stop() {
         </section>
       ))}
       {notices && !notices.length && !error ? <p style={{ color: "var(--muted)" }}>Nenhum aviso para este ponto agora.</p> : null}
+      <BusQueue stopId={stopId} onQueue={setQueue} />
+      <StopChat stopId={stopId} stopName={name ?? stopId} queue={queue} notices={notices ?? []} />
     </div>
   );
 }
