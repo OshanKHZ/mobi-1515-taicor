@@ -398,12 +398,12 @@ table.grid tbody tr:hover { background: #fafafa; }
 .hero-palco { --hero-altura: max(600px, 100svh); height: calc(var(--hero-altura) + 420px); }
 .hero { position: sticky; top: 0; height: var(--hero-altura); isolation: isolate; display: flex; flex-direction: column; color: #fff; background: #0b1a2c; overflow: hidden;
   animation: hero-encolhe linear both; animation-timeline: scroll(nearest block); animation-range: 0 420px; }
-@keyframes hero-encolhe { from { clip-path: inset(0 0 0 0 round 0); } to { clip-path: inset(14px 26px 14px 26px round 33px); } }
+@keyframes hero-encolhe { from { clip-path: inset(0 0 0 0 round 0); } to { clip-path: inset(8px 10px 8px 10px round 24px); } }
 .hero-camada { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
 .hero-camada img { position: absolute; inset: 0; width: 112%; height: 112%; left: -6%; top: -4%; object-fit: cover; }
 .hero-veu { position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(#0000 45%, #00000047 70%, #0009 100%), linear-gradient(90deg, #00000073 0%, #0003 35%, #0000 60%), radial-gradient(120% 100% at 50% 45%, #0000 40%, #00000052 100%), linear-gradient(#0000004d, #0000004d); }
 .hero-halftone { position: absolute; inset: 0; z-index: -1; opacity: 0.22; background: radial-gradient(circle at center, #fff 0.9px, transparent 1.3px) 0 0 / 5px 5px; mask-image: radial-gradient(42% 58% at 0 100%, #000 0%, #0000 72%), radial-gradient(42% 58% at 100% 100%, #000 0%, #0000 72%); pointer-events: none; }
-.hero-brilho { position: absolute; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 90px 6px #ffffff38, inset 36px 0 70px -24px #ffffff52, inset -36px 0 70px -24px #ffffff52, inset 0 22px 60px -30px #ffffff38, inset 0 -22px 60px -30px #ffffff2e; border-radius: 33px; margin: 14px 26px;
+.hero-brilho { position: absolute; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 90px 6px #ffffff38, inset 36px 0 70px -24px #ffffff52, inset -36px 0 70px -24px #ffffff52, inset 0 22px 60px -30px #ffffff38, inset 0 -22px 60px -30px #ffffff2e; border-radius: 24px; margin: 8px 10px;
   animation: hero-brilho linear both; animation-timeline: scroll(nearest block); animation-range: 0 420px; }
 @keyframes hero-brilho { to { opacity: 1; } }
 .hero-nav { position: absolute; inset: 0 0 auto 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 26px 32px; }
@@ -493,7 +493,7 @@ table.grid tbody tr:hover { background: #fafafa; }
 .modulos-abas button.on, .modulos-abas button:hover { color: #fff; }
 .modulos-coluna p { margin: 0 0 34px; font-size: 17px; line-height: 1.55; color: rgba(255, 255, 255, 0.85); min-height: 80px; }
 .modulos-palco { position: absolute; top: 94px; right: var(--m); bottom: 0; left: max(calc(50% - 60px), calc((100% - 1100px) / 2 + 470px)); border-top-left-radius: 20px; overflow: hidden; z-index: 1; box-shadow: -10px 0 40px rgba(5, 40, 110, 0.25); }
-.modulos-tela { width: 1080px; max-width: none; height: auto; }
+.modulos-tela { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: left top; display: block; }
 
 /* números */
 .numeros-sec { padding: 64px 32px; }
@@ -1051,3 +1051,8 @@ button.eu svg { color: var(--faint); }
 @keyframes barra { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 .traj-carregando { display: flex; flex-direction: column; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { .pagina-in, .lg-abrindo, .lg-abrindo img, .lg-barra i { animation: none !important; } }
+
+/* conteúdo do hero acompanha o recorte ao rolar */
+@keyframes hero-folga { to { padding: 34px 42px 26px; } }
+.hero-nav { animation: hero-folga linear both; animation-timeline: scroll(nearest block); animation-range: 0 420px; }
+@media (prefers-reduced-motion: reduce) { .hero-nav { animation: none; } }
